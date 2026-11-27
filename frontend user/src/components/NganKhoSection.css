@@ -1,0 +1,1782 @@
+/* =========================================================
+   NGÂN KHỐ TRIỀU ĐÌNH & KHU GIAO DỊCH TRAO ĐỔI KIM NGÂN
+   Phong cách Cung Đình Cổ Phong - Màu Hồng Đào Trầm & Kim Sắc
+   ========================================================= */
+
+.ngankho-gate-container {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  margin: 10px auto 40px;
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================================================
+   HIỆU ỨNG HAI CÁNH CỬA ĐẠI MÔN CUNG ĐIỆN MỞ TOANG
+   ========================================================= */
+.ngankho-palace-doors {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  z-index: 20;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.ngankho-door {
+  flex: 1;
+  height: 100%;
+  background:
+    linear-gradient(180deg, rgba(20, 8, 12, 0.4) 0%, rgba(30, 12, 16, 0.6) 100%),
+    radial-gradient(circle at 50% 50%, #4a1f26 0%, #260e13 100%);
+  border: 2px solid rgba(252, 226, 196, 0.45);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 1.6s cubic-bezier(0.25, 1, 0.35, 1);
+  will-change: transform;
+}
+
+.ngankho-door--left {
+  border-right: 2px solid #e9c59a;
+  transform-origin: left center;
+}
+
+.ngankho-door--right {
+  border-left: 2px solid #e9c59a;
+  transform-origin: right center;
+}
+
+/* Khi kích hoạt mở cửa: 2 cánh cửa xoay mở toang sang 2 bên */
+.ngankho-palace-doors--opening .ngankho-door--left {
+  transform: perspective(1200px) rotateY(-88deg) translateX(-80px);
+  opacity: 0.15;
+}
+
+.ngankho-palace-doors--opening .ngankho-door--right {
+  transform: perspective(1200px) rotateY(88deg) translateX(80px);
+  opacity: 0.15;
+}
+
+/* Hào quang vàng kim hắt ra từ bên trong khi mở cửa */
+.ngankho-golden-glow {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, rgba(252, 226, 196, 0.45) 0%, rgba(133, 76, 85, 0.25) 50%, transparent 80%);
+  animation: ngankho-glow-pulse 1.6s ease-out forwards;
+  z-index: 25;
+}
+
+.ngankho-opening-banner {
+  font-family: 'Noto Serif', serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #fffdf7;
+  text-shadow: 0 0 16px #fce2c4, 0 2px 10px rgba(0, 0, 0, 0.9);
+  padding: 12px 28px;
+  background: rgba(36, 17, 22, 0.85);
+  border: 1.5px solid #fce2c4;
+  border-radius: 30px;
+  animation: ngankho-banner-fade 1.6s ease-out forwards;
+}
+
+@keyframes ngankho-glow-pulse {
+  0% { opacity: 0; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 0.8; transform: scale(1); }
+}
+
+@keyframes ngankho-banner-fade {
+  0% { opacity: 0; transform: translateY(20px); }
+  40% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 1; }
+}
+
+.ngankho-door-knocker {
+  width: 72px;
+  height: 72px;
+  border: 2px solid #e9c59a;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 35%, #fff 0%, #e9c59a 45%, #7a3e47 100%);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+  position: relative;
+}
+
+.ngankho-knocker-boss {
+  font-family: 'Noto Serif', serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: #381219;
+  letter-spacing: 0.05em;
+}
+
+.ngankho-knocker-ring {
+  position: absolute;
+  bottom: -18px;
+  width: 44px;
+  height: 44px;
+  border: 4px solid #fce2c4;
+  border-radius: 50%;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* =========================================================
+   BẢN KHẾ ƯỚC ĐIỀU KHOẢN (BƯỚC 1: TRƯỚC KHI MỞ CỬA)
+   ========================================================= */
+.ngankho-pact-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  background: rgba(34, 16, 21, 0.94);
+  border: 1px solid rgba(229, 178, 184, 0.45);
+  border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(254, 226, 196, 0.25);
+  backdrop-filter: blur(10px);
+  padding: 36px 40px;
+}
+
+.ngankho-royal-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 16px;
+  background: rgba(252, 226, 196, 0.12);
+  border: 1px solid rgba(252, 226, 196, 0.45);
+  color: #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 10px;
+}
+
+.ngankho-pact-title {
+  margin: 0 0 8px;
+  font-family: 'Noto Serif', serif;
+  font-size: clamp(20px, 2.3vw, 25px);
+  font-weight: 700;
+  color: #fffdf9;
+  letter-spacing: 0.02em;
+}
+
+.ngankho-pact-sub {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 14.5px;
+  color: #e5b2b8;
+}
+
+.ngankho-pact-sub strong {
+  color: #fce2c4;
+}
+
+.ngankho-pact-welcome {
+  font-family: 'Noto Serif', serif;
+  font-size: 15px;
+  line-height: 1.75;
+  color: #fff2f4;
+  margin-bottom: 20px;
+}
+
+.ngankho-rules-scroll {
+  background: rgba(22, 9, 13, 0.75);
+  border: 1px solid rgba(207, 160, 154, 0.3);
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+
+.ngankho-rules-heading {
+  margin: 0 0 14px;
+  font-family: 'Noto Serif', serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fce2c4;
+  letter-spacing: 0.06em;
+}
+
+.ngankho-rules-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #fbe3e6;
+}
+
+.ngankho-rules-list strong {
+  color: #fffafb;
+}
+
+.ngankho-rules-list em {
+  color: #ff9da9;
+  font-style: normal;
+}
+
+.ngankho-checkboxes-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(45, 20, 26, 0.6);
+  border: 1px solid rgba(229, 178, 184, 0.25);
+  border-radius: 8px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+}
+
+.ngankho-checkbox-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  font-family: 'Noto Serif', serif;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #fff2f4;
+}
+
+.ngankho-checkbox-item input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #854c55;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.ngankho-terms-error {
+  background: rgba(180, 40, 55, 0.25);
+  border: 1px solid #ff6b7d;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  color: #ffe0e4;
+  margin-bottom: 18px;
+}
+
+.ngankho-btn-open-gate {
+  width: 100%;
+  padding: 15px 24px;
+  background: linear-gradient(180deg, #9c5c67 0%, #723c44 100%);
+  color: #fffafb;
+  border: 1px solid #fce2c4;
+  border-radius: 8px;
+  font-family: 'Noto Serif', serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: all 0.24s ease;
+}
+
+.ngankho-btn-open-gate:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #b06b77 0%, #854751 100%);
+  box-shadow: 0 8px 28px rgba(156, 92, 103, 0.6);
+}
+
+/* =========================================================
+   SẢNH NƠI TRAO ĐỔI (BƯỚC 3: SAU KHI MỞ CỬA)
+   ========================================================= */
+.ngankho-exchange-hub {
+  width: 100%;
+}
+
+.ngankho-hub-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ngankho-hub-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 16px;
+  background: rgba(252, 226, 196, 0.15);
+  border: 1px solid #fce2c4;
+  color: #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.ngankho-hub-terms-link {
+  background: none;
+  border: 1px solid rgba(229, 178, 184, 0.4);
+  border-radius: 6px;
+  padding: 4px 12px;
+  color: #e5b2b8;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ngankho-hub-terms-link:hover {
+  color: #fff;
+  border-color: #fce2c4;
+}
+
+.ngankho-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.ngankho-refresh-mini {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(229, 178, 184, 0.3);
+  color: #fce2c4;
+  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.ngankho-vault-slot--gold {
+  border-color: rgba(252, 226, 196, 0.55);
+  background: linear-gradient(180deg, rgba(58, 28, 35, 0.85) 0%, rgba(35, 16, 21, 0.85) 100%);
+}
+
+.ngankho-vault-slot--silver {
+  border-color: rgba(207, 160, 154, 0.45);
+  background: linear-gradient(180deg, rgba(46, 22, 28, 0.85) 0%, rgba(28, 12, 17, 0.85) 100%);
+}
+
+/* TABS ĐIỀU HƯỚNG TÁC VỤ - ĐỒNG BỘ PHONG CÁCH CỔ PHONG KÍNH MỜ & VIỀN VÀNG KIM */
+.ngankho-hub-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0 20px;
+}
+
+.ngankho-hub-tabs--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ngankho-hub-tab-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 18px;
+  background:
+    radial-gradient(ellipse 90% 50% at 50% 0%, rgba(255, 240, 232, 0.14) 0%, transparent 100%),
+    linear-gradient(180deg, rgba(64, 28, 36, 0.72) 0%, rgba(32, 13, 18, 0.88) 100%);
+  border: 1px solid rgba(252, 226, 196, 0.36);
+  border-radius: 10px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: 'Noto Serif', serif;
+  color: #fbe3e6;
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px rgba(10, 3, 6, 0.52),
+    inset 0 0 0 1px rgba(255, 245, 235, 0.1);
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ngankho-tab-order {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #e9c59a;
+  text-transform: uppercase;
+}
+
+.ngankho-tab-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fffafa;
+}
+
+.ngankho-hub-tab-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(252, 226, 196, 0.78);
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(255, 240, 232, 0.24) 0%, transparent 100%),
+    linear-gradient(180deg, rgba(96, 44, 54, 0.82) 0%, rgba(44, 18, 24, 0.92) 100%);
+}
+
+.ngankho-hub-tab-btn--active {
+  background:
+    radial-gradient(ellipse 92% 55% at 50% 0%, rgba(255, 242, 230, 0.34) 0%, transparent 100%),
+    linear-gradient(180deg, rgba(148, 82, 92, 0.88) 0%, rgba(82, 36, 44, 0.94) 100%);
+  border: 1.5px solid #fce2c4;
+  color: #fffdf9;
+  box-shadow:
+    0 14px 30px rgba(8, 2, 4, 0.68),
+    0 0 18px rgba(252, 226, 196, 0.25),
+    inset 0 0 0 1px rgba(255, 248, 236, 0.28);
+}
+
+/* BẢNG FORM GIAO DỊCH - KÍNH MỜ HỒNG ĐÀO & 4 GÓC HOA VĂN CỔ PHONG */
+.ngankho-action-panel {
+  position: relative;
+  background:
+    radial-gradient(ellipse 85% 38% at 50% 0%, rgba(255, 238, 230, 0.16) 0%, transparent 100%),
+    linear-gradient(165deg, rgba(58, 25, 32, 0.78) 0%, rgba(28, 11, 16, 0.9) 100%);
+  border: 1.5px solid rgba(252, 226, 196, 0.48);
+  border-radius: 12px;
+  padding: 28px 32px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 20px 44px rgba(8, 2, 5, 0.72),
+    inset 0 0 0 1px rgba(255, 244, 232, 0.14);
+}
+
+.ngankho-section-kicker {
+  display: block;
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #e9c59a;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+/* 4 GÓC HOA VĂN KHUNG CỔ PHONG */
+.ngankho-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  color: rgba(252, 226, 196, 0.72);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ngankho-corner--tl {
+  top: 7px;
+  left: 7px;
+}
+
+.ngankho-corner--tr {
+  top: 7px;
+  right: 7px;
+  transform: scaleX(-1);
+}
+
+.ngankho-corner--bl {
+  bottom: 7px;
+  left: 7px;
+  transform: scaleY(-1);
+}
+
+.ngankho-corner--br {
+  bottom: 7px;
+  right: 7px;
+  transform: scale(-1, -1);
+}
+
+.ngankho-panel-desc {
+  margin-bottom: 22px;
+}
+
+.ngankho-rate-tag {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 20px;
+  background: rgba(252, 226, 196, 0.12);
+  border: 1px solid #fce2c4;
+  color: #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.ngankho-panel-desc p {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  color: #fbe3e6;
+  line-height: 1.65;
+}
+
+.ngankho-form-radio-row {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.ngankho-radio-pill {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(24, 10, 14, 0.6);
+  border: 1px solid rgba(207, 160, 154, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  color: #fff2f4;
+  transition: all 0.2s ease;
+}
+
+.ngankho-radio-pill input[type='radio'] {
+  accent-color: #fce2c4;
+}
+
+.ngankho-radio-pill--active {
+  border-color: #fce2c4;
+  background: rgba(133, 76, 85, 0.35);
+}
+
+.ngankho-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.ngankho-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ngankho-field-label {
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fce2c4;
+}
+
+.ngankho-input,
+.ngankho-select {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(22, 9, 13, 0.85);
+  border: 1px solid rgba(207, 160, 154, 0.4);
+  border-radius: 6px;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  color: #fffafb;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.ngankho-input:focus,
+.ngankho-select:focus {
+  border-color: #fce2c4;
+  box-shadow: 0 0 0 2px rgba(252, 226, 196, 0.2);
+}
+
+.ngankho-field-calc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ngankho-calc-result {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: rgba(45, 20, 26, 0.7);
+  border: 1px dashed rgba(252, 226, 196, 0.45);
+  border-radius: 6px;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  color: #fff;
+}
+
+.ngankho-calc-result strong {
+  color: #fce2c4;
+  font-size: 16px;
+}
+
+.ngankho-calc-placeholder {
+  color: rgba(229, 178, 184, 0.6);
+  font-style: italic;
+}
+
+.ngankho-alert {
+  padding: 12px 18px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ngankho-alert--success {
+  background: rgba(45, 95, 60, 0.35);
+  border: 1px solid #7bc68e;
+  color: #d8f5df;
+}
+
+.ngankho-alert--error {
+  background: rgba(140, 35, 45, 0.35);
+  border: 1px solid #ff7b8b;
+  color: #ffe0e4;
+}
+
+.ngankho-form-btn-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ngankho-submit-btn {
+  padding: 12px 32px;
+  background: linear-gradient(180deg, #854c55 0%, #603038 100%);
+  color: #fffdf9;
+  border: 1px solid #fce2c4;
+  border-radius: 6px;
+  font-family: 'Noto Serif', serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  transition: all 0.22s ease;
+}
+
+.ngankho-submit-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #9c5c67 0%, #743a43 100%);
+  box-shadow: 0 6px 20px rgba(133, 76, 85, 0.5);
+}
+
+.ngankho-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================================
+   MODAL XEM LẠI GIẤY KHẾ ƯỚC THIẾT LUẬT
+   ========================================================= */
+.ngankho-review-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  background: rgba(14, 5, 8, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  animation: ngankho-fade-in 0.25s ease-out;
+}
+
+.ngankho-review-modal-content {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: rgba(36, 17, 22, 0.96);
+  border: 1px solid #fce2c4;
+  border-radius: 12px;
+  padding: 32px 36px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
+}
+
+.ngankho-review-close-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: none;
+  border: 1px solid rgba(229, 178, 184, 0.4);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  color: #fce2c4;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.ngankho-review-close-btn:hover {
+  background: #854c55;
+  color: #fff;
+  border-color: #fce2c4;
+}
+
+.ngankho-review-modal-title {
+  margin: 0 0 6px;
+  font-family: 'Noto Serif', serif;
+  font-size: 20px;
+  color: #fffdf9;
+  letter-spacing: 0.03em;
+}
+
+.ngankho-review-modal-sub {
+  margin: 0 0 18px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  color: #e5b2b8;
+}
+
+.ngankho-review-modal-sub strong {
+  color: #fce2c4;
+}
+
+@keyframes ngankho-fade-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* =========================================================
+   3 MỤC NHỎ TỔNG QUAN TÀI CHÍNH & GIAO DIỆN THUẾ VỤ TRIỀU ĐÌNH
+   ========================================================= */
+.ngankho-vault-overview--two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 10px 0 18px;
+}
+
+@media (max-width: 768px) {
+  .ngankho-vault-overview--two {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ngankho-vault-overview--three {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 22px 0 26px;
+}
+
+.ngankho-vault-slot--tax {
+  border-color: rgba(255, 107, 125, 0.45);
+  background: linear-gradient(180deg, rgba(50, 18, 25, 0.85) 0%, rgba(30, 10, 15, 0.85) 100%);
+}
+
+.ngankho-slot-val--tax {
+  font-size: 30px;
+  color: #fce2c4;
+}
+
+.ngankho-tax-status-pill {
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+.ngankho-tax-status-pill--paid {
+  background: rgba(45, 120, 65, 0.3);
+  border: 1px solid #7bc68e;
+  color: #c4f5cf;
+}
+
+.ngankho-tax-status-pill--due {
+  background: rgba(180, 45, 55, 0.3);
+  border: 1px solid #ff7b8b;
+  color: #ffd6dc;
+}
+
+/* GIAO DIỆN QUẢN LÝ THUẾ CỦA HOÀNG ĐẾ */
+.ngankho-emperor-tax-view {
+  width: 100%;
+}
+
+.ngankho-overdue-list-card {
+  background: rgba(24, 10, 14, 0.7);
+  border: 1px solid rgba(229, 178, 184, 0.35);
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 16px;
+}
+
+.ngankho-overdue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ngankho-overdue-title {
+  font-family: 'Noto Serif', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ff9da9;
+  letter-spacing: 0.03em;
+}
+
+.ngankho-overdue-badge {
+  background: rgba(180, 45, 55, 0.25);
+  border: 1px solid #ff6b7d;
+  color: #ffe0e4;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 12px;
+}
+
+.ngankho-overdue-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ngankho-overdue-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+}
+
+.ngankho-overdue-table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(252, 226, 196, 0.3);
+  color: #fce2c4;
+  text-align: left;
+  font-size: 12.5px;
+}
+
+.ngankho-overdue-table td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(229, 178, 184, 0.15);
+  color: #fbe3e6;
+}
+
+.ngankho-overdue-role {
+  color: #e5b2b8;
+  font-size: 12.5px;
+}
+
+.ngankho-overdue-amount {
+  color: #fce2c4;
+  font-weight: 700;
+}
+
+.ngankho-overdue-tag {
+  color: #ff8b99;
+  font-style: italic;
+  font-size: 12px;
+}
+
+.ngankho-btn-chastise {
+  padding: 6px 14px;
+  background: rgba(133, 76, 85, 0.6);
+  border: 1px solid #fce2c4;
+  border-radius: 4px;
+  color: #fff;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ngankho-btn-chastise:hover {
+  background: #854c55;
+  box-shadow: 0 0 8px rgba(252, 226, 196, 0.4);
+}
+
+/* GIAO DIỆN THUẾ VỤ CỦA THẦN DÂN */
+.ngankho-citizen-tax-view {
+  width: 100%;
+}
+
+.ngankho-tax-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin: 18px 0 22px;
+}
+
+.ngankho-tax-rule-card {
+  background: rgba(24, 10, 14, 0.65);
+  border: 1px solid rgba(207, 160, 154, 0.3);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s ease;
+}
+
+.ngankho-tax-rule-card--active {
+  border-color: #fce2c4;
+  background: rgba(60, 24, 32, 0.75);
+  box-shadow: 0 0 14px rgba(252, 226, 196, 0.2);
+}
+
+.ngankho-rule-card-badge {
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fce2c4;
+}
+
+.ngankho-tax-rule-card strong {
+  font-size: 15px;
+  color: #fffdf9;
+}
+
+.ngankho-tax-rule-card p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #e5b2b8;
+  line-height: 1.45;
+}
+
+.ngankho-rule-tax-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(255, 107, 125, 0.18);
+  border: 1px solid rgba(255, 107, 125, 0.4);
+  color: #ffb5bd;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.ngankho-citizen-tax-status-box {
+  background: rgba(30, 13, 17, 0.75);
+  border: 1px solid rgba(229, 178, 184, 0.3);
+  border-radius: 8px;
+  padding: 22px;
+}
+
+.ngankho-tax-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.ngankho-tax-due-title {
+  margin: 6px 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 17px;
+  color: #fffafb;
+}
+
+.ngankho-tax-highlight {
+  color: #fce2c4;
+  font-weight: 800;
+}
+
+.ngankho-tax-dest-note {
+  margin: 0;
+  font-size: 13px;
+  color: #e5b2b8;
+  font-style: italic;
+}
+
+.ngankho-tax-action-btns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ngankho-submit-btn--tax {
+  background: linear-gradient(180deg, #9c5460 0%, #6f343e 100%);
+  border-color: #fce2c4;
+}
+
+.ngankho-btn-report-late {
+  padding: 10px 18px;
+  background: rgba(140, 35, 45, 0.3);
+  border: 1px solid #ff7b8b;
+  border-radius: 6px;
+  color: #ffe0e4;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ngankho-btn-report-late:hover {
+  background: rgba(180, 45, 55, 0.5);
+}
+
+.ngankho-paid-badge {
+  padding: 10px 20px;
+  background: rgba(45, 120, 65, 0.25);
+  border: 1px solid #7bc68e;
+  border-radius: 6px;
+  color: #c4f5cf;
+  font-family: 'Noto Serif', serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* =========================================================
+   2 HOẶC 3 Ô TỔNG QUAN BO VIỀN CỔ PHONG TRÊN 1 HÀNG NGANG
+   VĂN PHONG HÁN VIỆT CỔ PHONG · BỐ CỤC ĐĨNH ĐẠC & SANG TRỌNG
+   ========================================================= */
+.ngankho-vault-overview--two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 12px 0 22px;
+}
+
+.ngankho-vault-overview--three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 12px 0 22px;
+}
+
+@media (max-width: 900px) {
+  .ngankho-vault-overview--three {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ngankho-vault-overview--two {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.ngankho-vault-slot {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(54, 22, 28, 0.95) 0%,
+    rgba(26, 11, 15, 0.98) 100%
+  );
+  border: 1px solid rgba(212, 180, 124, 0.45);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.55),
+    inset 0 0 16px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 230, 163, 0.18);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  overflow: hidden;
+}
+
+.ngankho-vault-slot::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(212, 180, 124, 0.12);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.ngankho-vault-slot:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 230, 163, 0.7);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.65),
+    inset 0 0 16px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 230, 163, 0.3);
+}
+
+.ngankho-vault-slot--silver {
+  border-color: rgba(212, 180, 124, 0.45);
+}
+
+.ngankho-vault-slot--land {
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(32, 46, 36, 0.95) 0%,
+    rgba(18, 28, 21, 0.98) 100%
+  );
+  border-color: rgba(146, 196, 158, 0.45);
+}
+
+.ngankho-vault-slot--land::before {
+  border-color: rgba(146, 196, 158, 0.15);
+}
+
+.ngankho-vault-slot--tax {
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(58, 22, 28, 0.95) 0%,
+    rgba(28, 12, 15, 0.98) 100%
+  );
+  border-color: rgba(212, 139, 139, 0.45);
+}
+
+.ngankho-vault-slot .ngankho-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.ngankho-vault-slot .ngankho-slot-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(38, 14, 18, 0.8);
+  border: 1px solid rgba(212, 180, 124, 0.45);
+  color: #ffe6a3;
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.ngankho-vault-slot--land .ngankho-slot-badge {
+  background: rgba(20, 36, 24, 0.8);
+  border-color: rgba(146, 196, 158, 0.45);
+  color: #c7f2d0;
+}
+
+.ngankho-vault-slot--tax .ngankho-slot-badge {
+  background: rgba(45, 15, 20, 0.8);
+  border-color: rgba(212, 139, 139, 0.45);
+  color: #ffccd0;
+}
+
+.ngankho-slot-subbadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(38, 62, 45, 0.45);
+  border: 1px solid rgba(132, 194, 148, 0.45);
+  color: #bdf0c8;
+  font-family: 'Noto Serif', serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.ngankho-vault-slot .ngankho-refresh-mini {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: rgba(212, 180, 124, 0.12);
+  border: 1px solid rgba(212, 180, 124, 0.35);
+  color: #ffe6a3;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.ngankho-vault-slot .ngankho-refresh-mini:hover {
+  background: rgba(212, 180, 124, 0.25);
+  color: #fff;
+  transform: rotate(45deg);
+}
+
+.ngankho-slot-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 4px 0 2px;
+}
+
+.ngankho-vault-slot .ngankho-slot-val {
+  display: block;
+  font-family: 'Noto Serif', serif;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: #fff7e0;
+  margin-bottom: 2px;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.8),
+    0 0 12px rgba(212, 180, 124, 0.35);
+}
+
+.ngankho-vault-slot .ngankho-slot-val--land {
+  color: #d1f7d6;
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.8),
+    0 0 12px rgba(118, 204, 137, 0.35);
+}
+
+.ngankho-vault-slot .ngankho-slot-val--tax {
+  color: #ffccd0;
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.8),
+    0 0 12px rgba(212, 139, 139, 0.35);
+}
+
+.ngankho-vault-slot .ngankho-slot-desc {
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #e5b2b8;
+  font-style: italic;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* THANH ĐẾM NGƯỢC KỲ HẠN DƯỚI CHÂN THẺ */
+.ngankho-slot-countdown-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(14, 5, 8, 0.6);
+  border: 1px solid rgba(212, 180, 124, 0.22);
+  border-radius: 6px;
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  color: #e5b2b8;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4);
+}
+
+.ngankho-vault-slot--land .ngankho-slot-countdown-bar {
+  background: rgba(10, 20, 14, 0.6);
+  border-color: rgba(146, 196, 158, 0.22);
+  color: #bdf0c8;
+}
+
+.ngankho-countdown-icon {
+  color: #d4b47c;
+  font-size: 12px;
+}
+
+.ngankho-vault-slot--land .ngankho-countdown-icon {
+  color: #a4e6b3;
+}
+
+.ngankho-countdown-label {
+  color: #e5b2b8;
+  font-size: 11px;
+}
+
+.ngankho-vault-slot--land .ngankho-countdown-label {
+  color: #bdf0c8;
+}
+
+.ngankho-countdown-val {
+  color: #ffe6a3;
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.ngankho-vault-slot--land .ngankho-countdown-val {
+  color: #c7f2d0;
+}
+
+.ngankho-slot-countdown-bar--due {
+  background: rgba(45, 12, 18, 0.65);
+  border-color: rgba(212, 139, 139, 0.4);
+  color: #fcc2c7;
+}
+
+.ngankho-slot-countdown-bar--due .ngankho-countdown-val {
+  color: #ff9e9e;
+}
+
+.ngankho-tax-status-pill--empty {
+  background: rgba(34, 15, 20, 0.55);
+  border: 1px solid rgba(207, 160, 154, 0.35);
+  color: rgba(233, 197, 154, 0.68);
+}
+
+.ngankho-slot-val--empty {
+  color: rgba(252, 226, 196, 0.45) !important;
+  font-weight: 600 !important;
+}
+
+.ngankho-tax-empty-slate {
+  padding: 28px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ngankho-tax-empty-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 19px;
+  color: #fce2c4;
+  letter-spacing: 0.06em;
+}
+
+.ngankho-tax-empty-desc {
+  margin: 0 0 6px;
+  max-width: 540px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #e5b2b8;
+  font-style: italic;
+}
+
+.ngankho-vault-slot--land {
+  border-color: rgba(252, 226, 196, 0.52);
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 240, 228, 0.18) 0%, transparent 100%),
+    linear-gradient(180deg, rgba(64, 28, 36, 0.82) 0%, rgba(34, 14, 20, 0.88) 100%);
+}
+
+.ngankho-slot-val--land {
+  color: #fce2c4;
+}
+
+/* CHỢ ĐIỀN MARKETPLACE GRID */
+.ngankho-market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.ngankho-market-card {
+  position: relative;
+  background:
+    radial-gradient(ellipse 88% 42% at 50% 0%, rgba(255, 238, 230, 0.14) 0%, transparent 100%),
+    linear-gradient(165deg, rgba(48, 20, 27, 0.82) 0%, rgba(24, 10, 14, 0.92) 100%);
+  border: 1px solid rgba(252, 226, 196, 0.42);
+  border-radius: 10px;
+  padding: 18px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 12px 26px rgba(8, 2, 5, 0.56),
+    inset 0 0 0 1px rgba(255, 244, 232, 0.1);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.ngankho-market-card:hover {
+  transform: translateY(-3px);
+  border-color: #fce2c4;
+}
+
+.ngankho-market-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ngankho-market-rarity {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fce2c4;
+  background: rgba(133, 76, 85, 0.45);
+  border: 1px solid rgba(252, 226, 196, 0.4);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.ngankho-market-fee-tag {
+  font-size: 11px;
+  color: #ffb5bd;
+  font-weight: 600;
+}
+
+.ngankho-market-item-name {
+  margin: 2px 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 16px;
+  color: #fffdf9;
+}
+
+.ngankho-market-item-desc {
+  margin: 0;
+  font-size: 13px;
+  color: #e5b2b8;
+  line-height: 1.5;
+}
+
+.ngankho-market-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #cfa09a;
+  border-top: 1px dashed rgba(207, 160, 154, 0.25);
+  padding-top: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ngankho-market-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.ngankho-market-price {
+  font-size: 17px;
+  color: #fce2c4;
+}
+
+.ngankho-subbox {
+  background: rgba(22, 10, 13, 0.65);
+  border: 1px solid rgba(233, 197, 154, 0.3);
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.ngankho-fee-preview {
+  background: rgba(40, 20, 26, 0.78);
+  border: 1px solid rgba(252, 226, 196, 0.4);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 13.5px;
+  color: #fbe3e6;
+  margin-bottom: 14px;
+  line-height: 1.55;
+}
+
+/* =========================================================
+   MỤC 04: TOP 4 PHÚ GIẢ ĐỊCH QUỐC (BẢNG PHONG THẦN I) TRONG NGÂN KHỐ USER
+   ========================================================= */
+.ngankho-top4-wealth-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ngankho-top4-card {
+  position: relative;
+  padding: 16px 14px;
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 240, 228, 0.22) 0%, transparent 100%),
+    linear-gradient(180deg, rgba(102, 46, 56, 0.8) 0%, rgba(34, 14, 20, 0.92) 100%);
+  border: 1.5px solid #fce2c4;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  box-shadow: 0 12px 26px rgba(8, 2, 5, 0.58);
+}
+
+.ngankho-top4-rank {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #fce2c4;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: rgba(24, 10, 14, 0.6);
+  border: 1px solid rgba(252, 226, 196, 0.45);
+}
+
+.ngankho-top4-name {
+  margin: 4px 0 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 16.5px;
+  color: #fffdf9;
+}
+
+.ngankho-top4-role {
+  font-size: 12px;
+  color: #e5b2b8;
+}
+
+.ngankho-top4-balance {
+  margin-top: 6px;
+  padding-top: 8px;
+  width: 100%;
+  border-top: 1px dashed rgba(252, 226, 196, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ngankho-top4-balance strong {
+  font-size: 15.5px;
+  color: #fce2c4;
+}
+
+.ngankho-top4-balance span {
+  font-size: 12px;
+  color: #fbe3e6;
+}
+
+/* Minh họa cổ vật trên thẻ Chợ Điền */
+.ngankho-market-art-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ngankho-market-mini-art {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  padding: 6px;
+  border-radius: 8px;
+  background: rgba(20, 8, 12, 0.65);
+  border: 1px solid rgba(252, 226, 196, 0.38);
+}
+
+/* =========================================================
+   MỤC 05: TÚI ĐỒ BẢO CÁC (HÌNH ẢNH NHỎ THEO Ô CÓ TÊN BÊN DƯỚI & XEM MÔ TẢ GIỮA 2 NGƯỜI)
+   ========================================================= */
+.ngankho-bag-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.ngankho-bag-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 12px;
+}
+
+.ngankho-bag-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 10px;
+  min-height: 130px;
+  background:
+    radial-gradient(ellipse 85% 45% at 50% 0%, rgba(255, 238, 228, 0.14) 0%, transparent 100%),
+    linear-gradient(180deg, rgba(48, 20, 27, 0.82) 0%, rgba(22, 9, 13, 0.92) 100%);
+  border: 1px solid rgba(252, 226, 196, 0.36);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.ngankho-bag-slot:hover {
+  transform: translateY(-2px);
+  border-color: rgba(252, 226, 196, 0.85);
+}
+
+.ngankho-bag-slot--active {
+  background:
+    radial-gradient(ellipse 90% 50% at 50% 0%, rgba(255, 242, 230, 0.32) 0%, transparent 100%),
+    linear-gradient(180deg, rgba(133, 76, 85, 0.88) 0%, rgba(58, 24, 31, 0.95) 100%);
+  border: 1.5px solid #fce2c4;
+  box-shadow: 0 0 16px rgba(252, 226, 196, 0.32);
+}
+
+.ngankho-bag-slot-tag {
+  font-family: 'Noto Serif', serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #e9c59a;
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: rgba(18, 7, 10, 0.55);
+  border: 1px solid rgba(252, 226, 196, 0.3);
+}
+
+.ngankho-bag-slot-art {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ngankho-bag-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ngankho-bag-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.ngankho-bag-slot-name {
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fffdf9;
+  text-align: center;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+/* Hộp xem chi tiết mô tả giữa 2 người gửi & nhận */
+.ngankho-bag-detail-card {
+  position: relative;
+  padding: 20px 22px;
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(255, 238, 228, 0.18) 0%, transparent 100%),
+    linear-gradient(165deg, rgba(58, 24, 31, 0.86) 0%, rgba(24, 10, 14, 0.94) 100%);
+  border: 1.5px solid #fce2c4;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 12px 28px rgba(8, 2, 5, 0.62);
+}
+
+.ngankho-bag-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ngankho-bag-detail-art {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(20, 8, 12, 0.72);
+  border: 1px solid rgba(252, 226, 196, 0.5);
+}
+
+.ngankho-bag-detail-title {
+  margin: 2px 0 4px;
+  font-family: 'Noto Serif', serif;
+  font-size: 18px;
+  color: #fffdf9;
+}
+
+.ngankho-bag-detail-time {
+  font-size: 12px;
+  color: #e5b2b8;
+}
+
+.ngankho-bag-parties-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(20, 8, 11, 0.65);
+  border: 1px solid rgba(252, 226, 196, 0.3);
+  border-radius: 8px;
+}
+
+.ngankho-bag-party {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ngankho-bag-party-label {
+  font-size: 10.5px;
+  color: #e9c59a;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ngankho-bag-party strong {
+  font-size: 13.5px;
+  color: #fffdf9;
+}
+
+.ngankho-bag-party span {
+  font-size: 11.5px;
+  color: #cfa09a;
+}
+
+.ngankho-bag-party-arrow {
+  color: #fce2c4;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ngankho-bag-message-scroll {
+  padding: 12px 16px;
+  background: rgba(34, 14, 19, 0.75);
+  border-left: 3px solid #fce2c4;
+  border-radius: 6px;
+}
+
+.ngankho-bag-message-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fce2c4;
+  margin-bottom: 6px;
+}
+
+.ngankho-bag-message-text {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.6;
+  color: #fff5f6;
+}
+
+@media (max-width: 900px) {
+  .ngankho-hub-tabs--five,
+  .ngankho-top4-wealth-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ngankho-bag-layout {
+    grid-template-columns: 1fr;
+  }
+}
+

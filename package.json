@@ -1,0 +1,18 @@
+{
+  "name": "he-thong-quan-ly-quoc",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "backend": "npm --prefix backend run dev",
+    "frontend:user": "npm --prefix \"frontend user\" run dev",
+    "frontend:admin": "npm --prefix \"frontend admin\" run dev",
+    "dev": "node scripts/run.js",
+    "run": "node scripts/run.js",
+    "start": "node scripts/run.js",
+    "stop": "node scripts/stop.js",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix \"frontend user\" install && npm --prefix \"frontend admin\" install"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

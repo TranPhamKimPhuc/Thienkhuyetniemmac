@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thiên Khuyết Niệm Mặc</title>
+    <style>
+      html, body, #root {
+        margin: 0;
+        padding: 0;
+        background-color: #1c1013;
+        color: #fff6f7;
+        min-height: 100vh;
+      }
+    </style>
+    <script>
+      /* Bắt lỗi script toàn cục trước khi React kịp mount để chống hiện tượng màn hình trắng */
+      window.addEventListener('error', function(event) {
+        var root = document.getElementById('root');
+        if (root && (!root.innerHTML || root.innerHTML.trim() === '')) {
+          root.innerHTML = '<div style="background:#1c1013;color:#ffcdd2;padding:32px;font-family:serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">' +
+            '<h2 style="color:#fce2c4;margin-bottom:12px;">✦ Thiên Khuyết Niệm Mặc · Gián Đoạn Khởi Động ✦</h2>' +
+            '<p style="max-width:560px;margin-bottom:20px;color:#fbe3e6;line-height:1.6;">Hệ thống phát hiện lỗi script trong quá trình khởi tạo giao diện. Chi tiết lỗi:</p>' +
+            '<pre style="background:rgba(0,0,0,0.6);border:1px solid #cfa09a;padding:16px;border-radius:6px;max-width:680px;text-align:left;overflow:auto;color:#ffcdd2;">' +
+            (event.error ? (event.error.stack || event.error.message) : event.message) +
+            '</pre>' +
+            '<button onclick="location.reload()" style="margin-top:20px;padding:8px 20px;background:#854c55;color:#fff;border:1px solid #e9c59a;border-radius:4px;cursor:pointer;">↻ Tải lại trang</button>' +
+            '</div>';
+        }
+      });
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,712 @@
+/* =========================================================
+   CHÂU BẢN NHẬT KÝ TRỌNG YẾU - PHONG CÁCH SỔ BỘ CUỘN TRƯỚNG CỔ PHONG
+   Đồng bộ bảng màu Hồng Đào Trầm & Phấn Đào (#854C55 / #CFA09A / #FBE3E6 / #F5E6B8)
+   - Bố cục 4 cột tinh gọn, không còn thanh cuộn ngang xấu mắt
+   - Khung sổ có Thiên Trục ở đỉnh, Địa Trục ở đáy và 4 góc hoa văn hồi văn cổ phong
+   ========================================================= */
+
+.actlog-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: actlog-fade-in 0.35s cubic-bezier(0.22, 0.72, 0.26, 1);
+}
+
+@keyframes actlog-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   1. TIÊU ĐỀ & ĐƯỜNG CHỈ THOI NGỌC CỔ PHONG
+   ========================================================= */
+
+.actlog-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.actlog-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actlog-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: clamp(23px, 2.6vw, 30px);
+  font-weight: 700;
+  color: #fffafa;
+  letter-spacing: 0.06em;
+  text-shadow:
+    0 0 16px rgba(238, 184, 192, 0.55),
+    0 2px 10px rgba(20, 8, 11, 0.94);
+}
+
+.actlog-subtitle {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(251, 227, 230, 0.9);
+  font-style: italic;
+  text-shadow: 0 1px 6px rgba(20, 8, 11, 0.9);
+}
+
+.actlog-ornament-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.actlog-ornament-diamond {
+  width: 6px;
+  height: 6px;
+  background: #fce2c4;
+  border: 1px solid #fffafa;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(252, 226, 196, 0.85);
+  flex-shrink: 0;
+}
+
+.actlog-ornament-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(252, 226, 196, 0.68) 0%,
+    rgba(251, 218, 222, 0.35) 50%,
+    rgba(252, 226, 196, 0.68) 100%
+  );
+}
+
+.actlog-header-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actlog-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, rgba(132, 42, 52, 0.88), rgba(82, 24, 32, 0.94));
+  border: 1px solid rgba(255, 198, 204, 0.65);
+  border-radius: 5px;
+  color: #ffe8ec;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(14, 5, 7, 0.55);
+  transition: all 0.22s ease;
+}
+
+.actlog-clear-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f8d0d6 0%, #d87a88 100%);
+  border-color: #fffafa;
+  color: #2e0e13;
+  box-shadow: 0 0 14px rgba(248, 180, 190, 0.55);
+}
+
+.actlog-clear-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.actlog-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(68, 32, 38, 0.72);
+  border: 1px solid rgba(252, 226, 196, 0.52);
+  border-radius: 5px;
+  color: #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(14, 5, 7, 0.48);
+  transition: all 0.22s ease;
+}
+
+.actlog-refresh-btn:hover {
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  border-color: #fffafa;
+  color: #36141a;
+}
+
+.actlog-refresh-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* =========================================================
+   2. THANH ĐIỀU KHIỂN GỘP GỌN 1 HÀNG (TABS TRÁI + DROPDOWN PHẢI)
+   ========================================================= */
+
+.actlog-control-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actlog-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actlog-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 15px;
+  background: rgba(54, 24, 30, 0.72);
+  border: 1px solid rgba(251, 218, 222, 0.38);
+  border-radius: 6px;
+  color: rgba(255, 244, 246, 0.82);
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.actlog-tab-pill:hover {
+  background: rgba(98, 48, 56, 0.82);
+  color: #fffafa;
+}
+
+.actlog-tab-pill--active {
+  background: linear-gradient(135deg, rgba(164, 94, 102, 0.92), rgba(108, 52, 60, 0.95));
+  border-color: #fce2c4;
+  color: #fffafa;
+  box-shadow:
+    0 6px 18px rgba(18, 6, 9, 0.55),
+    inset 0 0 12px rgba(252, 226, 196, 0.16);
+}
+
+.actlog-tab-diamond {
+  width: 5px;
+  height: 5px;
+  background: rgba(251, 218, 222, 0.6);
+  transform: rotate(45deg);
+  transition: all 0.22s ease;
+}
+
+.actlog-tab-pill--active .actlog-tab-diamond {
+  background: #fce2c4;
+  box-shadow: 0 0 6px #fce2c4;
+}
+
+.actlog-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: rgba(34, 12, 16, 0.68);
+  border: 1px solid rgba(252, 226, 196, 0.48);
+  font-size: 11.5px;
+  color: #fce2c4;
+}
+
+/* Cụm mục thả xuống (Dropdown) gọn gàng */
+.actlog-dropdowns-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actlog-select-compact {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 225px;
+}
+
+.actlog-select-compact--wide {
+  min-width: 270px;
+}
+
+.actlog-select {
+  width: 100%;
+  height: 38px;
+  padding: 0 32px 0 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(
+    180deg,
+    rgba(92, 46, 54, 0.88) 0%,
+    rgba(56, 24, 30, 0.94) 100%
+  );
+  border: 1px solid rgba(252, 226, 196, 0.48);
+  border-radius: 6px;
+  color: #fffafa;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 4px 14px rgba(14, 5, 7, 0.48);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.actlog-select:hover,
+.actlog-select:focus {
+  border-color: #fce2c4;
+  box-shadow: 0 0 12px rgba(252, 226, 196, 0.35);
+}
+
+.actlog-select option {
+  background-color: #462027;
+  color: #fffafa;
+  padding: 8px 12px;
+}
+
+.actlog-select-chevron {
+  position: absolute;
+  right: 11px;
+  pointer-events: none;
+  color: #fce2c4;
+  font-size: 13px;
+}
+
+/* =========================================================
+   3. KHUNG SỔ CHÂU BẢN CỔ PHONG (CÓ THIÊN TRỤC, ĐỊA TRỤC & 4 GÓC HOA VĂN)
+   ========================================================= */
+
+.actlog-scroll-ledger {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Thanh trục cuộn trên & dưới của sổ bộ */
+.actlog-ledger-rod {
+  position: relative;
+  z-index: 4;
+  width: calc(100% + 12px);
+  height: 9px;
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 4px 10px rgba(14, 5, 7, 0.78));
+}
+
+.actlog-ledger-rod--bottom {
+  height: 7px;
+  width: calc(100% + 8px);
+}
+
+.actlog-ledger-rod-bar {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    #fbe3e6 0%,
+    #cfa09a 38%,
+    #68363e 78%,
+    #945860 100%
+  );
+  border-top: 1px solid rgba(255, 245, 246, 0.72);
+  border-bottom: 1px solid rgba(28, 10, 14, 0.92);
+  border-radius: 2px;
+}
+
+.actlog-ledger-rod-cap {
+  width: 7px;
+  height: calc(100% + 4px);
+  background: linear-gradient(180deg, #fce2c4 0%, #b8847c 55%, #4a2026 100%);
+  border: 1px solid rgba(255, 245, 246, 0.78);
+  border-radius: 1.5px;
+  flex-shrink: 0;
+}
+
+/* Thân sổ bộ mành trúc Hồng Đào Trầm */
+.actlog-ledger-body {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 236, 238, 0.03) 0px,
+      rgba(255, 236, 238, 0.03) 2px,
+      rgba(34, 12, 16, 0.14) 2px,
+      rgba(34, 12, 16, 0.14) 4px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(88, 44, 52, 0.88) 0%,
+      rgba(66, 32, 38, 0.92) 50%,
+      rgba(54, 24, 30, 0.94) 100%
+    );
+  border-left: 1.5px solid rgba(252, 226, 196, 0.46);
+  border-right: 1.5px solid rgba(252, 226, 196, 0.46);
+  box-shadow:
+    0 20px 50px rgba(12, 4, 6, 0.72),
+    inset 0 0 32px rgba(32, 10, 14, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Hoa văn 4 góc cổ phong */
+.actlog-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  color: rgba(252, 226, 196, 0.68);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.actlog-corner--tl {
+  top: 6px;
+  left: 6px;
+}
+
+.actlog-corner--tr {
+  top: 6px;
+  right: 6px;
+  transform: scaleX(-1);
+}
+
+.actlog-corner--bl {
+  bottom: 6px;
+  left: 6px;
+  transform: scaleY(-1);
+}
+
+.actlog-corner--br {
+  bottom: 6px;
+  right: 6px;
+  transform: scale(-1, -1);
+}
+
+/* =========================================================
+   4. BẢNG 4 CỘT GỌN GÀNG - TỰ ĐỘNG XUỐNG DÒNG, KHÔNG TRÀN NGANG
+   ========================================================= */
+
+.actlog-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-family: 'Noto Serif', serif;
+  color: #fff5f6;
+  text-align: left;
+}
+
+.actlog-table thead tr {
+  background: linear-gradient(
+    90deg,
+    rgba(42, 16, 21, 0.65) 0%,
+    rgba(58, 24, 30, 0.85) 50%,
+    rgba(42, 16, 21, 0.65) 100%
+  );
+  border-bottom: 1px solid rgba(252, 226, 196, 0.42);
+}
+
+.actlog-table th {
+  padding: 12px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fce2c4;
+}
+
+/* Phân bổ độ rộng 4 cột cân đối trong khung 988px */
+.actlog-col-time {
+  width: 135px;
+}
+
+.actlog-col-actor {
+  width: 205px;
+}
+
+.actlog-col-category {
+  width: 185px;
+}
+
+.actlog-col-detail {
+  width: auto;
+}
+
+.actlog-row {
+  border-bottom: 1px dashed rgba(251, 218, 222, 0.18);
+  transition: background 0.18s ease;
+}
+
+.actlog-row:last-child {
+  border-bottom: none;
+}
+
+.actlog-row:hover {
+  background: rgba(252, 226, 196, 0.07);
+}
+
+.actlog-table td {
+  padding: 13px 14px;
+  font-size: 13.8px;
+  line-height: 1.55;
+  vertical-align: middle;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Cột 1: Thời điểm (Giờ + Ngày xếp chồng gọn gàng) */
+.actlog-cell-when {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.actlog-when-time {
+  font-family: 'Noto Serif', serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fce2c4;
+  letter-spacing: 0.04em;
+}
+
+.actlog-when-date {
+  font-size: 12px;
+  color: rgba(251, 227, 230, 0.78);
+  letter-spacing: 0.03em;
+}
+
+/* Cột 2: Người thực hiện (Lệnh bài cổ phong + Tên tài khoản) */
+.actlog-cell-who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.actlog-seal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.actlog-seal-badge--admin {
+  background: linear-gradient(135deg, rgba(218, 152, 160, 0.36), rgba(142, 74, 82, 0.55));
+  border: 1px solid #fce2c4;
+  color: #fff8eb;
+  box-shadow: 0 2px 8px rgba(252, 226, 196, 0.18);
+}
+
+.actlog-seal-badge--mod {
+  background: rgba(122, 64, 72, 0.62);
+  border: 1px solid rgba(251, 218, 222, 0.62);
+  color: #fbe3e6;
+}
+
+.actlog-seal-dot {
+  width: 5px;
+  height: 5px;
+  background: #fce2c4;
+  transform: rotate(45deg);
+}
+
+.actlog-who-account {
+  font-size: 12px;
+  color: rgba(251, 227, 230, 0.82);
+}
+
+.actlog-who-account strong {
+  color: #fffafa;
+  font-weight: 600;
+}
+
+/* Cột 3: Nhãn thể loại hoạt động */
+.actlog-type-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  background: rgba(42, 16, 21, 0.72);
+  border: 1px solid rgba(252, 226, 196, 0.42);
+  border-left: 2.5px solid #fce2c4;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fce2c4;
+}
+
+/* Cột 4: Chi tiết quyết định */
+.actlog-cell-detail {
+  color: rgba(255, 248, 249, 0.96);
+  line-height: 1.6;
+}
+
+.actlog-amount-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(252, 226, 196, 0.16);
+  border: 1px solid rgba(252, 226, 196, 0.6);
+  font-size: 12px;
+  font-weight: 600;
+  color: #fce2c4;
+}
+
+.actlog-empty-cell {
+  padding: 36px 18px !important;
+  text-align: center;
+  font-style: italic;
+  color: rgba(251, 227, 230, 0.78);
+}
+
+/* Hộp thoại xác nhận làm sạch dữ liệu (chỉ dành cho Quản Trị Viên) */
+.actlog-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: rgba(16, 6, 9, 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: actlog-fade-in 0.2s ease;
+}
+
+.actlog-confirm-box {
+  width: 100%;
+  max-width: 460px;
+  padding: 26px 28px 24px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 236, 238, 0.04) 0px,
+      rgba(255, 236, 238, 0.04) 2px,
+      rgba(36, 12, 16, 0.16) 2px,
+      rgba(36, 12, 16, 0.16) 4px
+    ),
+    linear-gradient(180deg, rgba(108, 54, 62, 0.96) 0%, rgba(68, 30, 36, 0.98) 100%);
+  border: 1px solid #fce2c4;
+  border-radius: 8px;
+  box-shadow: 0 24px 56px rgba(10, 3, 5, 0.85);
+  text-align: center;
+  color: #fffafa;
+}
+
+.actlog-confirm-kicker {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fce2c4;
+}
+
+.actlog-confirm-title {
+  margin: 0 0 10px;
+  font-family: 'Noto Serif', serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: #fffafa;
+}
+
+.actlog-confirm-desc {
+  margin: 0 0 22px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.8px;
+  line-height: 1.6;
+  color: rgba(255, 244, 246, 0.92);
+}
+
+.actlog-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.actlog-confirm-cancel {
+  height: 38px;
+  padding: 0 18px;
+  background: rgba(44, 18, 22, 0.75);
+  border: 1px solid rgba(251, 218, 222, 0.5);
+  border-radius: 5px;
+  color: #fff5f6;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.actlog-confirm-cancel:hover {
+  background: rgba(78, 36, 42, 0.88);
+  border-color: #ffffff;
+}
+
+.actlog-confirm-danger {
+  height: 38px;
+  padding: 0 20px;
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  border: 1px solid #fffafa;
+  border-radius: 5px;
+  color: #36141a;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(24, 8, 11, 0.55);
+  transition: all 0.2s ease;
+}
+
+.actlog-confirm-danger:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(246, 204, 210, 0.65);
+}
+
+/* Responsive trên màn hình nhỏ */
+@media (max-width: 768px) {
+  .actlog-table {
+    table-layout: auto;
+  }
+
+  .actlog-col-time,
+  .actlog-col-actor,
+  .actlog-col-category {
+    width: auto;
+  }
+}

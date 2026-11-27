@@ -1,0 +1,1261 @@
+/* =========================================================
+   1. BẢNG CÁO THỊ Ở TRANG CHỦ -> GIỚI THIỆU
+   2. MODAL BÀI THẺ TRE DỌC (BAMBOO SLIP VERTICAL SCROLL)
+   3. HÒM THƯ SỰ KIỆN NHỎ Ở GÓC DƯỚI BÊN PHẢI TRANG USER
+   Đồng bộ bảng màu Hồng Đào Trầm & Vàng Kem (#854C55 / #CFA09A / #FBE3E6 / #FCE2C4)
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. DANH SÁCH THÔNG BÁO Ở TRANG CHỦ · GIỚI THIỆU (TRONG SUỐT NỔI CHỮ)
+   --------------------------------------------------------- */
+.uintro-ann-block {
+  margin-bottom: 26px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(252, 226, 196, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uintro-ann-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.uintro-ann-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.uintro-ann-diamond {
+  width: 7px;
+  height: 7px;
+  background: #fce2c4;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px #fce2c4;
+}
+
+.uintro-ann-heading {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 18.5px;
+  font-weight: 700;
+  color: #fffdf9;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 10px rgba(14, 4, 7, 0.95);
+}
+
+.uintro-ann-hint {
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  font-style: italic;
+  color: #fce2c4;
+  text-shadow: 0 1px 6px rgba(14, 4, 7, 0.92);
+}
+
+.uintro-ann-loading {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-style: italic;
+  color: rgba(251, 227, 230, 0.85);
+}
+
+.uintro-ann-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uintro-ann-item {
+  width: 100%;
+  padding: 11px 16px;
+  box-sizing: border-box;
+  background: linear-gradient(
+    90deg,
+    rgba(68, 28, 36, 0.62) 0%,
+    rgba(44, 18, 24, 0.42) 100%
+  );
+  border: 1px solid rgba(252, 226, 196, 0.42);
+  border-left: 3.5px solid #fce2c4;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+
+.uintro-ann-item:hover {
+  transform: translateX(4px);
+  border-color: #fffdf7;
+  background: linear-gradient(
+    90deg,
+    rgba(112, 52, 62, 0.78) 0%,
+    rgba(64, 26, 34, 0.58) 100%
+  );
+}
+
+.uintro-ann-item--event {
+  border-left-color: #f4b2be;
+}
+
+.uintro-ann-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.uintro-ann-tag {
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(34, 10, 15, 0.78);
+  border: 1px solid rgba(252, 226, 196, 0.55);
+  font-family: 'Noto Serif', serif;
+  font-size: 11.8px;
+  font-weight: 700;
+  color: #fce2c4;
+  white-space: nowrap;
+}
+
+.uintro-ann-text-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.uintro-ann-item-title {
+  font-family: 'Noto Serif', serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #fffdf9;
+  text-shadow: 0 2px 8px rgba(10, 3, 5, 0.95);
+}
+
+.uintro-ann-item-summary {
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  color: rgba(255, 240, 242, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.uintro-ann-item-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.uintro-ann-date {
+  font-family: 'Noto Serif', serif;
+  font-size: 11.8px;
+  color: rgba(252, 226, 196, 0.85);
+}
+
+.uintro-ann-read-cta {
+  font-family: 'Noto Serif', serif;
+  font-size: 12.2px;
+  font-weight: 700;
+  color: #fce2c4;
+}
+
+/* ---------------------------------------------------------
+   2. MODAL BÀI THẺ TRE DỌC (BAMBOO SLIP VERTICAL SCROLL)
+   --------------------------------------------------------- */
+.ubamboo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 170;
+  background: rgba(12, 4, 7, 0.8);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  animation: ubamboo-unroll 0.32s cubic-bezier(0.22, 0.74, 0.26, 1);
+}
+
+@keyframes ubamboo-unroll {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scaleY(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+.ubamboo-scroll-slip {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ubamboo-rod {
+  width: calc(100% + 20px);
+  height: 11px;
+  display: flex;
+  align-items: center;
+  z-index: 4;
+  filter: drop-shadow(0 6px 14px rgba(6, 1, 3, 0.9));
+}
+
+.ubamboo-rod-bar {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    #fff3e2 0%,
+    #cfa09a 40%,
+    #68363e 80%,
+    #945860 100%
+  );
+  border-top: 1px solid rgba(255, 248, 240, 0.82);
+  border-bottom: 1px solid rgba(24, 8, 11, 0.95);
+  border-radius: 2px;
+}
+
+.ubamboo-rod-cap {
+  width: 8px;
+  height: calc(100% + 4px);
+  background: linear-gradient(180deg, #fce2c4 0%, #b8847c 55%, #4a2026 100%);
+  border: 1px solid #fffdf7;
+  border-radius: 1.5px;
+}
+
+/* Mặt thẻ tre dọc gồm các thanh thẻ tre ghép dọc & buộc dây tơ */
+.ubamboo-body {
+  position: relative;
+  width: 100%;
+  max-height: 76vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 30px 32px 28px;
+  background:
+    /* Các rãnh thẻ tre dọc (Vertical Bamboo Slips) */
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 238, 214, 0.05) 0px,
+      rgba(255, 238, 214, 0.05) 28px,
+      rgba(20, 6, 9, 0.28) 28px,
+      rgba(20, 6, 9, 0.28) 30px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(108, 52, 60, 0.97) 0%,
+      rgba(74, 34, 41, 0.98) 52%,
+      rgba(52, 22, 28, 0.99) 100%
+    );
+  border-left: 2px solid #fce2c4;
+  border-right: 2px solid #fce2c4;
+  box-shadow:
+    0 28px 66px rgba(4, 1, 3, 0.92),
+    inset 0 0 38px rgba(22, 7, 10, 0.65);
+  color: #fffdf9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ubamboo-binding-cord {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    #fce2c4 0px,
+    #fce2c4 18px,
+    #68363e 18px,
+    #68363e 30px
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.ubamboo-binding-cord--top {
+  top: 10px;
+}
+
+.ubamboo-binding-cord--bottom {
+  bottom: 10px;
+}
+
+.ubamboo-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(36, 12, 17, 0.85);
+  border: 1px solid #fce2c4;
+  color: #fce2c4;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ubamboo-close-btn:hover {
+  background: #fce2c4;
+  color: #361218;
+}
+
+.ubamboo-kicker {
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fce2c4;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.ubamboo-title {
+  margin: 0 0 8px;
+  font-family: 'Noto Serif', serif;
+  font-size: 22px;
+  line-height: 1.32;
+  font-weight: 800;
+  color: #fffdf9;
+  text-align: center;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 10px rgba(10, 3, 5, 0.95);
+}
+
+.ubamboo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-style: italic;
+  color: rgba(252, 226, 196, 0.86);
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  width: 100%;
+  border-bottom: 1px dashed rgba(252, 226, 196, 0.42);
+}
+
+.ubamboo-event-highlight {
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  box-sizing: border-box;
+  background: rgba(34, 10, 15, 0.68);
+  border: 1px solid rgba(252, 226, 196, 0.55);
+  border-left: 3px solid #fce2c4;
+  border-radius: 5px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.2px;
+  line-height: 1.62;
+  color: #fff8eb;
+}
+
+.ubamboo-event-highlight strong {
+  color: #fce2c4;
+}
+
+.ubamboo-content-slats {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ubamboo-paragraph {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 15px;
+  line-height: 1.84;
+  color: #fffafa;
+  text-align: justify;
+  text-shadow: 0 1px 6px rgba(12, 3, 6, 0.92);
+}
+
+.ubamboo-footer-seal {
+  margin-top: 22px;
+  padding-top: 14px;
+  width: 100%;
+  border-top: 1px dashed rgba(252, 226, 196, 0.35);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ubamboo-seal-stamp {
+  padding: 5px 12px;
+  border: 1.5px solid #e89ca6;
+  border-radius: 4px;
+  background: rgba(132, 34, 44, 0.52);
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #fce2c4;
+}
+
+/* ---------------------------------------------------------
+   3. HÒM THƯ SỰ KIỆN NHỎ Ở GÓC DƯỚI BÊN PHẢI TRANG USER
+   --------------------------------------------------------- */
+.umailbox-widget {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 130;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.umailbox-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(116, 56, 66, 0.94) 0%,
+    rgba(64, 26, 34, 0.96) 100%
+  );
+  border: 1.5px solid #fce2c4;
+  border-radius: 22px;
+  color: #fffdf9;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow:
+    0 12px 28px rgba(8, 2, 4, 0.82),
+    0 0 16px rgba(252, 226, 196, 0.28);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.umailbox-trigger-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 34px rgba(6, 1, 3, 0.9),
+    0 0 22px rgba(252, 226, 196, 0.52);
+}
+
+.umailbox-trigger-btn--has-unread {
+  border-color: #fffdf7;
+  box-shadow:
+    0 12px 28px rgba(8, 2, 4, 0.85),
+    0 0 22px rgba(252, 226, 196, 0.65);
+}
+
+.umailbox-svg-icon {
+  width: 18px;
+  height: 18px;
+  color: #fce2c4;
+}
+
+.umailbox-count-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #fce4c4 0%, #dfa49c 100%);
+  color: #361218;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Khung cửa sổ Hòm Thư Sự Kiện bung lên từ góc dưới phải */
+.umailbox-popover {
+  width: 350px;
+  max-width: calc(100vw - 32px);
+  max-height: 430px;
+  display: flex;
+  flex-direction: column;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 236, 238, 0.035) 0px,
+      rgba(255, 236, 238, 0.035) 2px,
+      rgba(32, 10, 15, 0.16) 2px,
+      rgba(32, 10, 15, 0.16) 4px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(98, 48, 56, 0.96) 0%,
+      rgba(56, 24, 30, 0.98) 100%
+    );
+  border: 1.5px solid #fce2c4;
+  border-radius: 9px;
+  box-shadow: 0 24px 54px rgba(6, 1, 3, 0.88);
+  overflow: hidden;
+  animation: ubamboo-unroll 0.25s ease;
+}
+
+.umailbox-popover-head {
+  padding: 13px 16px;
+  background: rgba(38, 14, 19, 0.78);
+  border-bottom: 1px solid rgba(252, 226, 196, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.umailbox-popover-kicker {
+  display: block;
+  font-family: 'Noto Serif', serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fce2c4;
+}
+
+.umailbox-popover-title {
+  margin: 2px 0 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fffdf9;
+}
+
+.umailbox-popover-close {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(58, 22, 28, 0.8);
+  border: 1px solid rgba(252, 226, 196, 0.5);
+  color: #fce2c4;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.umailbox-popover-body {
+  padding: 12px;
+  overflow-y: auto;
+  max-height: 340px;
+}
+
+.umailbox-empty {
+  margin: 0;
+  padding: 22px 10px;
+  text-align: center;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-style: italic;
+  color: rgba(251, 227, 230, 0.82);
+}
+
+.umailbox-letters-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.umailbox-letter-item {
+  width: 100%;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  background: rgba(38, 14, 19, 0.68);
+  border: 1px solid rgba(252, 226, 196, 0.38);
+  border-left: 3px solid rgba(252, 226, 196, 0.6);
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.umailbox-letter-item--unread {
+  background: rgba(78, 34, 42, 0.85);
+  border-color: #fce2c4;
+  border-left: 3.5px solid #fce2c4;
+}
+
+.umailbox-letter-item:hover {
+  background: rgba(112, 52, 62, 0.88);
+  border-color: #fffdf7;
+}
+
+.umailbox-letter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.umailbox-letter-badge {
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fce2c4;
+}
+
+.umailbox-letter-time {
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  color: rgba(251, 227, 230, 0.78);
+}
+
+.umailbox-letter-title {
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fffdf9;
+}
+
+.umailbox-letter-schedule {
+  font-family: 'Noto Serif', serif;
+  font-size: 11.8px;
+  color: #fce2c4;
+}
+
+.umailbox-letter-open-hint {
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  font-style: italic;
+  color: rgba(255, 240, 242, 0.86);
+}
+
+@media (max-width: 768px) {
+  .umailbox-widget {
+    bottom: 76px;
+    right: 14px;
+  }
+}
+
+/* =========================================================
+   4. BẢNG THÔNG BÁO THẺ TRE CUỘN NGANG (TRÚC GIẢN KHAI PHONG)
+   Mục Trang Chủ -> Thông Báo.
+   Mô phỏng cuộn thẻ tre cổ phong cuộn ngang, di chuột bung rộng ra (unroll horizontal).
+   ========================================================= */
+.thongbao-wrapper {
+  width: 100%;
+}
+
+.hz-bamboo-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+}
+
+/* Tiêu đề & thanh lọc danh mục */
+.hz-bamboo-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px;
+  background: linear-gradient(
+    135deg,
+    rgba(68, 28, 36, 0.65) 0%,
+    rgba(38, 14, 20, 0.75) 100%
+  );
+  border: 1px solid rgba(252, 226, 196, 0.42);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(8, 2, 4, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+@media (min-width: 900px) {
+  .hz-bamboo-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.hz-bamboo-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hz-bamboo-title-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Noto Serif', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fffdf9;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+.hz-bamboo-badge-icon {
+  font-size: 19px;
+  filter: drop-shadow(0 2px 6px rgba(252, 226, 196, 0.5));
+}
+
+.hz-bamboo-guide {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-style: italic;
+  color: #fce2c4;
+  line-height: 1.5;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
+}
+
+.hz-bamboo-guide strong {
+  color: #fffdf9;
+  font-style: normal;
+}
+
+.hz-bamboo-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hz-filter-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(252, 226, 196, 0.35);
+  background: rgba(30, 9, 14, 0.6);
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  color: rgba(255, 238, 240, 0.82);
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.hz-filter-btn:hover {
+  background: rgba(110, 48, 58, 0.65);
+  border-color: #fce2c4;
+  color: #fffdf9;
+  transform: translateY(-1px);
+}
+
+.hz-filter-btn.active {
+  background: linear-gradient(135deg, #a43846 0%, #681f2a 100%);
+  border-color: #fce2c4;
+  color: #fffdf9;
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgba(164, 56, 70, 0.45);
+}
+
+/* Loading & Empty states */
+.hz-bamboo-loading,
+.hz-bamboo-empty {
+  padding: 40px 20px;
+  text-align: center;
+  font-family: 'Noto Serif', serif;
+  font-size: 14.5px;
+  font-style: italic;
+  color: #fce2c4;
+  background: rgba(38, 14, 20, 0.4);
+  border: 1px dashed rgba(252, 226, 196, 0.3);
+  border-radius: 8px;
+}
+
+.hz-bamboo-spinner {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(252, 226, 196, 0.25);
+  border-top-color: #fce2c4;
+  border-radius: 50%;
+  animation: hz-spin 0.9s linear infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes hz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------
+   DANH SÁCH CUỘN THẺ TRE NGANG (THE-TRE-CUON-NGANG)
+   Mỗi item là một cuộn thẻ tre.
+   Ở trạng thái tĩnh: đóng gọn gàng như cuộn ống thẻ tre nằm ngang (rolled scroll).
+   Khi DI CHUỘT (Hover) hoặc PIN:
+   BUNG RỘNG RA THEO CHIỀU NGANG (Unroll horizontal smoothly).
+   --------------------------------------------------------- */
+.hz-bamboo-scrolls-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.hz-scroll-container {
+  position: relative;
+  width: 360px;
+  max-width: 100%;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s ease;
+  cursor: pointer;
+}
+
+/* Khi HOVER hoặc ĐƯỢC GHIM (PINNED):
+   Bung cuộn toàn phần theo chiều ngang! */
+.hz-scroll-container:hover,
+.hz-scroll-container.is-pinned {
+  width: 100%;
+  transform: translateY(-2px);
+}
+
+.hz-scroll-roll {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 140px;
+  border-radius: 6px;
+  overflow: visible;
+  filter: drop-shadow(0 10px 22px rgba(6, 1, 3, 0.85));
+}
+
+/* =========================================================
+   TRỤC CUỘN THẺ TRE (TẢ TRỤC & HỮU TRỤC)
+   Cột gỗ tiện sơn son thiếp vàng hoặc gỗ cẩm lai khảm ngọc
+   ========================================================= */
+.hz-scroll-spindle {
+  width: 16px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 5;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
+}
+
+.hz-spindle-shaft {
+  flex: 1;
+  width: 10px;
+  background: linear-gradient(
+    90deg,
+    #220b10 0%,
+    #5f2730 25%,
+    #b88278 50%,
+    #f2d0be 70%,
+    #421a22 100%
+  );
+  border-left: 1px solid rgba(255, 235, 220, 0.4);
+  border-right: 1px solid rgba(16, 4, 7, 0.95);
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.7);
+}
+
+.hz-spindle-finial {
+  width: 16px;
+  height: 14px;
+  background: linear-gradient(180deg, #fce2c4 0%, #cfa09a 50%, #52232a 100%);
+  border: 1px solid #fffdf7;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  position: relative;
+}
+
+.hz-spindle-finial--top {
+  border-bottom: none;
+  border-radius: 4px 4px 1px 1px;
+}
+
+.hz-spindle-finial--bottom {
+  border-top: none;
+  border-radius: 1px 1px 4px 4px;
+}
+
+/* =========================================================
+   1. PHẦN VỎ CUỘN KHI ĐÓNG (ROLLED BAMBOO SLEEVE)
+   Hiện ra khi chưa hover.
+   ========================================================= */
+.hz-scroll-rolled-sleeve {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 20px 18px 18px;
+  /* Vân nan tre cuộn tròn với hiệu ứng đổ bóng hình trụ */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(42, 16, 22, 0.92) 0px,
+      rgba(76, 32, 40, 0.88) 12px,
+      rgba(102, 46, 56, 0.92) 13px,
+      rgba(52, 20, 26, 0.94) 14px,
+      rgba(24, 8, 12, 0.96) 15px
+    );
+  border-top: 1.5px solid rgba(252, 226, 196, 0.55);
+  border-bottom: 1.5px solid rgba(252, 226, 196, 0.55);
+  transition: opacity 0.35s ease, max-width 0.5s ease;
+  overflow: hidden;
+}
+
+/* Dây lụa buộc ống tre kèm ngọc bội */
+.hz-scroll-ribbon-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 28px;
+  width: 14px;
+  background: linear-gradient(
+    90deg,
+    #5f121a 0%,
+    #b22b3c 45%,
+    #e85a6e 55%,
+    #7a1824 100%
+  );
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hz-scroll-jade-pendant {
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle, #fce2c4 20%, #cfa09a 70%, #683038 100%);
+  border: 1px solid #fffdf7;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #3d141b;
+}
+
+.hz-scroll-rolled-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 36px;
+}
+
+.hz-rolled-tag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: rgba(30, 8, 13, 0.85);
+  border: 1px solid rgba(252, 226, 196, 0.6);
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fce2c4;
+  letter-spacing: 0.04em;
+}
+
+.hz-rolled-tag--event {
+  border-color: #ffd299;
+  background: rgba(80, 28, 16, 0.85);
+  color: #ffecd1;
+}
+
+.hz-rolled-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #fffdf9;
+  line-height: 1.35;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hz-rolled-date {
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  color: rgba(252, 226, 196, 0.82);
+}
+
+.hz-rolled-unroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fce2c4;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.hz-hint-arrow {
+  transition: transform 0.22s ease;
+}
+
+.hz-scroll-container:hover .hz-hint-arrow {
+  transform: translateX(4px);
+}
+
+/* =========================================================
+   2. MẶT NAN TRE BUNG RỘNG RA KHI HOVER HOẶC PIN (UNROLLED SHEET)
+   ========================================================= */
+.hz-scroll-unrolled-sheet {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: none;
+  padding: 24px 28px;
+  box-sizing: border-box;
+  /* Vân nan tre cổ phong thượng hạng:
+     Các thanh nan tre dọc xếp san sát nhau với gân tre và ánh sáng tự nhiên */
+  background:
+    linear-gradient(
+      180deg,
+      rgba(38, 14, 20, 0.86) 0%,
+      rgba(24, 8, 12, 0.82) 40%,
+      rgba(48, 18, 24, 0.88) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #8d543e 0px,
+      #a8684e 11px,
+      #c48162 12px,
+      #7a4533 13px,
+      #2f150e 14px
+    );
+  border-top: 2px solid #fce2c4;
+  border-bottom: 2px solid #fce2c4;
+  box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.7);
+  animation: hz-unroll-fade 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes hz-unroll-fade {
+  from {
+    opacity: 0;
+    transform: scaleX(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* Khi HOVER hoặc PIN: ẩn phần đóng, hiện phần mở */
+.hz-scroll-container:hover .hz-scroll-rolled-sleeve,
+.hz-scroll-container.is-pinned .hz-scroll-rolled-sleeve {
+  display: none;
+}
+
+.hz-scroll-container:hover .hz-scroll-unrolled-sheet,
+.hz-scroll-container.is-pinned .hz-scroll-unrolled-sheet {
+  display: block;
+}
+
+/* Dây tơ đan ngang trên và dưới kết nối các nan tre */
+.hz-slat-binding {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #5f121a 0px,
+    #c4384a 8px,
+    #fce2c4 10px,
+    #4a0e14 12px
+  );
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  z-index: 2;
+}
+
+.hz-slat-binding--top {
+  top: 10px;
+}
+
+.hz-slat-binding--bottom {
+  bottom: 10px;
+}
+
+/* Nội dung chiếu thư bung ra */
+.hz-sheet-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hz-sheet-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-bottom: 1px dashed rgba(252, 226, 196, 0.35);
+  padding-bottom: 10px;
+}
+
+.hz-sheet-kicker {
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fce2c4;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
+
+.hz-sheet-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fffdf9;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+.hz-sheet-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  color: rgba(252, 226, 196, 0.88);
+}
+
+.hz-sheet-event-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 14px;
+  background: rgba(30, 8, 12, 0.7);
+  border-left: 3px solid #fce2c4;
+  border-radius: 4px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  color: #fffdf9;
+}
+
+.hz-sheet-body {
+  font-family: 'Noto Serif', serif;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: rgba(255, 245, 246, 0.92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.hz-sheet-paragraph {
+  margin: 0;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hz-sheet-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(252, 226, 196, 0.35);
+}
+
+/* Con dấu son chu sa trên thẻ tre */
+.hz-sheet-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border: 2px solid #b82b3d;
+  background: rgba(184, 43, 61, 0.22);
+  border-radius: 4px;
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #f7a8b4;
+  text-shadow: 0 0 6px rgba(184, 43, 61, 0.8);
+  box-shadow: 0 0 10px rgba(184, 43, 61, 0.35);
+  transform: rotate(-2deg);
+}
+
+.hz-sheet-read-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 4px;
+  border: 1px solid #fce2c4;
+  background: linear-gradient(135deg, #a43846 0%, #681f2a 100%);
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fffdf9;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+  transition: all 0.22s ease;
+}
+
+.hz-sheet-read-btn:hover {
+  background: linear-gradient(135deg, #bf4353 0%, #7d2634 100%);
+  border-color: #fffdf9;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(164, 56, 70, 0.65);
+}
+
+.hz-btn-gem {
+  color: #fce2c4;
+  font-size: 11px;
+}
+
+/* Responsive cho màn hình nhỏ */
+@media (max-width: 768px) {
+  .hz-scroll-container {
+    width: 100%;
+  }
+
+  .hz-scroll-rolled-sleeve {
+    padding: 14px 16px;
+  }
+
+  .hz-scroll-unrolled-sheet {
+    padding: 18px 16px;
+  }
+
+  .hz-sheet-title {
+    font-size: 17px;
+  }
+
+  .hz-sheet-body {
+    font-size: 13.5px;
+  }
+
+  .hz-sheet-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hz-sheet-read-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

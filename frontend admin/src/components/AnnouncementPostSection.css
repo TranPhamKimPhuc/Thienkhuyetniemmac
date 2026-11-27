@@ -1,0 +1,711 @@
+/* =========================================================
+   TRANG ĐĂNG BÀI THÔNG BÁO & TỔ CHỨC SỰ KIỆN (TRANG QUẢN TRỊ VIÊN)
+   Đồng bộ bảng màu Hồng Đào Trầm & Vàng Kem (#854C55 / #CFA09A / #FBE3E6 / #FCE2C4)
+   ========================================================= */
+
+.annpost-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: annpost-fade 0.36s cubic-bezier(0.22, 0.72, 0.26, 1);
+}
+
+@keyframes annpost-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.annpost-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.annpost-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.annpost-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: clamp(23px, 2.6vw, 30px);
+  font-weight: 700;
+  color: #fffafa;
+  letter-spacing: 0.05em;
+  text-shadow:
+    0 0 16px rgba(238, 184, 192, 0.55),
+    0 2px 10px rgba(20, 8, 11, 0.94);
+}
+
+.annpost-subtitle {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(251, 227, 230, 0.9);
+  font-style: italic;
+  text-shadow: 0 1px 6px rgba(20, 8, 11, 0.9);
+}
+
+.annpost-ornament-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.annpost-ornament-diamond {
+  width: 6px;
+  height: 6px;
+  background: #fce2c4;
+  border: 1px solid #fffafa;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(252, 226, 196, 0.85);
+}
+
+.annpost-ornament-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(252, 226, 196, 0.68) 0%,
+    rgba(251, 218, 222, 0.35) 50%,
+    rgba(252, 226, 196, 0.68) 100%
+  );
+}
+
+.annpost-refresh-btn {
+  height: 36px;
+  padding: 0 14px;
+  background: rgba(58, 26, 32, 0.78);
+  border: 1px solid rgba(252, 226, 196, 0.48);
+  border-radius: 5px;
+  color: #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.annpost-refresh-btn:hover {
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  border-color: #fffafa;
+  color: #36141a;
+}
+
+/* Khung Sổ Cuộn Trướng Cổ Phong */
+.annpost-scroll-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.annpost-rod {
+  position: relative;
+  z-index: 4;
+  width: calc(100% + 12px);
+  height: 9px;
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 4px 10px rgba(14, 5, 7, 0.78));
+}
+
+.annpost-rod--bottom {
+  height: 7px;
+  width: calc(100% + 8px);
+}
+
+.annpost-rod-bar {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    #fbe3e6 0%,
+    #cfa09a 38%,
+    #68363e 78%,
+    #945860 100%
+  );
+  border-top: 1px solid rgba(255, 245, 246, 0.72);
+  border-bottom: 1px solid rgba(28, 10, 14, 0.92);
+  border-radius: 2px;
+}
+
+.annpost-rod-cap {
+  width: 7px;
+  height: calc(100% + 4px);
+  background: linear-gradient(180deg, #fce2c4 0%, #b8847c 55%, #4a2026 100%);
+  border: 1px solid rgba(255, 245, 246, 0.78);
+  border-radius: 1.5px;
+  flex-shrink: 0;
+}
+
+.annpost-card-body {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 24px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 236, 238, 0.03) 0px,
+      rgba(255, 236, 238, 0.03) 2px,
+      rgba(34, 12, 16, 0.14) 2px,
+      rgba(34, 12, 16, 0.14) 4px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(88, 44, 52, 0.88) 0%,
+      rgba(66, 32, 38, 0.92) 50%,
+      rgba(54, 24, 30, 0.94) 100%
+    );
+  border-left: 1.5px solid rgba(252, 226, 196, 0.46);
+  border-right: 1.5px solid rgba(252, 226, 196, 0.46);
+  box-shadow:
+    0 20px 50px rgba(12, 4, 6, 0.72),
+    inset 0 0 32px rgba(32, 10, 14, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.annpost-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  color: rgba(252, 226, 196, 0.68);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.annpost-corner--tl { top: 6px; left: 6px; }
+.annpost-corner--tr { top: 6px; right: 6px; transform: scaleX(-1); }
+.annpost-corner--bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+.annpost-corner--br { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+
+.annpost-card-heading {
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(252, 226, 196, 0.3);
+}
+
+.annpost-card-kicker {
+  display: block;
+  margin-bottom: 3px;
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fce2c4;
+}
+
+.annpost-card-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 18.5px;
+  font-weight: 700;
+  color: #fffafa;
+}
+
+.annpost-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.annpost-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.annpost-label {
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fce2c4;
+}
+
+.annpost-input,
+.annpost-select {
+  width: 100%;
+  height: 40px;
+  padding: 0 13px;
+  box-sizing: border-box;
+  background: rgba(42, 16, 21, 0.78);
+  border: 1px solid rgba(251, 218, 222, 0.48);
+  border-radius: 5px;
+  color: #fffafa;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.8px;
+  outline: none;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.annpost-textarea {
+  width: 100%;
+  padding: 11px 13px;
+  box-sizing: border-box;
+  background: rgba(42, 16, 21, 0.78);
+  border: 1px solid rgba(251, 218, 222, 0.48);
+  border-radius: 5px;
+  color: #fffafa;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  line-height: 1.65;
+  resize: vertical;
+  outline: none;
+}
+
+.annpost-input:focus,
+.annpost-select:focus,
+.annpost-textarea:focus {
+  border-color: #fce2c4;
+  box-shadow: 0 0 10px rgba(252, 226, 196, 0.35);
+}
+
+.annpost-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.annpost-select-wrap--compact {
+  min-width: 255px;
+}
+
+.annpost-select {
+  padding-right: 32px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.annpost-select option {
+  background-color: #462027;
+  color: #fffafa;
+}
+
+.annpost-select-chevron {
+  position: absolute;
+  right: 11px;
+  pointer-events: none;
+  color: #fce2c4;
+  font-size: 13px;
+}
+
+.annpost-alert {
+  grid-column: 1 / -1;
+  padding: 10px 14px;
+  border-radius: 5px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+}
+
+.annpost-alert--success {
+  background: rgba(64, 108, 78, 0.35);
+  border: 1px solid #fce2c4;
+  color: #fff8eb;
+}
+
+.annpost-alert--error {
+  background: rgba(128, 36, 46, 0.55);
+  border: 1px solid rgba(255, 198, 204, 0.75);
+  color: #ffe8ec;
+}
+
+.annpost-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.annpost-submit-btn {
+  height: 42px;
+  padding: 0 24px;
+  background: linear-gradient(135deg, #fce4c4 0%, #dfa49c 100%);
+  border: 1px solid #fffafa;
+  border-radius: 5px;
+  color: #36141a;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(24, 8, 11, 0.55);
+  transition: all 0.2s ease;
+}
+
+.annpost-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(252, 226, 196, 0.68);
+}
+
+/* Bảng Danh Sách Cáo Thị */
+.annpost-table-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(252, 226, 196, 0.3);
+}
+
+.annpost-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-family: 'Noto Serif', serif;
+  color: #fff5f6;
+  text-align: left;
+}
+
+.annpost-table thead tr {
+  background: linear-gradient(
+    90deg,
+    rgba(42, 16, 21, 0.65) 0%,
+    rgba(58, 24, 30, 0.85) 50%,
+    rgba(42, 16, 21, 0.65) 100%
+  );
+  border-bottom: 1px solid rgba(252, 226, 196, 0.42);
+}
+
+.annpost-table th {
+  padding: 11px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fce2c4;
+}
+
+.annpost-row {
+  border-bottom: 1px dashed rgba(251, 218, 222, 0.18);
+  transition: background 0.18s ease;
+}
+
+.annpost-row:hover {
+  background: rgba(252, 226, 196, 0.07);
+}
+
+.annpost-table td {
+  padding: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  vertical-align: middle;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.annpost-time {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fce2c4;
+}
+
+.annpost-date {
+  display: block;
+  font-size: 11.8px;
+  color: rgba(251, 227, 230, 0.78);
+}
+
+.annpost-type-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 12.2px;
+  font-weight: 700;
+}
+
+.annpost-type-badge--event {
+  background: linear-gradient(135deg, rgba(218, 152, 112, 0.42), rgba(148, 72, 82, 0.75));
+  border: 1px solid #fce2c4;
+  color: #fff8eb;
+}
+
+.annpost-type-badge--general {
+  background: rgba(42, 16, 21, 0.75);
+  border: 1px solid rgba(252, 226, 196, 0.45);
+  border-left: 2.5px solid #fce2c4;
+  color: #fce2c4;
+}
+
+.annpost-author-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.8px;
+  color: rgba(251, 227, 230, 0.78);
+}
+
+.annpost-post-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.annpost-post-title {
+  font-size: 14.8px;
+  color: #fffafa;
+}
+
+.annpost-event-meta {
+  font-size: 12.2px;
+  font-weight: 600;
+  color: #fce2c4;
+}
+
+.annpost-post-excerpt {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(251, 227, 230, 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.annpost-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.annpost-preview-btn {
+  padding: 5px 11px;
+  background: linear-gradient(135deg, rgba(218, 158, 164, 0.42), rgba(142, 78, 86, 0.65));
+  border: 1px solid #fce2c4;
+  border-radius: 4px;
+  color: #fffafa;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.annpost-preview-btn:hover {
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  color: #36141a;
+}
+
+.annpost-delete-btn {
+  padding: 5px 10px;
+  background: rgba(68, 22, 28, 0.72);
+  border: 1px solid rgba(255, 198, 204, 0.45);
+  border-radius: 4px;
+  color: #ffdce0;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.annpost-delete-btn:hover {
+  background: rgba(132, 38, 48, 0.9);
+  border-color: #fffafa;
+}
+
+.annpost-empty {
+  padding: 30px 16px !important;
+  text-align: center;
+  font-style: italic;
+  color: rgba(251, 227, 230, 0.78);
+}
+
+/* =========================================================
+   MODAL XEM BÀI THẺ TRE DỌC (BAMBOO SLIP VERTICAL SCROLL)
+   ========================================================= */
+
+.annpost-bamboo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(14, 5, 8, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  animation: annpost-fade 0.25s ease;
+}
+
+.annpost-bamboo-scroll-slip {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.annpost-bamboo-top-rod,
+.annpost-bamboo-bottom-rod {
+  width: calc(100% + 18px);
+  height: 11px;
+  display: flex;
+  align-items: center;
+  z-index: 4;
+  filter: drop-shadow(0 5px 12px rgba(8, 2, 4, 0.85));
+}
+
+.annpost-bamboo-body {
+  position: relative;
+  width: 100%;
+  max-height: 76vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 28px 32px 26px;
+  /* Các nan thẻ tre dọc kết nối với nhau bằng dây tơ ngang cổ phong */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 236, 212, 0.045) 0px,
+      rgba(255, 236, 212, 0.045) 30px,
+      rgba(26, 8, 12, 0.26) 30px,
+      rgba(26, 8, 12, 0.26) 32px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(104, 52, 60, 0.97) 0%,
+      rgba(74, 34, 41, 0.98) 50%,
+      rgba(56, 24, 30, 0.99) 100%
+    );
+  border-left: 2px solid #fce2c4;
+  border-right: 2px solid #fce2c4;
+  box-shadow:
+    0 28px 64px rgba(6, 1, 3, 0.9),
+    inset 0 0 36px rgba(24, 8, 11, 0.65);
+  color: #fffdf9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.annpost-bamboo-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(38, 14, 19, 0.82);
+  border: 1px solid #fce2c4;
+  color: #fce2c4;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.annpost-bamboo-kicker {
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fce2c4;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.annpost-bamboo-title {
+  margin: 0 0 8px;
+  font-family: 'Noto Serif', serif;
+  font-size: 22px;
+  line-height: 1.32;
+  font-weight: 800;
+  color: #fffdf9;
+  text-align: center;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 10px rgba(12, 3, 6, 0.95);
+}
+
+.annpost-bamboo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-style: italic;
+  color: rgba(252, 226, 196, 0.85);
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  width: 100%;
+  border-bottom: 1px dashed rgba(252, 226, 196, 0.42);
+}
+
+.annpost-bamboo-event-box {
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  box-sizing: border-box;
+  background: rgba(36, 12, 17, 0.65);
+  border: 1px solid rgba(252, 226, 196, 0.55);
+  border-left: 3px solid #fce2c4;
+  border-radius: 5px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #fff8eb;
+}
+
+.annpost-bamboo-event-box strong {
+  color: #fce2c4;
+}
+
+.annpost-bamboo-slats-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.annpost-bamboo-paragraph {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 14.8px;
+  line-height: 1.82;
+  color: #fffafa;
+  text-align: justify;
+  text-shadow: 0 1px 6px rgba(14, 4, 7, 0.9);
+}
+
+.annpost-bamboo-seal-footer {
+  margin-top: 20px;
+  padding-top: 14px;
+  width: 100%;
+  border-top: 1px dashed rgba(252, 226, 196, 0.35);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.annpost-imperial-stamp {
+  padding: 5px 12px;
+  border: 1.5px solid #e89ca6;
+  border-radius: 4px;
+  background: rgba(132, 34, 44, 0.48);
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #fce2c4;
+}

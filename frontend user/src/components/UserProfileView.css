@@ -1,0 +1,1174 @@
+/* =========================================================
+   TRANG HỒ SƠ USER (DANH GIÁM HỒ SƠ CỔ PHONG)
+   Kết hợp tinh hoa của 2 bức ảnh mẫu:
+   - Ảnh mẫu 1: Bố cục Trục Tranh Treo Dọc bên trái (có dây treo, ngọc bội tròn chạm mây, thẻ lụa dọc) + Bảng hồ sơ bên phải
+   - Ảnh mẫu 2: Nền hoa văn ô chéo mờ sang trọng, Tên nhân vật lớn đặt trên chân đế hoa văn vàng kim,
+     các khung thông tin bo góc viền mảnh ánh kim và các khung hình tròn có điểm hoa văn ngôi sao xung quanh.
+   Đồng bộ 100% bảng màu Hồng Đào Trầm - Yên Chi - Vàng Kem (#854C55 / #CFA09A / #FBE3E6 / #FCE2C4)
+   ========================================================= */
+
+.uprof-dossier-wrap {
+  width: 100%;
+  padding-bottom: 28px;
+  animation: uprof-appear 0.42s cubic-bezier(0.22, 0.72, 0.26, 1);
+}
+
+@keyframes uprof-appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Bố cục hoàn toàn trong suốt không có khung hộp bao ngoài, làm nổi bật chữ trực tiếp trên nền tranh */
+.uprof-dossier-board {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 0 24px;
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* =========================================================
+   1. CỘT TRÁI: TRỤC TRANH TREO CỔ PHONG & NGỌC BỘI (GIỐNG ẢNH MẪU SỐ 1)
+   ========================================================= */
+
+.uprof-left-scroll-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.uprof-jade-medallion {
+  position: absolute;
+  top: 2px;
+  left: -8px;
+  width: 48px;
+  height: 48px;
+  z-index: 6;
+  filter: drop-shadow(0 6px 12px rgba(10, 3, 5, 0.85));
+}
+
+/* Thẻ lụa dọc bên trái trục tranh (giống dải "首页" bên trái trục trúc trong ảnh mẫu 1) */
+.uprof-vertical-silk-tag {
+  position: absolute;
+  top: 56px;
+  left: -4px;
+  z-index: 4;
+  width: 28px;
+  padding: 14px 4px;
+  box-sizing: border-box;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 226, 198, 0.92) 0%,
+    rgba(214, 168, 158, 0.9) 100%
+  );
+  border: 1px solid #fffdf7;
+  border-radius: 4px;
+  box-shadow: 0 8px 18px rgba(12, 4, 6, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uprof-silk-tag-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #361218;
+}
+
+/* Trục tranh treo dọc */
+.uprof-hanging-scroll {
+  width: 176px;
+  margin-left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Dây treo tam giác màu đỏ yên chi phía trên đỉnh trục (giống ảnh mẫu 1) */
+.uprof-scroll-cord {
+  position: relative;
+  width: 46px;
+  height: 22px;
+  margin-bottom: -2px;
+}
+
+.uprof-scroll-cord::before,
+.uprof-scroll-cord::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  width: 30px;
+  height: 1.6px;
+  background: #d87a84;
+}
+
+.uprof-scroll-cord::before {
+  left: -2px;
+  transform: rotate(-36deg);
+  transform-origin: right center;
+}
+
+.uprof-scroll-cord::after {
+  right: -2px;
+  transform: rotate(36deg);
+  transform-origin: left center;
+}
+
+.uprof-scroll-nail {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fce2c4;
+  border: 1.5px solid #854c55;
+  box-shadow: 0 0 8px #fce2c4;
+}
+
+.uprof-scroll-rod {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 10px;
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 4px 10px rgba(10, 3, 5, 0.85));
+}
+
+.uprof-scroll-rod--bottom {
+  height: 9px;
+}
+
+.uprof-scroll-rod-bar {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    #fff4e4 0%,
+    #cfa09a 42%,
+    #68363e 82%,
+    #945860 100%
+  );
+  border-top: 1px solid rgba(255, 248, 240, 0.8);
+  border-bottom: 1px solid rgba(24, 8, 11, 0.95);
+  border-radius: 2px;
+}
+
+.uprof-scroll-rod-cap {
+  width: 7px;
+  height: calc(100% + 4px);
+  background: linear-gradient(180deg, #fce2c4 0%, #b8847c 55%, #4a2026 100%);
+  border: 1px solid #fffdf7;
+  border-radius: 1.5px;
+}
+
+/* Mặt lụa bức tranh treo dọc */
+.uprof-scroll-painting {
+  position: relative;
+  width: calc(100% - 12px);
+  height: 465px;
+  padding: 12px 10px;
+  box-sizing: border-box;
+  background: linear-gradient(
+    180deg,
+    rgba(246, 224, 212, 0.92) 0%,
+    rgba(222, 184, 178, 0.88) 50%,
+    rgba(184, 134, 132, 0.92) 100%
+  );
+  border-left: 2px solid rgba(252, 226, 196, 0.75);
+  border-right: 2px solid rgba(252, 226, 196, 0.75);
+  box-shadow:
+    0 18px 40px rgba(8, 2, 4, 0.8),
+    inset 0 0 18px rgba(68, 28, 36, 0.35);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uprof-scroll-painting-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid rgba(108, 52, 60, 0.55);
+  box-shadow: inset 0 0 12px rgba(20, 6, 9, 0.45);
+  transition: transform 0.45s ease;
+}
+
+.uprof-scroll-painting:hover .uprof-scroll-painting-img {
+  transform: scale(1.04);
+}
+
+.uprof-scroll-painting-overlay {
+  position: absolute;
+  inset: 12px 10px;
+  background: rgba(28, 10, 14, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  color: #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.uprof-scroll-painting:hover .uprof-scroll-painting-overlay {
+  opacity: 1;
+}
+
+/* =========================================================
+   2. CỘT PHẢI: DANH LỚN, CÂU NÓI, 4 THÔNG TIN & DANH HIỆU, 4 HÌNH TRÒN
+   ========================================================= */
+
+.uprof-right-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.uprof-hero-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uprof-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.uprof-role-banner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px;
+  background: rgba(38, 14, 19, 0.78);
+  border: 1px solid rgba(252, 226, 196, 0.52);
+  border-radius: 5px;
+  font-family: 'Noto Serif', serif;
+}
+
+.uprof-role-flag {
+  color: #fce2c4;
+  font-size: 13px;
+}
+
+.uprof-role-badge-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fce2c4;
+  letter-spacing: 0.04em;
+}
+
+.uprof-account-code {
+  padding-left: 8px;
+  border-left: 1px solid rgba(251, 218, 222, 0.35);
+  font-size: 12px;
+  color: rgba(251, 227, 230, 0.85);
+}
+
+.uprof-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.uprof-save-btn {
+  height: 36px;
+  padding: 0 18px;
+  background: linear-gradient(135deg, #fce4c4 0%, #dfa49c 100%);
+  border: 1px solid #fffdf7;
+  border-radius: 5px;
+  color: #361218;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(14, 4, 7, 0.6);
+  transition: all 0.2s ease;
+}
+
+.uprof-save-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(252, 226, 196, 0.65);
+}
+
+.uprof-logout-btn {
+  height: 36px;
+  padding: 0 14px;
+  background: rgba(44, 16, 21, 0.78);
+  border: 1px solid rgba(251, 218, 222, 0.48);
+  border-radius: 5px;
+  color: #fbe3e6;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.uprof-logout-btn:hover {
+  background: rgba(96, 42, 50, 0.88);
+  border-color: #fffafa;
+  color: #fffafa;
+}
+
+/* Danh lớn đưa lên đỉnh trang kèm hoa văn kim tuyến cổ phong hai bên */
+.uprof-grand-name-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 0 6px;
+  margin-top: -4px;
+}
+
+.uprof-title-crown {
+  width: 240px;
+  height: 20px;
+  margin-bottom: 2px;
+}
+
+.uprof-grand-kicker {
+  font-family: 'Noto Serif', serif;
+  font-size: 11.8px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fce2c4;
+  text-shadow:
+    0 0 12px rgba(252, 226, 196, 0.55),
+    0 2px 8px rgba(10, 3, 5, 0.95);
+  margin-bottom: 4px;
+}
+
+.uprof-grand-name-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.uprof-name-wing {
+  width: 38px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, #fce2c4 100%);
+  position: relative;
+}
+
+.uprof-name-wing--right {
+  background: linear-gradient(90deg, #fce2c4 0%, transparent 100%);
+}
+
+.uprof-name-wing::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  background: #fce2c4;
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 0 0 8px #fce2c4;
+}
+
+.uprof-name-wing--left::after {
+  right: -2px;
+}
+
+.uprof-name-wing--right::after {
+  left: -2px;
+}
+
+.uprof-grand-name {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: clamp(32px, 3.8vw, 42px);
+  line-height: 1.18;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #fff3dc 42%,
+    #f5cba0 78%,
+    #dfa096 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 0 18px rgba(252, 226, 196, 0.38))
+    drop-shadow(0 4px 12px rgba(10, 3, 5, 0.95));
+}
+
+.uprof-title-underbar {
+  width: 340px;
+  max-width: 100%;
+  height: 24px;
+  margin-top: -1px;
+}
+
+.uprof-grand-sub {
+  margin-top: 2px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  color: #fce2c4;
+  text-shadow: 0 2px 8px rgba(10, 3, 5, 0.95);
+}
+
+/* Câu nói tâm đắc do User ghi vào — Trong suốt trên nền, chữ sáng rõ */
+.uprof-quote-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(252, 226, 196, 0.45);
+}
+
+.uprof-quote-mark {
+  font-family: 'Noto Serif', serif;
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 700;
+  color: #fce2c4;
+  text-shadow: 0 2px 8px rgba(10, 3, 5, 0.95);
+  user-select: none;
+}
+
+.uprof-quote-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  text-align: center;
+  font-family: 'Noto Serif', serif;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 600;
+  color: #fffdf9;
+  text-shadow:
+    0 2px 10px rgba(10, 3, 5, 0.96),
+    0 0 4px rgba(10, 3, 5, 0.92);
+}
+
+.uprof-quote-input::placeholder {
+  color: rgba(255, 240, 242, 0.72);
+}
+
+.uprof-save-feedback {
+  margin: 0;
+  text-align: center;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fce2c4;
+  text-shadow: 0 2px 8px rgba(10, 3, 5, 0.95);
+}
+
+/* =========================================================
+   3. HAI KHU VỰC TRONG SUỐT KHÔNG KHUNG (DANH · HIỆU · NIÊN · NƠI Ở & CÁC DANH HIỆU ĐƯỢC NHẬN)
+   ========================================================= */
+
+.uprof-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  padding-top: 6px;
+}
+
+.uprof-glass-panel {
+  padding: 4px 0;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.uprof-panel-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(252, 226, 196, 0.42);
+}
+
+.uprof-panel-diamond {
+  width: 6px;
+  height: 6px;
+  background: #fce2c4;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px #fce2c4;
+}
+
+.uprof-panel-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #fffdf9;
+  letter-spacing: 0.05em;
+  text-shadow:
+    0 2px 10px rgba(10, 3, 5, 0.96),
+    0 0 4px rgba(10, 3, 5, 0.9);
+}
+
+.uprof-panel-sub {
+  margin-left: auto;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-style: italic;
+  color: #fce2c4;
+  text-shadow: 0 1px 6px rgba(10, 3, 5, 0.95);
+}
+
+/* 4 Trường thông tin bắt buộc: Danh · Hiệu · Niên · Nơi ở (Trong suốt, chữ nổi bật) */
+.uprof-four-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uprof-field-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(252, 226, 196, 0.28);
+}
+
+.uprof-field-key {
+  padding: 3px 0;
+  background: transparent;
+  border: none;
+  border-left: 2.5px solid #fce2c4;
+  padding-left: 10px;
+  text-align: left;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fce2c4;
+  letter-spacing: 0.05em;
+  text-shadow:
+    0 2px 8px rgba(10, 3, 5, 0.96),
+    0 0 3px rgba(10, 3, 5, 0.9);
+}
+
+.uprof-field-input {
+  height: 32px;
+  padding: 0 6px;
+  background: transparent;
+  border: none;
+  color: #fffdf9;
+  font-family: 'Noto Serif', serif;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+  text-shadow:
+    0 2px 10px rgba(10, 3, 5, 0.96),
+    0 0 4px rgba(10, 3, 5, 0.92);
+}
+
+.uprof-field-input:focus {
+  color: #fce2c4;
+}
+
+.uprof-field-input::placeholder {
+  color: rgba(255, 240, 242, 0.65);
+}
+
+.uprof-four-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.uprof-save-changes-btn {
+  height: 35px;
+  padding: 0 18px;
+  background: linear-gradient(135deg, #fce4c4 0%, #dfa49c 100%);
+  border: 1px solid #fffdf7;
+  border-radius: 5px;
+  color: #361218;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.2px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(10, 3, 5, 0.65);
+  transition: all 0.2s ease;
+}
+
+.uprof-save-changes-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(252, 226, 196, 0.65);
+}
+
+.uprof-inline-saved {
+  font-family: 'Noto Serif', serif;
+  font-size: 12.8px;
+  font-style: italic;
+  font-weight: 600;
+  color: #fce2c4;
+  text-shadow: 0 2px 8px rgba(10, 3, 5, 0.95);
+}
+
+/* Các Danh Hiệu Được Nhận (Trong suốt, nổi bật chữ) */
+.uprof-titles-vault {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.uprof-titles-empty {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  line-height: 1.62;
+  font-style: italic;
+  color: rgba(255, 244, 246, 0.92);
+  text-shadow:
+    0 2px 10px rgba(10, 3, 5, 0.96),
+    0 0 4px rgba(10, 3, 5, 0.9);
+}
+
+/* Cột thả xuống lựa chọn danh hiệu sắc phong */
+.uprof-title-dropdown-row {
+  margin-bottom: 12px;
+  width: 100%;
+}
+
+.uprof-title-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.uprof-title-select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(36, 20, 24, 0.88);
+  border: 1px solid rgba(207, 160, 154, 0.45);
+  border-radius: 6px;
+  padding: 8px 34px 8px 12px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff4f6;
+  outline: none;
+  cursor: pointer;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.uprof-title-select:hover {
+  border-color: rgba(252, 226, 196, 0.7);
+}
+
+.uprof-title-select:focus {
+  border-color: #fce2c4;
+  box-shadow: 0 0 0 2px rgba(252, 226, 196, 0.25);
+}
+
+.uprof-title-select option {
+  background: #2b161b;
+  color: #fff4f6;
+  padding: 8px;
+}
+
+.uprof-title-select-chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #fce2c4;
+  font-size: 13px;
+}
+
+.uprof-titles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #cfa09a rgba(36, 21, 24, 0.4);
+}
+
+.uprof-titles-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.uprof-titles-list::-webkit-scrollbar-track {
+  background: rgba(36, 21, 24, 0.35);
+  border-radius: 4px;
+}
+
+.uprof-titles-list::-webkit-scrollbar-thumb {
+  background: #cfa09a;
+  border-radius: 4px;
+}
+
+.uprof-titles-list::-webkit-scrollbar-thumb:hover {
+  background: #fce2c4;
+}
+
+/* =========================================================
+   THẺ TAG DANH HIỆU CỔ PHONG - CỔ TRANG THEO BẢNG MÀU HOA SÓNG MẪU:
+   - Bảng Phong Thần 1 (.uprof-ancient-tag--board-1):
+     Dùng chính xác bảng màu ngọc bích - cát vàng tươi sáng của ảnh mẫu:
+     #9EBA97 (Lục Ngọc Bích) -> #C8D4C0 (Thanh Ngọc Nhạt) -> #E9C59A (Vàng Cát Ánh Kim) -> #DDD7D3 (Xám Ngọc Trai)
+   - Bảng Phong Thần 2 (.uprof-ancient-tag--board-2):
+     Dùng biến thể trầm tối hơn của bảng màu trên (Trầm Lục Mặc Ngọc #2C3D2E -> #465B49 -> Đồng Cổ #8E6E4A)
+   ========================================================= */
+
+.uprof-ancient-tag {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border-radius: 9px;
+  overflow: visible;
+  isolation: isolate;
+  min-height: 68px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.uprof-ancient-tag:hover {
+  transform: translateY(-2px);
+}
+
+/* --- BẢNG 1: TÔNG LỤC NGỌC BÍCH TRẦM & ĐỒNG CỔ ÁNH KIM (CHUẨN THEO ẢNH MẪU) · CHỮ VÀNG KIM SÁNG RÕ --- */
+.uprof-ancient-tag--board-1 {
+  background: linear-gradient(
+    115deg,
+    #36523e 0%,
+    #44634c 44%,
+    #655a3f 80%,
+    #766444 100%
+  );
+  border: 1.5px solid #d4b47c;
+  box-shadow:
+    0 10px 24px rgba(6, 2, 4, 0.65),
+    inset 0 0 0 1.5px rgba(255, 230, 160, 0.28);
+  color: #ffe6a3;
+}
+
+.uprof-ancient-tag--board-1 .uprof-tag-wave-art {
+  color: #ffe6a3;
+  opacity: 0.38;
+}
+
+.uprof-ancient-tag--board-1 .uprof-tag-corner {
+  color: #e0be84;
+}
+
+.uprof-ancient-tag--board-1 .uprof-ancient-tag-seal {
+  background: linear-gradient(145deg, #44634c 0%, #655a3f 100%);
+  border: 1.5px solid #e0be84;
+  color: #ffe6a3;
+  font-weight: 800;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 2px 6px rgba(18, 30, 20, 0.45);
+}
+
+.uprof-ancient-tag--board-1 .uprof-ancient-tag-title {
+  color: #ffe6a3;
+  font-weight: 800;
+  text-shadow:
+    0 2px 6px rgba(10, 18, 10, 0.95),
+    0 0 4px rgba(25, 40, 25, 0.8);
+}
+
+.uprof-ancient-tag--board-1 .uprof-ancient-tag-source {
+  background: rgba(18, 30, 20, 0.65);
+  border: 1px solid rgba(224, 190, 132, 0.75);
+  color: #ffe6a3;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 2px 6px rgba(18, 30, 20, 0.35);
+}
+
+.uprof-ancient-tag--board-1 .uprof-ancient-tag-note {
+  color: #f7e1b5;
+  font-weight: 600;
+  font-style: italic;
+  text-shadow: 0 1px 3px rgba(10, 18, 10, 0.9);
+}
+
+/* --- BẢNG 2: TÔNG TỐI TRẦM MẶC NGỌC & ĐỒNG CỔ · CHỮ VÀNG KIM SÁNG RÕ --- */
+.uprof-ancient-tag--board-2 {
+  background: linear-gradient(
+    115deg,
+    #243326 0%,
+    #384D3B 46%,
+    #524739 82%,
+    #2C2A29 100%
+  );
+  border: 1.5px solid #FFE49E;
+  box-shadow:
+    0 12px 26px rgba(6, 2, 4, 0.78),
+    inset 0 0 0 2.5px rgba(255, 228, 158, 0.22);
+  color: #FFE8A3;
+}
+
+.uprof-ancient-tag--board-2 .uprof-tag-wave-art {
+  color: #FFE49E;
+  opacity: 0.42;
+}
+
+.uprof-ancient-tag--board-2 .uprof-tag-corner {
+  color: #FFE49E;
+}
+
+.uprof-ancient-tag--board-2 .uprof-ancient-tag-seal {
+  background: linear-gradient(145deg, #3A503D 0%, #1F2C21 100%);
+  border: 1.2px solid #FFE49E;
+  color: #FFE8A3;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.uprof-ancient-tag--board-2 .uprof-ancient-tag-title {
+  color: #FFE8A3;
+  text-shadow: 0 2px 6px rgba(6, 10, 6, 0.95);
+}
+
+.uprof-ancient-tag--board-2 .uprof-ancient-tag-source {
+  background: rgba(16, 24, 16, 0.58);
+  border: 1px solid rgba(255, 228, 158, 0.65);
+  color: #FFE49E;
+}
+
+.uprof-ancient-tag--board-2 .uprof-ancient-tag-note {
+  color: #FCE6A6;
+  text-shadow: 0 1px 3px rgba(6, 10, 6, 0.92);
+}
+
+/* Họa tiết sóng cuộn & 4 góc khung cổ phong trên Tag */
+.uprof-tag-wave-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.uprof-tag-corner {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.uprof-tag-corner--tl {
+  top: 4px;
+  left: 4px;
+}
+
+.uprof-tag-corner--tr {
+  top: 4px;
+  right: 4px;
+  transform: scaleX(-1);
+}
+
+.uprof-tag-corner--bl {
+  bottom: 4px;
+  left: 4px;
+  transform: scaleY(-1);
+}
+
+.uprof-tag-corner--br {
+  bottom: 4px;
+  right: 4px;
+  transform: scale(-1, -1);
+}
+
+/* Nội dung bên trong Tag Danh Hiệu */
+.uprof-ancient-tag-inner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.uprof-ancient-tag-seal {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 4px 6px;
+}
+
+.uprof-ancient-tag-seal span {
+  transform: rotate(-45deg);
+  font-family: 'Noto Serif', serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.uprof-ancient-tag-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.uprof-ancient-tag-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.uprof-ancient-tag-title {
+  font-family: 'Noto Serif', serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.uprof-ancient-tag-source {
+  display: inline-flex;
+  align-items: center;
+  padding: 2.5px 10px;
+  border-radius: 12px;
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.uprof-ancient-tag-note {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.2px;
+  line-height: 1.45;
+  font-style: italic;
+}
+
+/* =========================================================
+   4. BỐN HÌNH ẢNH TRÒN TRONG SUỐT KHÔNG KHUNG HỘP
+   ========================================================= */
+
+.uprof-circles-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  padding: 14px 0 4px;
+}
+
+.uprof-circle-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.uprof-circle-bezel {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 4 mũi hoa văn ánh kim xung quanh khung tròn (giống vòng huy hiệu nhân vật trong ảnh mẫu số 2) */
+.uprof-circle-ray {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #fce2c4;
+  border: 1px solid #fffdf7;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(252, 226, 196, 0.85);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.uprof-circle-ray--n { top: -3px; left: calc(50% - 3.5px); }
+.uprof-circle-ray--s { bottom: -3px; left: calc(50% - 3.5px); }
+.uprof-circle-ray--e { right: -3px; top: calc(50% - 3.5px); }
+.uprof-circle-ray--w { left: -3px; top: calc(50% - 3.5px); }
+
+.uprof-circle-frame {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  padding: 4px;
+  box-sizing: border-box;
+  background: rgba(34, 12, 17, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid #fce2c4;
+  box-shadow: 0 10px 24px rgba(8, 2, 4, 0.72);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.uprof-circle-frame:hover {
+  transform: scale(1.05);
+  border-color: #fffdf7;
+  box-shadow:
+    0 14px 30px rgba(8, 2, 4, 0.88),
+    0 0 18px rgba(252, 226, 196, 0.55);
+}
+
+.uprof-circle-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.uprof-circle-hover-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(26, 8, 12, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fce2c4;
+}
+
+.uprof-circle-frame:hover .uprof-circle-hover-mask {
+  opacity: 1;
+}
+
+.uprof-circle-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: rgba(252, 226, 196, 0.85);
+}
+
+.uprof-circle-plus {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.uprof-circle-hint {
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.uprof-circle-remove-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 5;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(68, 20, 28, 0.92);
+  border: 1px solid #fce2c4;
+  color: #fff5f6;
+  font-size: 10.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.uprof-circle-remove-btn:hover {
+  background: #b83b4a;
+}
+
+.uprof-circle-caption {
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(252, 226, 196, 0.9);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+/* =========================================================
+   RESPONSIVE CHO MÀN HÌNH TABLET & MOBILE
+   ========================================================= */
+
+@media (max-width: 920px) {
+  .uprof-dossier-board {
+    grid-template-columns: 1fr;
+  }
+
+  .uprof-left-scroll-col {
+    display: none;
+  }
+
+  .uprof-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .uprof-circles-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

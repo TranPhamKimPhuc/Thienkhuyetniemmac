@@ -1,0 +1,914 @@
+/* =========================================================
+   HỒ SƠ - THẺ NHẬP CƯ & KHUNG RÈM TRÚC HỒNG ĐÀO (KIỂU DÁNG ẢNH SỐ 2 + MÀU HỒNG ĐÀO)
+   - 5 thẻ tranh hoa cỏ cổ phong xếp sole lên xuống
+   - Khung đăng nhập & Khung hồ sơ bên trong thiết kế theo cấu trúc Rèm Trúc của ảnh số 2
+     nhưng đồng bộ 100% sang bảng màu Hồng Đào Trầm & Phấn Đào (#854C55 / #CFA09A / #FBE3E6):
+     + Nền mành trúc hồng đào trầm (#7a454d -> #945860 -> #b3787e) với các đường nan trúc ngang mảnh
+     + Dải lụa hồng kim vát nhọn ở chính giữa (Vertical Rose-Gold Ribbon Bookmark)
+     + Họa tiết núi hồng phấn, mặt trời & cành hoa đào ở đáy rèm
+     + Thanh nẹp gỗ hồng mộc trầm (#522930 -> #6e3b43) ở đáy rèm
+     + 2 dây rèm phấn đào (#f3d0d4) chạy dọc mặt rèm và thả 2 tua rua hạt ngọc hồng xuống dưới đáy
+   ========================================================= */
+
+.hoso-login-showcase {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 24px;
+  user-select: none;
+  animation: hoso-showcase-appear 0.45s cubic-bezier(0.22, 0.72, 0.26, 1);
+}
+
+@keyframes hoso-showcase-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   CHỮ TIÊU ĐỀ Ở TRÊN: "Thẻ nhập cư"
+   ========================================================= */
+
+.hoso-top-heading {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.hoso-top-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: clamp(28px, 3.4vw, 38px);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #fffafa;
+  text-shadow:
+    0 0 18px rgba(238, 184, 192, 0.58),
+    0 2px 12px rgba(20, 8, 11, 0.94);
+}
+
+/* =========================================================
+   DÃY 5 THẺ HOA ĐIỂU CỔ PHONG XẾP SOLE LÊN XUỐNG
+   - Bỏ hoàn toàn phần dây treo & đường kẻ ngang phía trên
+   - Giữ thanh trục cuộn ở đỉnh và đáy mỗi thẻ
+   - Khi di chuột chọn thẻ nào (ví dụ Thẻ Hoàng Thất): Thẻ đó lướt mềm mại ra
+     CHÍNH DIỆN GIỮA MÀN HÌNH và phóng to lên phía trước; khi rời chuột sẽ về lại chỗ cũ
+   ========================================================= */
+
+.hoso-strips-gallery {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 0 18px;
+  perspective: 1200px;
+}
+
+.hoso-strip-wrapper {
+  --stagger-y: 0px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--stagger-y, 0px);
+  transform-origin: 50% 42%;
+  will-change: transform, filter, opacity;
+  transition:
+    padding-top 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Độ lệch tầng sole cao - thấp của 5 thẻ */
+.hoso-strip--1 {
+  --stagger-y: 52px;
+}
+
+.hoso-strip--2 {
+  --stagger-y: 0px;
+}
+
+.hoso-strip--3 {
+  --stagger-y: 58px;
+}
+
+.hoso-strip--4 {
+  --stagger-y: 10px;
+}
+
+.hoso-strip--5 {
+  --stagger-y: 48px;
+}
+
+/* ---------------------------------------------------------
+   THANH TRỤC TREO Ở ĐỈNH THẺ & CHÂN THẺ (SCROLL RODS)
+   --------------------------------------------------------- */
+.hoso-card-top-rod,
+.hoso-card-bottom-rod {
+  position: relative;
+  z-index: 4;
+  width: 86px;
+  height: 7px;
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 3px 6px rgba(18, 6, 9, 0.72));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hoso-card-top-rod {
+  margin-bottom: -2px;
+}
+
+.hoso-card-bottom-rod {
+  width: 82px;
+  height: 5.5px;
+  margin-top: -5px;
+}
+
+.hoso-card-rod-bar {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(180deg,
+      #fbe3e6 0%,
+      #cfa09a 40%,
+      #68363e 80%,
+      #945860 100%);
+  border-top: 1px solid rgba(255, 245, 246, 0.7);
+  border-bottom: 1px solid rgba(32, 10, 14, 0.9);
+  border-radius: 2px;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.hoso-card-rod-cap {
+  width: 5px;
+  height: calc(100% + 3px);
+  background: linear-gradient(180deg, #fce2c4 0%, #b8847c 55%, #4a2026 100%);
+  border: 1px solid rgba(255, 245, 246, 0.75);
+  border-radius: 1.5px;
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------------------------
+   HIỆU ỨNG KHI DI CHUỘT CHỌN THẺ (VÍ DỤ CHỌN THẺ HOÀNG THẤT):
+   - Thẻ được chọn lướt mềm mại theo trục ngang (--center-shift) và nâng lên theo trục dọc
+     về đúng CHÍNH DIỆN GIỮA MÀN HÌNH, phóng to nổi bật lên phía trước (scale 1.22).
+   - Các thẻ khác lùi nhẹ ra sau và mờ nhẹ.
+   --------------------------------------------------------- */
+.hoso-strips-gallery--has-focus .hoso-strip-wrapper:not(.hoso-strip-wrapper--focused) {
+  transform: scale(0.9) translateY(10px);
+  opacity: 0.45;
+  filter: brightness(0.78) blur(0.6px);
+  z-index: 1;
+}
+
+.hoso-strip-wrapper--focused {
+  z-index: 30;
+  opacity: 1;
+  filter: brightness(1.06);
+}
+
+.hoso-strip-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  transform-origin: 50% 42%;
+  will-change: transform;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hoso-strip-wrapper--focused .hoso-strip-btn {
+  transform: translateX(var(--center-shift, 0px)) translateY(calc(-0.75 * var(--stagger-y, 0px) - 8px)) scale(1.22);
+}
+
+.hoso-strip-wrapper--focused .hoso-card-rod-bar {
+  background: linear-gradient(180deg,
+      #fff9ec 0%,
+      #f2c6cc 42%,
+      #7c4049 82%,
+      #fce2c4 100%);
+  box-shadow: 0 0 14px rgba(252, 226, 196, 0.85);
+}
+
+/* Khung bóng rèm trúc hồng đào trong suốt phía sau dải thẻ đồng bộ với cuộn chiếu Navbar */
+.hoso-strip-btn::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72px;
+  background:
+    repeating-linear-gradient(180deg,
+      rgba(255, 240, 242, 0.04) 0px,
+      rgba(255, 240, 242, 0.04) 2px,
+      rgba(56, 22, 28, 0.1) 2px,
+      rgba(56, 22, 28, 0.1) 4px),
+    linear-gradient(180deg,
+      rgba(133, 76, 85, 0.46) 0%,
+      rgba(176, 114, 120, 0.32) 52%,
+      rgba(207, 160, 154, 0.18) 88%,
+      transparent 100%);
+  box-shadow: 0 10px 28px rgba(24, 10, 13, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    background 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hoso-strip-wrapper--focused .hoso-strip-btn::before {
+  background:
+    repeating-linear-gradient(180deg,
+      rgba(255, 240, 242, 0.06) 0px,
+      rgba(255, 240, 242, 0.06) 2px,
+      rgba(56, 22, 28, 0.12) 2px,
+      rgba(56, 22, 28, 0.12) 4px),
+    linear-gradient(180deg,
+      rgba(164, 96, 106, 0.74) 0%,
+      rgba(218, 168, 162, 0.54) 52%,
+      rgba(251, 227, 230, 0.32) 90%,
+      transparent 100%);
+  box-shadow:
+    0 26px 54px rgba(12, 4, 6, 0.85),
+    0 0 32px rgba(251, 218, 222, 0.58);
+}
+
+.hoso-strip-art-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 190px;
+  height: 360px;
+  object-fit: contain;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 14px 24px rgba(18, 7, 10, 0.68)) drop-shadow(0 0 1px rgba(251, 227, 230, 0.45));
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hoso-strip-wrapper--focused .hoso-strip-art-img {
+  filter:
+    drop-shadow(0 28px 46px rgba(10, 3, 5, 0.9)) drop-shadow(0 0 22px rgba(252, 226, 196, 0.68));
+}
+
+.hoso-strip-below-name {
+  margin-top: 12px;
+  font-family: 'Noto Serif', serif;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(255, 244, 246, 0.94);
+  text-shadow:
+    0 2px 10px rgba(18, 7, 10, 0.96),
+    0 0 3px rgba(18, 7, 10, 0.9);
+  white-space: nowrap;
+  transition:
+    color 0.35s ease,
+    text-shadow 0.35s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hoso-strip-wrapper--focused .hoso-strip-below-name {
+  color: #fffafa;
+  font-weight: 700;
+  transform: translateY(3px);
+  text-shadow:
+    0 0 14px rgba(252, 226, 196, 0.95),
+    0 2px 10px rgba(18, 7, 10, 0.96);
+}
+
+.hoso-bottom-note {
+  margin: 22px 0 0;
+  text-align: center;
+  font-family: 'Noto Serif', serif;
+  font-size: clamp(15px, 1.65vw, 17px);
+  line-height: 1.5;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  color: #fce8ea;
+  text-shadow:
+    0 2px 10px rgba(18, 7, 10, 0.94),
+    0 0 3px rgba(18, 7, 10, 0.9);
+}
+
+/* =========================================================
+   KHUNG RÈM TRÚC HỒNG ĐÀO (KIỂU DÁNG RÈM TRÚC ẢNH SỐ 2 + MÀU HỒNG ĐÀO)
+   ========================================================= */
+
+.hoso-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(18, 8, 11, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 20px 80px;
+  overflow-y: auto;
+  animation: hoso-modal-fade 0.25s ease;
+}
+
+@keyframes hoso-modal-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.hoso-blind-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #fffafa;
+}
+
+.hoso-blind-frame--modal {
+  width: 100%;
+  max-width: 530px;
+}
+
+.hoso-blind-frame--profile {
+  width: 100%;
+  margin-bottom: 74px;
+}
+
+/* Mặt rèm trúc kẻ nan ngang nhưng mang sắc Hồng Đào Trầm - Yên Chi Phấn (#7a454d -> #945860 -> #b0747a) */
+.hoso-blind-surface {
+  position: relative;
+  width: 100%;
+  padding: 32px 46px 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(180deg,
+      rgba(255, 236, 238, 0.065) 0px,
+      rgba(255, 236, 238, 0.065) 2px,
+      rgba(48, 18, 24, 0.15) 2px,
+      rgba(48, 18, 24, 0.15) 4px),
+    repeating-linear-gradient(90deg,
+      rgba(255, 240, 242, 0.03) 0px,
+      rgba(0, 0, 0, 0.04) 28px,
+      rgba(255, 240, 242, 0.03) 56px),
+    linear-gradient(180deg,
+      rgba(116, 62, 70, 0.96) 0%,
+      rgba(138, 78, 86, 0.96) 56%,
+      rgba(164, 102, 108, 0.97) 100%);
+  border-top: 1px solid rgba(251, 227, 230, 0.5);
+  border-left: 1px solid rgba(238, 198, 204, 0.35);
+  border-right: 1px solid rgba(238, 198, 204, 0.35);
+  box-shadow:
+    0 24px 60px rgba(18, 6, 9, 0.8),
+    inset 0 0 40px rgba(48, 18, 24, 0.38);
+}
+
+/* Dải lụa Hồng Kim (Rose-Gold Ribbon Bookmark) vát nhọn buông dọc ở chính giữa rèm */
+.hoso-blind-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58px;
+  height: 88%;
+  background: linear-gradient(180deg,
+      rgba(168, 108, 112, 0.78) 0%,
+      rgba(218, 168, 158, 0.74) 55%,
+      rgba(246, 214, 184, 0.86) 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 91%, 50% 100%, 0 91%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.78;
+}
+
+.hoso-blind-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Thanh nẹp gỗ Hồng Mộc trầm (#6e3b43 -> #522930) dưới đáy rèm trúc */
+.hoso-blind-bottom-bar {
+  position: relative;
+  z-index: 3;
+  width: calc(100% + 28px);
+  height: 14px;
+  background: linear-gradient(180deg,
+      #884c55 0%,
+      #68363e 48%,
+      #482228 100%);
+  border-top: 1px solid rgba(251, 222, 226, 0.52);
+  border-bottom: 1px solid rgba(28, 10, 14, 0.92);
+  border-radius: 1.5px;
+  box-shadow: 0 10px 24px rgba(14, 5, 7, 0.72);
+}
+
+/* 2 Dây rèm Phấn Đào (#f2ced3) chạy từ đỉnh rèm xuống quá đáy rèm kèm tua rua hạt ngọc hồng */
+.hoso-blind-cord {
+  position: absolute;
+  top: 0;
+  bottom: -66px;
+  width: 6px;
+  background: linear-gradient(90deg,
+      #cfa09a 0%,
+      #fbe3e6 50%,
+      #b88488 100%);
+  box-shadow:
+    2px 0 6px rgba(28, 10, 14, 0.45),
+    -1px 0 3px rgba(28, 10, 14, 0.28);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hoso-blind-cord--left {
+  left: 26px;
+}
+
+.hoso-blind-cord--right {
+  right: 26px;
+}
+
+.hoso-cord-tassel {
+  position: absolute;
+  bottom: -52px;
+  left: 50%;
+  transform: translateX(-54%);
+  width: 34px;
+  height: 58px;
+  filter: drop-shadow(0 5px 8px rgba(22, 8, 11, 0.58));
+}
+
+/* =========================================================
+   NỘI DUNG BÊN TRONG KHUNG RÈM TRÚC HỒNG ĐÀO
+   ========================================================= */
+
+.hoso-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 38px;
+  z-index: 6;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(251, 227, 230, 0.55);
+  border-radius: 50%;
+  background: rgba(68, 32, 38, 0.72);
+  color: #fff5f6;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hoso-modal-close:hover {
+  background: #854c55;
+  border-color: #ffffff;
+  transform: scale(1.06);
+}
+
+.hoso-modal-header {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.hoso-modal-kicker {
+  display: inline-block;
+  margin-bottom: 5px;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fce2c4;
+  text-shadow: 0 1px 4px rgba(34, 12, 16, 0.88);
+}
+
+.hoso-modal-title {
+  margin: 0 0 8px;
+  font-family: 'Noto Serif', serif;
+  font-size: 26px;
+  line-height: 1.28;
+  font-weight: 700;
+  color: #fffafa;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 8px rgba(32, 10, 14, 0.92);
+}
+
+.hoso-modal-desc {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  line-height: 1.62;
+  color: rgba(255, 248, 249, 0.96);
+  text-shadow: 0 1px 4px rgba(32, 10, 14, 0.88);
+}
+
+/* Hộp chọn nhanh Tài Khoản Giả của cả 5 thân phận */
+.hoso-demo-box {
+  position: relative;
+  z-index: 3;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  background: rgba(58, 26, 32, 0.64);
+  border: 1px solid rgba(251, 218, 222, 0.48);
+  border-radius: 6px;
+  backdrop-filter: blur(4px);
+}
+
+.hoso-demo-title {
+  display: block;
+  margin-bottom: 9px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 600;
+  color: #fce2c4;
+  letter-spacing: 0.02em;
+}
+
+.hoso-demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.hoso-demo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(255, 240, 242, 0.12);
+  border: 1px solid rgba(251, 218, 222, 0.42);
+  border-radius: 5px;
+  color: #fff5f6;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hoso-demo-chip:hover {
+  background: rgba(238, 184, 192, 0.28);
+  border-color: #fbe3e6;
+}
+
+.hoso-demo-chip--active {
+  background: linear-gradient(135deg, rgba(226, 162, 168, 0.48), rgba(168, 96, 104, 0.42));
+  border-color: #fce2c4;
+  box-shadow: 0 0 10px rgba(251, 210, 216, 0.4);
+}
+
+.hoso-demo-chip-role {
+  color: rgba(255, 245, 246, 0.92);
+}
+
+.hoso-demo-chip-code {
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffe6c2;
+}
+
+.hoso-modal-form {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.hoso-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hoso-field-label {
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #fff5f6;
+  text-shadow: 0 1px 4px rgba(32, 10, 14, 0.88);
+}
+
+.hoso-field-input {
+  height: 44px;
+  padding: 0 15px;
+  background: rgba(48, 20, 26, 0.76);
+  border: 1px solid rgba(251, 218, 222, 0.58);
+  border-radius: 5px;
+  color: #fffafa;
+  font-family: 'Noto Serif', serif;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.hoso-field-input::placeholder {
+  color: rgba(251, 227, 230, 0.55);
+}
+
+.hoso-field-input:focus {
+  border-color: #fce2c4;
+  box-shadow: 0 0 12px rgba(251, 210, 216, 0.45);
+}
+
+.hoso-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.hoso-btn-secondary {
+  height: 42px;
+  padding: 0 20px;
+  background: rgba(54, 22, 28, 0.68);
+  border: 1px solid rgba(251, 227, 230, 0.52);
+  border-radius: 5px;
+  color: #fff5f6;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hoso-btn-secondary:hover {
+  background: rgba(88, 42, 50, 0.85);
+  border-color: #ffffff;
+}
+
+.hoso-btn-primary {
+  height: 42px;
+  padding: 0 24px;
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  border: 1px solid #fff5f6;
+  border-radius: 5px;
+  color: #36141a;
+  font-family: 'Noto Serif', serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(36, 12, 16, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hoso-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(246, 204, 210, 0.68);
+}
+
+/* =========================================================
+   GIAO DIỆN HỒ SƠ CÁ NHÂN BÊN TRONG KHUNG RÈM TRÚC HỒNG ĐÀO SAU KHI LOGIN
+   ========================================================= */
+
+.hoso-profile-view {
+  width: 100%;
+  animation: hoso-showcase-appear 0.4s cubic-bezier(0.22, 0.72, 0.26, 1);
+}
+
+.hoso-profile-banner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.hoso-profile-strip-preview {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.hoso-strip-art-img--profile {
+  width: 175px;
+  height: 325px;
+}
+
+.hoso-profile-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hoso-profile-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hoso-profile-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 12px;
+  border: 1px solid rgba(251, 218, 222, 0.7);
+  border-radius: 4px;
+  background: rgba(68, 30, 36, 0.65);
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fce2c4;
+}
+
+.hoso-profile-name {
+  margin: 0 0 6px;
+  font-family: 'Noto Serif SC', 'Noto Serif', serif;
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 700;
+  color: #fffafa;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 10px rgba(32, 10, 14, 0.9);
+}
+
+.hoso-profile-tagline {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-style: italic;
+  color: #fce2c4;
+  text-shadow: 0 1px 6px rgba(32, 10, 14, 0.88);
+}
+
+.hoso-switch-role-btn {
+  padding: 8px 16px;
+  background: rgba(62, 26, 32, 0.75);
+  border: 1px solid rgba(251, 218, 222, 0.65);
+  border-radius: 5px;
+  color: #fff0f2;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.hoso-switch-role-btn:hover {
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  border-color: #fffafa;
+  color: #36141a;
+}
+
+.hoso-profile-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 16px;
+}
+
+.hoso-profile-rule-diamond {
+  width: 6px;
+  height: 6px;
+  background: #f6d5d8;
+  border: 1px solid #fffafa;
+  transform: rotate(45deg);
+}
+
+.hoso-profile-rule-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg,
+      rgba(251, 220, 224, 0.78) 0%,
+      rgba(246, 214, 184, 0.38) 65%,
+      transparent 100%);
+}
+
+.hoso-profile-bio {
+  margin: 0 0 20px;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  line-height: 1.75;
+  color: rgba(255, 248, 249, 0.95);
+  text-shadow: 0 1px 6px rgba(32, 10, 14, 0.9);
+}
+
+.hoso-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(251, 218, 222, 0.28);
+}
+
+.hoso-stat-item {
+  padding-left: 14px;
+  border-left: 2px solid rgba(251, 210, 216, 0.82);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hoso-stat-label {
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: #fce2c4;
+  text-shadow: 0 1px 4px rgba(32, 10, 14, 0.88);
+}
+
+.hoso-stat-value {
+  font-family: 'Noto Serif SC', 'Noto Serif', serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #fffafa;
+  text-shadow: 0 1px 6px rgba(32, 10, 14, 0.92);
+}
+
+/* =========================================================
+   RESPONSIVE CHO TABLET & MOBILE
+   ========================================================= */
+
+@media (max-width: 1080px) {
+  .hoso-strips-gallery {
+    gap: 2px;
+  }
+
+  .hoso-strip-art-img {
+    width: 156px;
+    height: 305px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hoso-strips-gallery {
+    flex-wrap: wrap;
+    gap: 16px 8px;
+  }
+
+  .hoso-strip--1,
+  .hoso-strip--2,
+  .hoso-strip--3,
+  .hoso-strip--4,
+  .hoso-strip--5 {
+    --stagger-y: 0px;
+    --center-shift: 0px !important;
+  }
+
+  .hoso-strip-art-img {
+    width: 145px;
+    height: 255px;
+  }
+
+  .hoso-blind-surface {
+    padding: 24px 26px 22px;
+  }
+
+  .hoso-blind-cord--left {
+    left: 10px;
+  }
+
+  .hoso-blind-cord--right {
+    right: 10px;
+  }
+
+  .hoso-profile-banner {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hoso-profile-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hoso-profile-stats {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,1031 @@
+/* =========================================================
+   BẢNG CẤP TÀI KHOẢN CHO USER (2 NHÁNH: ĐĂNG KÝ TÀI KHOẢN & DUYỆT DANH HIỆU)
+   Phong cách Sổ Bộ Cuộn Trướng Cổ Phong - Đồng bộ Hồng Đào Trầm & Vàng Kem (#854C55 / #CFA09A / #FBE3E6 / #FCE2C4)
+   ========================================================= */
+
+.accgrant-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: accgrant-fade 0.35s cubic-bezier(0.22, 0.72, 0.26, 1);
+}
+
+@keyframes accgrant-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   1. TIÊU ĐỀ & THANH CHUYỂN 2 NHÁNH NHỎ
+   ========================================================= */
+
+.accgrant-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.accgrant-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.accgrant-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: clamp(23px, 2.6vw, 30px);
+  font-weight: 700;
+  color: #fffafa;
+  letter-spacing: 0.05em;
+  text-shadow:
+    0 0 16px rgba(238, 184, 192, 0.55),
+    0 2px 10px rgba(20, 8, 11, 0.94);
+}
+
+.accgrant-subtitle {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(251, 227, 230, 0.9);
+  font-style: italic;
+  text-shadow: 0 1px 6px rgba(20, 8, 11, 0.9);
+}
+
+.accgrant-ornament-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.accgrant-ornament-diamond {
+  width: 6px;
+  height: 6px;
+  background: #fce2c4;
+  border: 1px solid #fffafa;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(252, 226, 196, 0.85);
+  flex-shrink: 0;
+}
+
+.accgrant-ornament-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(252, 226, 196, 0.68) 0%,
+    rgba(251, 218, 222, 0.35) 50%,
+    rgba(252, 226, 196, 0.68) 100%
+  );
+}
+
+/* 2 nút chuyển nhánh nhỏ: Đăng ký tài khoản | Duyệt danh hiệu */
+.accgrant-branch-switcher {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.accgrant-branch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  background: rgba(54, 24, 30, 0.75);
+  border: 1px solid rgba(251, 218, 222, 0.4);
+  border-radius: 6px;
+  color: rgba(255, 244, 246, 0.84);
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.accgrant-branch-btn:hover {
+  background: rgba(98, 48, 56, 0.84);
+  color: #fffafa;
+}
+
+.accgrant-branch-btn--active {
+  background: linear-gradient(135deg, rgba(164, 94, 102, 0.92), rgba(108, 52, 60, 0.95));
+  border-color: #fce2c4;
+  color: #fffafa;
+  box-shadow:
+    0 6px 18px rgba(18, 6, 9, 0.55),
+    inset 0 0 12px rgba(252, 226, 196, 0.16);
+}
+
+.accgrant-branch-diamond {
+  width: 5px;
+  height: 5px;
+  background: rgba(251, 218, 222, 0.6);
+  transform: rotate(45deg);
+}
+
+.accgrant-branch-btn--active .accgrant-branch-diamond {
+  background: #fce2c4;
+  box-shadow: 0 0 6px #fce2c4;
+}
+
+.accgrant-branch-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: rgba(34, 12, 16, 0.68);
+  border: 1px solid rgba(252, 226, 196, 0.48);
+  font-size: 11.5px;
+  color: #fce2c4;
+}
+
+/* =========================================================
+   2. KHUNG SỔ CUỘN TRƯỚNG CỔ PHONG (THIÊN TRỤC, ĐỊA TRỤC, 4 GÓC HOA VĂN)
+   ========================================================= */
+
+.accgrant-content-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.accgrant-scroll-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.accgrant-rod {
+  position: relative;
+  z-index: 4;
+  width: calc(100% + 12px);
+  height: 9px;
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 4px 10px rgba(14, 5, 7, 0.78));
+}
+
+.accgrant-rod--bottom {
+  height: 7px;
+  width: calc(100% + 8px);
+}
+
+.accgrant-rod-bar {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    #fbe3e6 0%,
+    #cfa09a 38%,
+    #68363e 78%,
+    #945860 100%
+  );
+  border-top: 1px solid rgba(255, 245, 246, 0.72);
+  border-bottom: 1px solid rgba(28, 10, 14, 0.92);
+  border-radius: 2px;
+}
+
+.accgrant-rod-cap {
+  width: 7px;
+  height: calc(100% + 4px);
+  background: linear-gradient(180deg, #fce2c4 0%, #b8847c 55%, #4a2026 100%);
+  border: 1px solid rgba(255, 245, 246, 0.78);
+  border-radius: 1.5px;
+  flex-shrink: 0;
+}
+
+.accgrant-card-body {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 24px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 236, 238, 0.03) 0px,
+      rgba(255, 236, 238, 0.03) 2px,
+      rgba(34, 12, 16, 0.14) 2px,
+      rgba(34, 12, 16, 0.14) 4px
+    ),
+    linear-gradient(
+      180deg,
+      rgba(88, 44, 52, 0.88) 0%,
+      rgba(66, 32, 38, 0.92) 50%,
+      rgba(54, 24, 30, 0.94) 100%
+    );
+  border-left: 1.5px solid rgba(252, 226, 196, 0.46);
+  border-right: 1.5px solid rgba(252, 226, 196, 0.46);
+  box-shadow:
+    0 20px 50px rgba(12, 4, 6, 0.72),
+    inset 0 0 32px rgba(32, 10, 14, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.accgrant-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  color: rgba(252, 226, 196, 0.68);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.accgrant-corner--tl {
+  top: 6px;
+  left: 6px;
+}
+
+.accgrant-corner--tr {
+  top: 6px;
+  right: 6px;
+  transform: scaleX(-1);
+}
+
+.accgrant-corner--bl {
+  bottom: 6px;
+  left: 6px;
+  transform: scaleY(-1);
+}
+
+.accgrant-corner--br {
+  bottom: 6px;
+  right: 6px;
+  transform: scale(-1, -1);
+}
+
+/* =========================================================
+   3. BIỂU MẪU ĐĂNG KÝ TÀI KHOẢN & SẮC PHONG DANH HIỆU
+   ========================================================= */
+
+.accgrant-card-heading {
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(252, 226, 196, 0.3);
+}
+
+.accgrant-card-kicker {
+  display: block;
+  margin-bottom: 3px;
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fce2c4;
+}
+
+.accgrant-card-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 18.5px;
+  font-weight: 700;
+  color: #fffafa;
+  letter-spacing: 0.03em;
+}
+
+.accgrant-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+
+.accgrant-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.accgrant-label {
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fce2c4;
+  letter-spacing: 0.03em;
+}
+
+.accgrant-input,
+.accgrant-select {
+  width: 100%;
+  height: 40px;
+  padding: 0 13px;
+  box-sizing: border-box;
+  background: rgba(42, 16, 21, 0.78);
+  border: 1px solid rgba(251, 218, 222, 0.48);
+  border-radius: 5px;
+  color: #fffafa;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.8px;
+  outline: none;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.accgrant-input::placeholder {
+  color: rgba(251, 227, 230, 0.5);
+}
+
+.accgrant-input:focus,
+.accgrant-select:focus {
+  border-color: #fce2c4;
+  box-shadow: 0 0 10px rgba(252, 226, 196, 0.35);
+}
+
+.accgrant-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.accgrant-select-wrap--compact {
+  min-width: 225px;
+}
+
+.accgrant-select {
+  padding-right: 32px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.accgrant-select option {
+  background-color: #462027;
+  color: #fffafa;
+}
+
+.accgrant-select-chevron {
+  position: absolute;
+  right: 11px;
+  pointer-events: none;
+  color: #fce2c4;
+  font-size: 13px;
+}
+
+.accgrant-alert {
+  grid-column: 1 / -1;
+  padding: 10px 14px;
+  border-radius: 5px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+}
+
+.accgrant-alert--success {
+  background: rgba(64, 108, 78, 0.35);
+  border: 1px solid #fce2c4;
+  color: #fff8eb;
+}
+
+.accgrant-alert--error {
+  background: rgba(128, 36, 46, 0.55);
+  border: 1px solid rgba(255, 198, 204, 0.75);
+  color: #ffe8ec;
+}
+
+.accgrant-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.accgrant-submit-btn {
+  height: 40px;
+  padding: 0 22px;
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  border: 1px solid #fffafa;
+  border-radius: 5px;
+  color: #36141a;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(24, 8, 11, 0.52);
+  transition: all 0.2s ease;
+}
+
+.accgrant-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(246, 204, 210, 0.68);
+}
+
+.accgrant-secondary-btn {
+  height: 40px;
+  padding: 0 18px;
+  background: rgba(48, 20, 26, 0.78);
+  border: 1px solid rgba(252, 226, 196, 0.52);
+  border-radius: 5px;
+  color: #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.accgrant-secondary-btn:hover:not(:disabled) {
+  background: rgba(88, 42, 50, 0.88);
+  border-color: #fffafa;
+  color: #fffafa;
+}
+
+/* =========================================================
+   4. BẢNG DANH PHỔ THÀNH VIÊN & CHÂU BẢN DUYỆT DANH HIỆU
+   ========================================================= */
+
+.accgrant-table-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(252, 226, 196, 0.3);
+}
+
+.accgrant-filter-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.accgrant-mini-btn {
+  height: 36px;
+  padding: 0 14px;
+  background: rgba(58, 26, 32, 0.76);
+  border: 1px solid rgba(252, 226, 196, 0.48);
+  border-radius: 5px;
+  color: #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.accgrant-mini-btn:hover {
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  border-color: #fffafa;
+  color: #36141a;
+}
+
+.accgrant-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-family: 'Noto Serif', serif;
+  color: #fff5f6;
+  text-align: left;
+}
+
+.accgrant-table thead tr {
+  background: linear-gradient(
+    90deg,
+    rgba(42, 16, 21, 0.65) 0%,
+    rgba(58, 24, 30, 0.85) 50%,
+    rgba(42, 16, 21, 0.65) 100%
+  );
+  border-bottom: 1px solid rgba(252, 226, 196, 0.42);
+}
+
+.accgrant-table th {
+  padding: 11px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fce2c4;
+}
+
+.accgrant-row {
+  border-bottom: 1px dashed rgba(251, 218, 222, 0.18);
+  transition: background 0.18s ease;
+}
+
+.accgrant-row:last-child {
+  border-bottom: none;
+}
+
+.accgrant-row:hover {
+  background: rgba(252, 226, 196, 0.07);
+}
+
+.accgrant-table td {
+  padding: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  vertical-align: middle;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.accgrant-time {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fce2c4;
+}
+
+.accgrant-date {
+  display: block;
+  font-size: 11.8px;
+  color: rgba(251, 227, 230, 0.78);
+}
+
+.accgrant-cred-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.accgrant-cred-user {
+  font-weight: 700;
+  color: #fffafa;
+}
+
+.accgrant-cred-pass {
+  font-family: monospace;
+  font-size: 12.5px;
+  color: #fce2c4;
+}
+
+.accgrant-role-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  background: rgba(42, 16, 21, 0.72);
+  border: 1px solid rgba(252, 226, 196, 0.45);
+  border-left: 2.5px solid #fce2c4;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fce2c4;
+}
+
+.accgrant-member-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.accgrant-member-name {
+  color: #fffafa;
+  font-size: 14px;
+}
+
+.accgrant-member-rank {
+  color: #fce2c4;
+  font-size: 12.8px;
+  font-weight: 600;
+}
+
+.accgrant-member-res {
+  color: rgba(251, 227, 230, 0.78);
+  font-size: 12px;
+}
+
+.accgrant-proposed-title {
+  color: #fce2c4;
+  font-size: 14.2px;
+}
+
+.accgrant-status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.accgrant-status-pill--pending {
+  background: rgba(168, 118, 46, 0.35);
+  border: 1px solid #fce2c4;
+  color: #fce2c4;
+}
+
+.accgrant-status-pill--approved {
+  background: rgba(64, 118, 82, 0.38);
+  border: 1px solid #d4f5dc;
+  color: #ecfff0;
+}
+
+.accgrant-status-pill--rejected {
+  background: rgba(128, 38, 48, 0.45);
+  border: 1px solid rgba(255, 198, 204, 0.65);
+  color: #ffdce0;
+}
+
+.accgrant-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.accgrant-action-link,
+.accgrant-action-approve {
+  padding: 4px 10px;
+  background: linear-gradient(135deg, rgba(218, 158, 164, 0.42), rgba(142, 78, 86, 0.65));
+  border: 1px solid #fce2c4;
+  border-radius: 4px;
+  color: #fffafa;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.accgrant-action-link:hover,
+.accgrant-action-approve:hover {
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  color: #36141a;
+}
+
+.accgrant-action-revoke {
+  padding: 4px 10px;
+  background: rgba(68, 22, 28, 0.72);
+  border: 1px solid rgba(255, 198, 204, 0.45);
+  border-radius: 4px;
+  color: #ffdce0;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.accgrant-action-revoke:hover {
+  background: rgba(132, 38, 48, 0.9);
+  border-color: #fffafa;
+}
+
+.accgrant-reviewed-by {
+  font-size: 12px;
+  font-style: italic;
+  color: rgba(251, 227, 230, 0.8);
+}
+
+.accgrant-empty {
+  padding: 28px 16px !important;
+  text-align: center;
+  font-style: italic;
+  color: rgba(251, 227, 230, 0.78);
+}
+
+/* =========================================================
+   5. NHỊ ĐẠI BẢNG PHONG THẦN & 6 MỤC CHÍNH (TỨ ĐẠI DANH CẢNH, THIÊN TÁC CHI HỢP, VĂN ĐÀN TỨ KIỆT, TỨ HUNG, PHONG NGUYỆT TỨ CÔNG TỬ, TÚY SINH MỘNG TỬ)
+   ========================================================= */
+
+.accgrant-boards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.accgrant-card-body--compact {
+  padding: 16px 18px;
+}
+
+.accgrant-board-sub {
+  margin: 4px 0 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.8px;
+  font-style: italic;
+  color: rgba(251, 227, 230, 0.85);
+}
+
+.accgrant-cats-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.accgrant-cat-box {
+  padding: 12px 14px;
+  background: rgba(42, 16, 21, 0.62);
+  border: 1px solid rgba(252, 226, 196, 0.36);
+  border-left: 3px solid #fce2c4;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.accgrant-cat-box-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.accgrant-cat-num {
+  display: block;
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fce2c4;
+}
+
+.accgrant-cat-name {
+  margin: 2px 0 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fffafa;
+}
+
+.accgrant-cat-counters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.accgrant-cat-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(68, 32, 38, 0.85);
+  border: 1px solid rgba(252, 226, 196, 0.48);
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #fce2c4;
+}
+
+.accgrant-cat-badge--pending {
+  background: rgba(168, 98, 52, 0.55);
+  border-color: #ffe2b8;
+  color: #fff5e4;
+}
+
+.accgrant-cat-criteria {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: rgba(251, 227, 230, 0.86);
+}
+
+.accgrant-cat-empty-slot {
+  margin-top: 4px;
+  padding: 8px 10px;
+  background: rgba(28, 10, 14, 0.45);
+  border: 1px dashed rgba(251, 218, 222, 0.25);
+  border-radius: 4px;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-style: italic;
+  color: rgba(251, 227, 230, 0.68);
+}
+
+.accgrant-cat-holders {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.accgrant-holder-chip {
+  padding: 8px 10px;
+  background: rgba(74, 34, 41, 0.72);
+  border: 1px solid rgba(252, 226, 196, 0.42);
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.accgrant-holder-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.accgrant-holder-rank {
+  padding: 1px 7px;
+  border-radius: 3px;
+  background: rgba(34, 12, 16, 0.8);
+  border: 1px solid #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fce2c4;
+}
+
+.accgrant-holder-names {
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  color: #fffafa;
+}
+
+.accgrant-holder-card {
+  font-family: 'Noto Serif', serif;
+  font-size: 11.8px;
+  color: #fce2c4;
+  font-style: italic;
+}
+
+.accgrant-holder-remove {
+  margin-left: auto;
+  padding: 2px 8px;
+  background: rgba(48, 18, 24, 0.78);
+  border: 1px solid rgba(255, 198, 204, 0.45);
+  border-radius: 4px;
+  color: #ffdce0;
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.accgrant-holder-remove:hover {
+  background: rgba(132, 38, 48, 0.9);
+  border-color: #fffafa;
+}
+
+.accgrant-holder-note {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.2px;
+  line-height: 1.45;
+  color: rgba(255, 244, 246, 0.92);
+}
+
+.accgrant-note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.accgrant-trigger-line {
+  font-size: 12.5px;
+  color: #fce2c4;
+}
+
+.accgrant-note-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.accgrant-input--inline {
+  height: 34px;
+  font-size: 13px;
+}
+
+/* Thanh chọn & tải hình ảnh từ máy tính hoặc URL để đưa lên Bảng Phong Thần */
+.accgrant-image-upload-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.accgrant-upload-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  background: linear-gradient(135deg, rgba(218, 158, 164, 0.45), rgba(142, 78, 86, 0.72));
+  border: 1px solid #fce2c4;
+  border-radius: 5px;
+  color: #fffafa;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.2px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.accgrant-upload-file-btn:hover {
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  color: #36141a;
+}
+
+.accgrant-image-url-input {
+  flex: 1 1 240px;
+}
+
+.accgrant-image-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  background: rgba(36, 12, 16, 0.78);
+  border: 1px solid #fce2c4;
+  border-radius: 6px;
+}
+
+.accgrant-image-thumb {
+  width: 36px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid rgba(252, 226, 196, 0.65);
+}
+
+.accgrant-image-clear-btn {
+  padding: 3px 8px;
+  background: rgba(112, 32, 42, 0.8);
+  border: 1px solid rgba(255, 198, 204, 0.55);
+  border-radius: 4px;
+  color: #ffe8ec;
+  font-family: 'Noto Serif', serif;
+  font-size: 11.8px;
+  cursor: pointer;
+}
+
+.accgrant-member-with-thumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.accgrant-table-thumb {
+  width: 42px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #fce2c4;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(14, 4, 7, 0.6);
+}
+
+.accgrant-inline-img-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 11px;
+  background: rgba(58, 24, 30, 0.82);
+  border: 1px solid rgba(252, 226, 196, 0.52);
+  border-radius: 4px;
+  color: #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.accgrant-inline-img-btn:hover {
+  background: linear-gradient(135deg, #f6d5d8 0%, #d89ca4 100%);
+  color: #36141a;
+}
+
+.accgrant-inline-img-clear {
+  height: 34px;
+  padding: 0 9px;
+  background: rgba(96, 28, 36, 0.82);
+  border: 1px solid rgba(255, 198, 204, 0.5);
+  border-radius: 4px;
+  color: #ffdce0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (max-width: 960px) {
+  .accgrant-boards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .accgrant-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .accgrant-table {
+    table-layout: auto;
+  }
+}
