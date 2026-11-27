@@ -1172,3 +1172,57 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media (max-width: 600px) {
+  .uprof-dossier-board {
+    padding: 4px 0 16px;
+  }
+
+  .uprof-header-row {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .uprof-user-avatar-wrap {
+    width: 72px;
+    height: 72px;
+  }
+
+  .uprof-meta-tags-row {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .uprof-circles-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .uprof-circle-card {
+    padding: 14px 12px;
+  }
+
+  .uprof-circle-val {
+    font-size: 22px;
+  }
+
+  .uprof-login-card {
+    padding: 20px 14px;
+    border-radius: 12px;
+  }
+
+  .uprof-login-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .uprof-btn-primary,
+  .uprof-btn-secondary {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+}

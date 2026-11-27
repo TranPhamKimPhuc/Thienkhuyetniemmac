@@ -1780,3 +1780,66 @@
   }
 }
 
+@media (max-width: 640px) {
+  .ngankho-hub-tabs--five {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ngankho-top4-wealth-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .ngankho-transfer-form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .ngankho-vault-slot {
+    padding: 14px 16px;
+  }
+
+  .ngankho-slot-val {
+    font-size: 26px;
+  }
+
+  .ngankho-slot-countdown-bar {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .ngankho-actions-bar {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ngankho-submit-btn,
+  .ngankho-secondary-btn {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .ngankho-tax-status-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .ngankho-tax-action-btns {
+    width: 100%;
+  }
+
+  .ngankho-pay-tax-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .ngankho-card {
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+}
+

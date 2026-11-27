@@ -645,7 +645,42 @@
 @media (max-width: 768px) {
   .umailbox-widget {
     bottom: 76px;
-    right: 14px;
+    right: 12px;
+  }
+
+  .umailbox-popover {
+    position: fixed;
+    bottom: 130px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    max-height: 60vh;
+  }
+
+  .ubamboo-backdrop {
+    padding: 16px 10px;
+  }
+
+  .ubamboo-scroll-slip {
+    max-width: 100%;
+  }
+
+  .ubamboo-body {
+    padding: 24px 18px 22px;
+    max-height: 80vh;
+  }
+
+  .ubamboo-title {
+    font-size: 19px;
+  }
+
+  .ubamboo-close-btn {
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
   }
 }
 

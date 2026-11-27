@@ -277,15 +277,19 @@
 
 @media (max-width: 768px) {
   .guscroll-stage {
-    padding: 156px 18px 92px;
+    padding: 64px 14px 92px;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .guscroll-open-content {
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .guscroll-open-columns {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
   }
 }

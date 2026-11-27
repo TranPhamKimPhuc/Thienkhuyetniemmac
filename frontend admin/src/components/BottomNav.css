@@ -578,19 +578,95 @@
     letter-spacing: 0.03em;
   }
 
+  /* Menu con trên mobile: Chuyển thành thanh ngang vuốt mượt mà ở đỉnh màn hình (Sticky/Fixed top pill bar) */
   .guscroll-left-sub {
-    top: 24px;
-    left: 16px;
-    width: 200px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: 100%;
+    z-index: 95;
+    background: rgba(26, 10, 14, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(252, 226, 196, 0.35);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+    padding: 8px 12px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
   }
 
   .guscroll-sub-list {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
     gap: 8px;
-    padding-left: 12px;
+    padding-left: 0;
+    border-left: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .guscroll-sub-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .guscroll-sub-entry {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .guscroll-sub-group-title {
+    margin-top: 0;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fce2c4;
+    opacity: 0.82;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+
+  .guscroll-sub-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(56, 22, 28, 0.72);
+    border: 1px solid rgba(252, 226, 196, 0.35);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .guscroll-sub-item:active,
+  .guscroll-sub-item--active {
+    background: linear-gradient(135deg, #a43846 0%, #681f2a 100%);
+    border-color: #fce2c4;
+    box-shadow: 0 2px 10px rgba(164, 56, 70, 0.6);
+  }
+
+  .guscroll-sub-diamond {
+    width: 5px;
+    height: 5px;
+    background: #fce2c4;
+    flex-shrink: 0;
   }
 
   .guscroll-sub-label {
-    font-size: 13.5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fffdf9;
+    white-space: nowrap;
     letter-spacing: 0.02em;
   }
 }

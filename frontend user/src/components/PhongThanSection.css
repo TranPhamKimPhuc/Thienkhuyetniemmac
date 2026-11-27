@@ -1036,8 +1036,53 @@
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 600px) {
+  .pthan-container {
+    padding: 10px 4px 30px;
+    overflow-x: hidden;
+  }
+
+  .pthan-top-calligraphy {
+    font-size: clamp(22px, 6vw, 28px);
+    letter-spacing: 0.08em;
+  }
+
+  .pthan-top-subtitle {
+    font-size: 12.5px;
+    padding: 0 10px;
+    line-height: 1.5;
+  }
+
+  .pthan-celestial-ring {
+    width: 92vw;
+    height: 92vw;
+  }
+
   .pthan-cards-parade {
     grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .pthan-portrait-card {
+    max-width: 320px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .pthan-card-body {
+    padding: 16px 14px 18px;
+  }
+
+  .pthan-char-name {
+    font-size: 19px;
+  }
+
+  .pthan-meta-title {
+    font-size: 13px;
+  }
+
+  .pthan-rank-badge {
+    font-size: 11px;
+    padding: 3px 10px;
   }
 }
