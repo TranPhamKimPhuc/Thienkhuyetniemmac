@@ -1,0 +1,310 @@
+/* =========================================================
+   CHIẾC ĐĨA NHẠC NHỎ XOAY TRÒN BÊN TRÁI GIAO DIỆN USER
+   Đồng bộ bảng màu Hồng Đào Trầm & Vàng Kim (#854C55 / #CFA09A / #FCE2C4)
+   ========================================================= */
+
+.umusic-widget {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 165;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+}
+
+.umusic-disc-btn {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  filter: drop-shadow(0 6px 16px rgba(6, 1, 3, 0.88));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+
+.umusic-disc-btn:hover {
+  transform: scale(1.08);
+  filter:
+    drop-shadow(0 8px 20px rgba(6, 1, 3, 0.92))
+    drop-shadow(0 0 12px rgba(252, 226, 196, 0.45));
+}
+
+.umusic-disc-btn:active {
+  transform: scale(0.95);
+}
+
+/* Đĩa than viền vàng kim cổ phong */
+.umusic-disc {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #2b1217 0%,
+    #14070a 48%,
+    #250f14 68%,
+    #0e0406 100%
+  );
+  border: 1.5px solid rgba(252, 226, 196, 0.78);
+  box-shadow:
+    inset 0 0 8px rgba(252, 226, 196, 0.22),
+    0 0 0 2px rgba(56, 20, 26, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: umusic-spin 6.5s linear infinite;
+  animation-play-state: paused;
+}
+
+.umusic-disc-btn.is-playing .umusic-disc {
+  animation-play-state: running;
+  border-color: #fce2c4;
+  box-shadow:
+    inset 0 0 10px rgba(252, 226, 196, 0.3),
+    0 0 12px rgba(252, 226, 196, 0.28);
+}
+
+.umusic-disc-btn.is-paused .umusic-disc {
+  opacity: 0.78;
+  border-color: rgba(207, 160, 154, 0.55);
+}
+
+@keyframes umusic-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Các rãnh đồng tâm trên mặt đĩa nhạc */
+.umusic-disc-grooves {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(252, 226, 196, 0.09) 0px,
+    rgba(252, 226, 196, 0.09) 1px,
+    transparent 1.5px,
+    transparent 3.5px
+  );
+  pointer-events: none;
+}
+
+/* Ánh kim phản chiếu chéo qua mặt đĩa */
+.umusic-disc-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 35deg,
+    transparent 0deg,
+    rgba(252, 226, 196, 0.22) 35deg,
+    transparent 75deg,
+    transparent 180deg,
+    rgba(235, 178, 186, 0.2) 215deg,
+    transparent 255deg,
+    transparent 360deg
+  );
+  pointer-events: none;
+}
+
+/* Nhãn tròn hồng đào ở tâm đĩa nhạc */
+.umusic-disc-label {
+  position: relative;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    #b66872 0%,
+    #7e3842 62%,
+    #4e1d24 100%
+  );
+  border: 1px solid #fce2c4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fffdf9;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+.umusic-disc-ring {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 0.6px dashed rgba(252, 226, 196, 0.55);
+  pointer-events: none;
+}
+
+.umusic-center-icon {
+  width: 11px;
+  height: 11px;
+  color: #fce2c4;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+}
+
+/* Cần kim đĩa nhạc (Tonearm) ở góc trên phải chiếc đĩa */
+.umusic-tonearm {
+  position: absolute;
+  top: -3px;
+  right: 1px;
+  width: 16px;
+  height: 16px;
+  z-index: 4;
+  pointer-events: none;
+  transform-origin: 82% 18%;
+  transform: rotate(-28deg);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.umusic-tonearm::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf7 0%, #fce2c4 55%, #854c55 100%);
+  border: 1px solid #4a1e25;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.umusic-tonearm::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  width: 12px;
+  height: 2px;
+  background: linear-gradient(90deg, #fce2c4 0%, #cfa09a 100%);
+  border-radius: 2px;
+  transform: rotate(-42deg);
+  transform-origin: right center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.umusic-tonearm--active {
+  transform: rotate(2deg);
+}
+
+/* Hiệu ứng các nốt nhạc bay lơ lửng phía trên đĩa nhạc khi đang phát */
+.umusic-notes {
+  position: absolute;
+  bottom: 46px;
+  left: 8px;
+  width: 36px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.umusic-note {
+  position: absolute;
+  bottom: 0;
+  font-size: 13px;
+  color: #fce2c4;
+  text-shadow:
+    0 0 8px rgba(252, 226, 196, 0.75),
+    0 1px 4px rgba(14, 4, 7, 0.95);
+  opacity: 0;
+  animation: umusic-note-float 2.8s ease-in-out infinite;
+}
+
+.umusic-note--1 {
+  left: 4px;
+  animation-delay: 0s;
+}
+
+.umusic-note--2 {
+  left: 18px;
+  font-size: 14px;
+  color: #fbe3e6;
+  animation-delay: 0.95s;
+}
+
+.umusic-note--3 {
+  left: 10px;
+  font-size: 12px;
+  animation-delay: 1.85s;
+}
+
+@keyframes umusic-note-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.75) rotate(-8deg);
+  }
+  28% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-8px, -34px) scale(1.1) rotate(14deg);
+  }
+}
+
+/* Nhãn chú thích nhỏ bên cạnh đĩa nhạc khi di chuột */
+.umusic-tooltip {
+  padding: 4px 11px;
+  border-radius: 16px;
+  background: rgba(34, 12, 17, 0.88);
+  border: 1px solid rgba(252, 226, 196, 0.48);
+  font-family: 'Noto Serif', serif;
+  font-size: 11.8px;
+  color: #fce2c4;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.umusic-widget:hover .umusic-tooltip {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Responsive trên điện thoại */
+@media (max-width: 768px) {
+  .umusic-widget {
+    bottom: 76px;
+    left: 12px;
+  }
+
+  .umusic-disc-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .umusic-disc {
+    width: 42px;
+    height: 42px;
+  }
+
+  .umusic-disc-label {
+    width: 19px;
+    height: 19px;
+  }
+
+  .umusic-tooltip {
+    display: none;
+  }
+}

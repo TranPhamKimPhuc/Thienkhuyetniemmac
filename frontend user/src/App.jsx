@@ -4,6 +4,7 @@ import BottomNav from './components/BottomNav'
 import HoSoSection from './components/HoSoSection'
 import PhongThanSection from './components/PhongThanSection'
 import NganKhoSection from './components/NganKhoSection'
+import MusicPlayerDisc from './components/MusicPlayerDisc'
 import {
   BambooSlipModal,
   HomeIntroAnnouncements,
@@ -466,6 +467,9 @@ function App() {
           onDone={() => setStage('done')}
         />
       )}
+
+      {/* Chiếc đĩa nhạc nhỏ xoay tròn bên trái: tự động phát nhạc nền khi vào trang, nhấn để bật/tắt */}
+      <MusicPlayerDisc />
     </>
   )
 }
