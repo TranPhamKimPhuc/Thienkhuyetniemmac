@@ -1091,12 +1091,10 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-  background: radial-gradient(
-    ellipse at 50% 0%,
-    rgba(54, 22, 28, 0.95) 0%,
-    rgba(26, 11, 15, 0.98) 100%
-  );
-  border: 1px solid rgba(212, 180, 124, 0.45);
+  background:
+    radial-gradient(ellipse 85% 50% at 50% 0%, rgba(255, 224, 188, 0.22) 0%, transparent 100%),
+    linear-gradient(155deg, rgba(138, 52, 66, 0.88) 0%, rgba(92, 32, 43, 0.92) 100%);
+  border: 1.5px solid rgba(255, 226, 182, 0.58);
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.55),
     inset 0 0 16px rgba(0, 0, 0, 0.4),

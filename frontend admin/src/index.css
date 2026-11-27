@@ -14,8 +14,8 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background-color: #1a0d10;
-  color: #fff8f9;
+  background-color: #3d1a22;
+  color: #fffdf9;
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.68;
@@ -27,7 +27,7 @@ body {
 
 #root {
   min-height: 100vh;
-  background-color: #1a0d10;
+  background-color: #3d1a22;
 }
 
 body,
