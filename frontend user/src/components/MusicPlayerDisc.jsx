@@ -1,11 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import './MusicPlayerDisc.css'
 
+const BGM_TRACKS = [
+  {
+    id: 'track-1',
+    title: 'Thiên Khuyết Khúc · Kỳ Nhất',
+    src: '/media/bgm-thien-khuyet.mp3',
+  },
+  {
+    id: 'track-2',
+    title: 'Thong Thả Nhân Gian · Kỳ Nhị',
+    src: '/media/bgm-thien-khuyet-2.mp3',
+  },
+]
+
 export default function MusicPlayerDisc() {
   const audioRef = useRef(null)
+  // Khi bắt đầu vào trang sẽ chọn ngẫu nhiên 1 bài trong danh sách để phát, hết bài tự chuyển bài kế tiếp
+  const [trackIndex, setTrackIndex] = useState(() =>
+    Math.floor(Math.random() * BGM_TRACKS.length)
+  )
   const [isPlaying, setIsPlaying] = useState(false)
   // Ghi nhận khi người dùng chủ động bấm tắt nhạc để không tự bật lại ngoài ý muốn
   const userManuallyPausedRef = useRef(false)
+
+  const currentTrack = BGM_TRACKS[trackIndex] || BGM_TRACKS[0]
 
   useEffect(() => {
     const audio = audioRef.current
@@ -49,6 +68,16 @@ export default function MusicPlayerDisc() {
     }
   }, [])
 
+  // Tự động phát khi chuyển sang bài kế tiếp (nếu người dùng không chủ động tắt)
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio || userManuallyPausedRef.current) return
+    audio
+      .play()
+      .then(() => setIsPlaying(true))
+      .catch(() => {})
+  }, [trackIndex])
+
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
@@ -61,6 +90,10 @@ export default function MusicPlayerDisc() {
       audio.removeEventListener('pause', onPause)
     }
   }, [])
+
+  const handleTrackEnded = () => {
+    setTrackIndex((prev) => (prev + 1) % BGM_TRACKS.length)
+  }
 
   const handleToggleMusic = (e) => {
     e.stopPropagation()
@@ -80,13 +113,19 @@ export default function MusicPlayerDisc() {
     }
   }
 
+  const handleNextTrack = (e) => {
+    e.stopPropagation()
+    userManuallyPausedRef.current = false
+    setTrackIndex((prev) => (prev + 1) % BGM_TRACKS.length)
+  }
+
   return (
     <div className="umusic-widget">
       <audio
         ref={audioRef}
-        src="/media/bgm-thien-khuyet.mp3"
-        loop
+        src={currentTrack.src}
         preload="auto"
+        onEnded={handleTrackEnded}
       />
 
       {/* Nốt nhạc bay lên khi đĩa đang quay */}
@@ -103,7 +142,11 @@ export default function MusicPlayerDisc() {
         className={`umusic-disc-btn ${isPlaying ? 'is-playing' : 'is-paused'}`}
         onClick={handleToggleMusic}
         aria-label={isPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
-        title={isPlaying ? 'Đang phát nhạc nền · Nhấn để tạm dừng' : 'Nhạc nền đang tắt · Nhấn để phát'}
+        title={
+          isPlaying
+            ? `${currentTrack.title} · Nhấn vào đĩa để tắt nhạc`
+            : 'Nhạc nền đang tắt · Nhấn vào đĩa để phát'
+        }
       >
         {/* Kim gạt đĩa nhạc cổ điển */}
         <span
@@ -151,10 +194,21 @@ export default function MusicPlayerDisc() {
         </span>
       </button>
 
-      {/* Nhãn trạng thái nhỏ hiện khi di chuột */}
-      <span className="umusic-tooltip" aria-hidden="true">
-        {isPlaying ? '✦ Nhạc Nền · Nhấn để tắt' : '✦ Nhạc Nền · Nhấn để phát'}
-      </span>
+      {/* Nút đổi bài nhỏ xinh & nhãn trạng thái hiện khi di chuột */}
+      <div className="umusic-controls-pill">
+        <span className="umusic-tooltip-text">
+          {isPlaying ? `✦ ${currentTrack.title}` : '✦ Đã tắt nhạc'}
+        </span>
+        <button
+          type="button"
+          className="umusic-next-btn"
+          onClick={handleNextTrack}
+          title="Đổi sang bài nhạc kế tiếp"
+          aria-label="Đổi bài nhạc"
+        >
+          ⏭
+        </button>
+      </div>
     </div>
   )
 }
