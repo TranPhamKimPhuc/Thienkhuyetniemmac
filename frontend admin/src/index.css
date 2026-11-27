@@ -47,6 +47,10 @@ button {
 
 h1,
 h2,
-.guscroll-open-title {
+h3,
+.guscroll-open-title,
+.guscroll-col-title {
   font-family: var(--font-serif) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em;
 }

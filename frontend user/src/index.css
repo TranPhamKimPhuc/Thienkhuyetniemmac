@@ -46,18 +46,26 @@ button {
   font-family: var(--font-sans) !important;
 }
 
-/* Giữ nét trang trọng cổ phong với font Serif chuẩn tiếng Việt (Lora) cho các tiêu đề lớn */
+/* Giữ nét trang trọng cổ phong với font Serif chuẩn tiếng Việt (Lora) & VIẾT IN HOA (CAPSLOCK) cho các tiêu đề */
 h1,
 h2,
+h3,
 .guscroll-open-title,
+.guscroll-col-title,
 .pthan-top-calligraphy,
 .hoso-top-title,
 .hoso-modal-title,
 .uprof-grand-name,
 .luatle-section-title,
 .luatle-punish-title,
+.luatle-rule-heading,
+.uintro-ann-heading,
 .ubamboo-title,
 .hz-sheet-title,
+.hz-rolled-title,
+.ngankho-trespass-title,
 .intro-lore-p--first::first-letter {
   font-family: var(--font-serif) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em;
 }
