@@ -1,4 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap');
+
+:root {
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Lora', 'Be Vietnam Pro', Georgia, serif;
+}
 
 * {
   box-sizing: border-box;
@@ -9,11 +14,12 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background-color: #1c1013;
-  color: #fff6f7;
-  font-family: 'Noto Serif', Georgia, serif;
+  background-color: #1a0d10;
+  color: #fff8f9;
+  font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.65;
+  line-height: 1.68;
+  letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -21,5 +27,37 @@ body {
 
 #root {
   min-height: 100vh;
-  background-color: #1c1013;
+  background-color: #1a0d10;
+}
+
+/* Đồng bộ font chữ dễ đọc, chuẩn dấu tiếng Việt cho toàn bộ văn bản, nút bấm, ô nhập và bảng biểu */
+body,
+p,
+span,
+div,
+li,
+td,
+th,
+label,
+input,
+textarea,
+select,
+button {
+  font-family: var(--font-sans) !important;
+}
+
+/* Giữ nét trang trọng cổ phong với font Serif chuẩn tiếng Việt (Lora) cho các tiêu đề lớn */
+h1,
+h2,
+.guscroll-open-title,
+.pthan-top-calligraphy,
+.hoso-top-title,
+.hoso-modal-title,
+.uprof-grand-name,
+.luatle-section-title,
+.luatle-punish-title,
+.ubamboo-title,
+.hz-sheet-title,
+.intro-lore-p--first::first-letter {
+  font-family: var(--font-serif) !important;
 }
