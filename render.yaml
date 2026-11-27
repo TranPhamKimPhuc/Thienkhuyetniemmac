@@ -1,0 +1,56 @@
+services:
+  # 1. Backend API (Node.js/Express)
+  - type: web
+    name: thien-khuyet-backend
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: CLIENT_USER_URL
+        sync: false
+      - key: CLIENT_ADMIN_URL
+        sync: false
+
+  # 2. Frontend User (React/Vite static site)
+  - type: web
+    name: thien-khuyet-user
+    env: static
+    plan: free
+    rootDir: frontend user
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+
+  # 3. Frontend Admin (React/Vite static site)
+  - type: web
+    name: thien-khuyet-admin
+    env: static
+    plan: free
+    rootDir: frontend admin
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
