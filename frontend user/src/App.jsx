@@ -61,34 +61,10 @@ const BOX_ROYAL_RULES = [
 ]
 
 const MAP_DIRECTIONS = [
-  {
-    id: 'dong',
-    title: 'ĐÔNG',
-    staggerClass: 'hoso-strip--1',
-    centerShift: '151px',
-    cardImg: '/media/the-nhap-cu-1.png',
-  },
-  {
-    id: 'tay',
-    title: 'TÂY',
-    staggerClass: 'hoso-strip--2',
-    centerShift: '50px',
-    cardImg: '/media/the-nhap-cu-2.png',
-  },
-  {
-    id: 'nam',
-    title: 'NAM',
-    staggerClass: 'hoso-strip--3',
-    centerShift: '-50px',
-    cardImg: '/media/the-nhap-cu-3.png',
-  },
-  {
-    id: 'bac',
-    title: 'BẮC',
-    staggerClass: 'hoso-strip--4',
-    centerShift: '-151px',
-    cardImg: '/media/the-nhap-cu-4.png',
-  },
+  { id: 'dong', title: 'ĐÔNG' },
+  { id: 'tay', title: 'TÂY' },
+  { id: 'nam', title: 'NAM' },
+  { id: 'bac', title: 'BẮC' },
 ]
 
 function App() {
@@ -98,17 +74,12 @@ function App() {
   // Giữ nguyên phiên đăng nhập của thành viên xuyên suốt khi chuyển qua các mục khác,
   // chỉ thoát khi thành viên đóng tab hoặc tải lại trang mới (F5 / Reload)
   const [loggedInUser, setLoggedInUser] = useState(null)
-  const [hoveredMapDirId, setHoveredMapDirId] = useState(null)
-  const [showMapCards, setShowMapCards] = useState(false)
 
   const handleFocusMapDirection = (dirId) => {
-    setShowMapCards(false)
-    setTimeout(() => {
-      const iframe = document.getElementById('dai-quoc-3d-map-iframe')
-      if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: 'FOCUS_DIRECTION', direction: dirId }, '*')
-      }
-    }, 80)
+    const iframe = document.getElementById('dai-quoc-3d-map-iframe')
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: 'FOCUS_DIRECTION', direction: dirId }, '*')
+    }
   }
 
   // Danh sách bài đăng thông báo từ Admin & bài thẻ tre dọc đang mở đọc
@@ -509,24 +480,6 @@ function App() {
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <button
-                          type="button"
-                          onClick={() => setShowMapCards((v) => !v)}
-                          style={{
-                            padding: '5px 12px',
-                            borderRadius: '6px',
-                            border: '1px solid rgba(255, 222, 160, 0.55)',
-                            background: showMapCards
-                              ? 'linear-gradient(135deg, #c93b4b 0%, #8e2331 100%)'
-                              : 'rgba(46, 16, 22, 0.72)',
-                            color: '#fff6e5',
-                            fontSize: '11.5px',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {showMapCards ? '❖ XEM SA BÀN 3D' : '❖ THẺ TỨ PHƯƠNG'}
-                        </button>
                         <a
                           href="/ban-do-3d/index.html"
                           target="_blank"
@@ -550,82 +503,30 @@ function App() {
                       </div>
                     </div>
 
-                    {showMapCards ? (
-                      <div
-                        className={`hoso-strips-gallery ${hoveredMapDirId ? 'hoso-strips-gallery--has-focus' : ''}`}
-                        role="list"
-                        aria-label="Tứ Phương Đồ Bản: Đông, Tây, Nam, Bắc"
-                      >
-                        {MAP_DIRECTIONS.map((dir) => {
-                          const isFocused = hoveredMapDirId === dir.id
-                          return (
-                            <div
-                              key={dir.id}
-                              className={`hoso-strip-wrapper ${dir.staggerClass} ${isFocused ? 'hoso-strip-wrapper--focused' : ''}`}
-                              style={{ '--center-shift': dir.centerShift }}
-                              onMouseEnter={() => setHoveredMapDirId(dir.id)}
-                              onMouseLeave={() => setHoveredMapDirId(null)}
-                              role="listitem"
-                            >
-                              <button
-                                type="button"
-                                className="hoso-strip-btn"
-                                onClick={() => handleFocusMapDirection(dir.id)}
-                                onFocus={() => setHoveredMapDirId(dir.id)}
-                                onBlur={() => setHoveredMapDirId(null)}
-                                aria-label={dir.title}
-                              >
-                                <span className="hoso-card-top-rod" aria-hidden="true">
-                                  <span className="hoso-card-rod-cap" />
-                                  <span className="hoso-card-rod-bar" />
-                                  <span className="hoso-card-rod-cap" />
-                                </span>
-
-                                <img
-                                  src={dir.cardImg}
-                                  alt={dir.title}
-                                  className="hoso-strip-art-img"
-                                  draggable="false"
-                                />
-
-                                <span className="hoso-card-bottom-rod" aria-hidden="true">
-                                  <span className="hoso-card-rod-cap" />
-                                  <span className="hoso-card-rod-bar" />
-                                  <span className="hoso-card-rod-cap" />
-                                </span>
-
-                                <span className="hoso-strip-below-name">{dir.title}</span>
-                              </button>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    ) : (
-                      <div
+                    <div
+                      style={{
+                        width: '100%',
+                        height: '76vh',
+                        minHeight: '580px',
+                        borderRadius: '12px',
+                        overflow: 'hidden',
+                        border: '1.5px solid rgba(255, 220, 155, 0.72)',
+                        boxShadow: '0 18px 46px rgba(24, 6, 10, 0.65), inset 0 0 0 1px rgba(255, 222, 160, 0.2)',
+                        background: 'radial-gradient(ellipse at 50% 42%, #7a3341 0%, #52202a 55%, #321219 100%)',
+                      }}
+                    >
+                      <iframe
+                        id="dai-quoc-3d-map-iframe"
+                        src="/ban-do-3d/index.html"
+                        title="Sa Bàn Sơn Hà Cổ Phong 3D — Đại Quốc"
                         style={{
                           width: '100%',
-                          height: '76vh',
-                          minHeight: '580px',
-                          borderRadius: '12px',
-                          overflow: 'hidden',
-                          border: '1.5px solid rgba(255, 220, 155, 0.72)',
-                          boxShadow: '0 18px 46px rgba(24, 6, 10, 0.65), inset 0 0 0 1px rgba(255, 222, 160, 0.2)',
-                          background: 'radial-gradient(ellipse at 50% 42%, #7a3341 0%, #52202a 55%, #321219 100%)',
+                          height: '100%',
+                          border: 'none',
+                          display: 'block',
                         }}
-                      >
-                        <iframe
-                          id="dai-quoc-3d-map-iframe"
-                          src="/ban-do-3d/index.html"
-                          title="Sa Bàn Sơn Hà Cổ Phong 3D — Đại Quốc"
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            border: 'none',
-                            display: 'block',
-                          }}
-                        />
-                      </div>
-                    )}
+                      />
+                    </div>
                   </div>
                 ) : (
                   /* Nội dung văn bản Lorem Ipsum nổi trực tiếp trên nền cho các mục khác */
