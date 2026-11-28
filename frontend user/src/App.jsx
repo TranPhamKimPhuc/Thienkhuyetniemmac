@@ -60,6 +60,37 @@ const BOX_ROYAL_RULES = [
   { chapter: 'ĐIỀU 18', heading: 'Giữ Nguyên Vẹn Thiết Chế Triều', body: 'Nghiêm cấm tự ý sửa đổi luật lệ, bài ghim, icon, ảnh nền, thiết lập box khi chưa có lệnh chỉ của Boss • QTV.' },
 ]
 
+const MAP_DIRECTIONS = [
+  {
+    id: 'dong',
+    title: 'ĐÔNG',
+    staggerClass: 'hoso-strip--1',
+    centerShift: '151px',
+    cardImg: '/media/the-nhap-cu-1.png',
+  },
+  {
+    id: 'tay',
+    title: 'TÂY',
+    staggerClass: 'hoso-strip--2',
+    centerShift: '50px',
+    cardImg: '/media/the-nhap-cu-2.png',
+  },
+  {
+    id: 'nam',
+    title: 'NAM',
+    staggerClass: 'hoso-strip--3',
+    centerShift: '-50px',
+    cardImg: '/media/the-nhap-cu-3.png',
+  },
+  {
+    id: 'bac',
+    title: 'BẮC',
+    staggerClass: 'hoso-strip--4',
+    centerShift: '-151px',
+    cardImg: '/media/the-nhap-cu-4.png',
+  },
+]
+
 function App() {
   // 'intro' -> 'ready' (mounts main-site underneath lowered curtain) -> 'done' (curtain lifted & unmounted)
   const [stage, setStage] = useState('intro')
@@ -67,6 +98,7 @@ function App() {
   // Giữ nguyên phiên đăng nhập của thành viên xuyên suốt khi chuyển qua các mục khác,
   // chỉ thoát khi thành viên đóng tab hoặc tải lại trang mới (F5 / Reload)
   const [loggedInUser, setLoggedInUser] = useState(null)
+  const [hoveredMapDirId, setHoveredMapDirId] = useState(null)
 
   // Danh sách bài đăng thông báo từ Admin & bài thẻ tre dọc đang mở đọc
   const [announcements, setAnnouncements] = useState([])
@@ -396,7 +428,56 @@ function App() {
                     </div>
                   </div>
                 ) : activeTab === 'huong-dan:map' ? (
-                  <div className="guscroll-open-body map-under-construction-wrapper" />
+                  <div className="guscroll-open-body map-under-construction-wrapper">
+                    <div
+                      className={`hoso-strips-gallery ${hoveredMapDirId ? 'hoso-strips-gallery--has-focus' : ''}`}
+                      role="list"
+                      aria-label="Tứ Phương Đồ Bản: Đông, Tây, Nam, Bắc"
+                    >
+                      {MAP_DIRECTIONS.map((dir) => {
+                        const isFocused = hoveredMapDirId === dir.id
+                        return (
+                          <div
+                            key={dir.id}
+                            className={`hoso-strip-wrapper ${dir.staggerClass} ${isFocused ? 'hoso-strip-wrapper--focused' : ''}`}
+                            style={{ '--center-shift': dir.centerShift }}
+                            onMouseEnter={() => setHoveredMapDirId(dir.id)}
+                            onMouseLeave={() => setHoveredMapDirId(null)}
+                            role="listitem"
+                          >
+                            <button
+                              type="button"
+                              className="hoso-strip-btn"
+                              onFocus={() => setHoveredMapDirId(dir.id)}
+                              onBlur={() => setHoveredMapDirId(null)}
+                              aria-label={dir.title}
+                            >
+                              <span className="hoso-card-top-rod" aria-hidden="true">
+                                <span className="hoso-card-rod-cap" />
+                                <span className="hoso-card-rod-bar" />
+                                <span className="hoso-card-rod-cap" />
+                              </span>
+
+                              <img
+                                src={dir.cardImg}
+                                alt={dir.title}
+                                className="hoso-strip-art-img"
+                                draggable="false"
+                              />
+
+                              <span className="hoso-card-bottom-rod" aria-hidden="true">
+                                <span className="hoso-card-rod-cap" />
+                                <span className="hoso-card-rod-bar" />
+                                <span className="hoso-card-rod-cap" />
+                              </span>
+
+                              <span className="hoso-strip-below-name">{dir.title}</span>
+                            </button>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
                 ) : (
                   /* Nội dung văn bản Lorem Ipsum nổi trực tiếp trên nền cho các mục khác */
                   <div className="guscroll-open-body">
