@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { supabaseFetch } from '../services/supabase'
 import { recordUserActivity, USER_ACTIVITY_CATEGORIES } from '../services/userActivity'
+import {
+  fetchTaxVaultBalance,
+  fetchEmperorPetitions,
+  submitWithdrawalPetition,
+} from '../services/taxVault'
 import './NganKhoSection.css'
 
 const CHO_DIEN_FEE_RATE = 0.3 // 30% phí chợ thường nộp vào Quốc Khố
@@ -429,6 +434,80 @@ export default function NganKhoSection({
   const [transferAmount, setTransferAmount] = useState('')
   const [transferNote, setTransferNote] = useState('')
   const [transferFeedback, setTransferFeedback] = useState(null)
+
+  // ĐẶC QUYỀN HOÀNG ĐẾ: QUỸ THUẾ DÂN & ĐƠN TRÍCH RÚT
+  const [taxVaultBalance, setTaxVaultBalance] = useState(0)
+  const [emperorPetitions, setEmperorPetitions] = useState([])
+  const [vaultWithdrawAmount, setVaultWithdrawAmount] = useState('')
+  const [vaultWithdrawReason, setVaultWithdrawReason] = useState('')
+  const [vaultWithdrawSubmitting, setVaultWithdrawSubmitting] = useState(false)
+  const [vaultWithdrawNotice, setVaultWithdrawNotice] = useState(null)
+
+  useEffect(() => {
+    if (!isEmperor) return
+    let active = true
+    async function loadVaultData() {
+      try {
+        const bal = await fetchTaxVaultBalance()
+        const pets = await fetchEmperorPetitions(loggedInUser?.username)
+        if (active) {
+          setTaxVaultBalance(bal)
+          setEmperorPetitions(pets)
+        }
+      } catch (err) {
+        console.warn('[NganKhoSection] Lỗi tải quỹ thuế dân:', err.message)
+      }
+    }
+    loadVaultData()
+    return () => {
+      active = false
+    }
+  }, [isEmperor, loggedInUser])
+
+  const handleSubmitVaultWithdraw = async (e) => {
+    e?.preventDefault?.()
+    const amt = Math.max(0, parseInt(vaultWithdrawAmount, 10) || 0)
+    if (amt <= 0) {
+      setVaultWithdrawNotice({ type: 'error', text: 'Vui lòng nhập số lượng ngân lượng muốn rút hợp lệ (> 0).' })
+      return
+    }
+    if (amt > taxVaultBalance) {
+      setVaultWithdrawNotice({
+        type: 'error',
+        text: `Quỹ Thuế Dân hiện có ${taxVaultBalance.toLocaleString()} lượng, không đủ để trích rút ${amt.toLocaleString()} lượng!`,
+      })
+      return
+    }
+    if (!vaultWithdrawReason.trim()) {
+      setVaultWithdrawNotice({ type: 'error', text: 'Vui lòng ghi rõ lý do trình bày để dâng tấu trình lên Đài Quản Trị.' })
+      return
+    }
+
+    setVaultWithdrawSubmitting(true)
+    setVaultWithdrawNotice(null)
+    try {
+      const res = await submitWithdrawalPetition({
+        emperorUsername: loggedInUser?.username || 'Hoàng Đế',
+        emperorDisplayName: loggedInUser?.profile?.display_name || loggedInUser?.username || 'Hoàng Đế',
+        amount: amt,
+        reason: vaultWithdrawReason.trim(),
+        authorId: loggedInUser?.profile?.id || null,
+      })
+      setTaxVaultBalance(res.newVaultBalance)
+      const updatedPets = await fetchEmperorPetitions(loggedInUser?.username)
+      setEmperorPetitions(updatedPets)
+      setVaultWithdrawAmount('')
+      setVaultWithdrawReason('')
+      setVaultWithdrawNotice({
+        type: 'success',
+        text: `Đã dâng tấu trình thành công! Hệ thống đã tự động khấu trừ -${amt.toLocaleString()} lượng khỏi Quỹ Thuế Dân. Đang chờ Đài Quản Trị phê chuẩn giải ngân vào tài khoản của bệ hạ.`,
+      })
+    } catch (err) {
+      setVaultWithdrawNotice({ type: 'error', text: err.message || 'Không thể dâng đơn' })
+    } finally {
+      setVaultWithdrawSubmitting(false)
+    }
+  }
 
 
   // Tab 02: Chợ Điền (Phí 30% nộp Quốc Khố) & Chợ Đen / Chợ Đêm (0% phí, kèm bài role giao dịch)
@@ -1599,8 +1678,25 @@ export default function NganKhoSection({
           </div>
         </div>
 
-        {/* MỤC 3: QUỐC KHỐ TÔ THUẾ (ẨN ĐỐI VỚI HOÀNG THƯỢNG VÌ THIÊN TỬ MIỄN ĐÓNG TÔ THUẾ) */}
-        {!isEmperor && (
+        {/* MỤC 3: QUỐC KHỐ TÔ THUẾ (ĐỐI VỚI HOÀNG ĐẾ LÀ QUỸ THUẾ DÂN TRIỀU ĐÌNH) */}
+        {isEmperor ? (
+          <div className="ngankho-vault-slot ngankho-vault-slot--tax" style={{ borderColor: '#ffe6a3' }}>
+            <div className="ngankho-slot-top">
+              <span className="ngankho-slot-badge" style={{ color: '#ffe6a3' }}>叁 · QUỸ THUẾ DÂN TRIỀU ĐÌNH</span>
+              <span className="ngankho-tax-status-pill ngankho-tax-status-pill--due" style={{ background: '#784428', color: '#ffe6a3' }}>
+                ✦ ĐẶC QUYỀN VUA
+              </span>
+            </div>
+            <div className="ngankho-slot-main">
+              <strong className="ngankho-slot-val ngankho-slot-val--tax" style={{ color: '#ffe6a3' }}>
+                {taxVaultBalance.toLocaleString()} Lượng
+              </strong>
+              <span className="ngankho-slot-desc">
+                Ngân lượng thuế dân tích lũy toàn cõi · Chọn mục &quot;Rút Thuế Dân&quot; để làm đơn rút
+              </span>
+            </div>
+          </div>
+        ) : (
           <div className="ngankho-vault-slot ngankho-vault-slot--tax">
             <div className="ngankho-slot-top">
               <span className="ngankho-slot-badge">叁 · QUỐC KHỐ TÔ THUẾ</span>
@@ -1774,9 +1870,9 @@ export default function NganKhoSection({
       )}
 
       {/* =========================================================
-          TAB 02: XU THUẾ ĐẦU THÁNG (MỖI ĐẦU THÁNG HIỆN LÊN MỘT LẦN, KHÔNG CẦN THIẾT LUÔN TRỐNG THÔNG TIN)
+          TAB 02: XU THUẾ ĐẦU THÁNG (ĐỐI VỚI HOÀNG ĐẾ LÀ TAB RÚT THUẾ DÂN)
           ========================================================= */}
-      {activeTab === 'tax' && (
+      {(activeTab === 'tax' || activeTab === 'tax-vault') && (
         <div className="ngankho-action-panel">
           <AncientCornerFiligree className="ngankho-corner ngankho-corner--tl" />
           <AncientCornerFiligree className="ngankho-corner ngankho-corner--tr" />
@@ -1804,39 +1900,159 @@ export default function NganKhoSection({
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
                 <div>
-                  <span className="ngankho-section-kicker">✦ MỤC 02 · QUỐC PHÁP TÔ THUẾ SƠ NGUYỆT</span>
+                  <span className="ngankho-section-kicker">
+                    {isEmperor ? '✦ ĐẶC QUYỀN THIÊN TỬ · THỐNG QUẢN QUỐC KHỐ' : '✦ MỤC 02 · QUỐC PHÁP TÔ THUẾ SƠ NGUYỆT'}
+                  </span>
                   <h3 className="ngankho-rules-heading" style={{ margin: 0 }}>
-                    {isEmperor ? 'Sổ Giám Sát Xu Thuế Hoàng Triều' : 'Kỳ Thu Tô Thuế Đầu Nguyệt · Hộ Bộ Khai Sổ'}
+                    {isEmperor ? 'Quỹ Thuế Dân Triều Đình & Làm Đơn Trích Rút' : 'Kỳ Thu Tô Thuế Đầu Nguyệt · Hộ Bộ Khai Sổ'}
                   </h3>
                 </div>
               </div>
 
           {isEmperor ? (
             <div className="ngankho-emperor-tax-view">
-              {/* HOÀNG ĐẾ MIỄN ĐÓNG TÔ THUẾ */}
-              <div className="ngankho-citizen-tax-status-box">
-                <div className="ngankho-tax-status-row">
-                  <div>
-                    <span className="ngankho-field-label">Chế độ tài chính: <strong>Thiên Tử (Hoàng Thượng)</strong></span>
-                    <h4 className="ngankho-tax-due-title">
-                      Tô thuế dân nộp về Quốc Khố:{' '}
-                      <span className="ngankho-tax-highlight">{totalTaxCollected.toLocaleString()} lượng</span>
+              <div className="ngankho-citizen-tax-status-box" style={{ borderColor: 'rgba(255, 217, 145, 0.7)' }}>
+                <div className="ngankho-tax-status-row" style={{ flexWrap: 'wrap', gap: '16px' }}>
+                  <div style={{ flex: '1 1 300px' }}>
+                    <span className="ngankho-field-label">Chế độ tài chính: <strong style={{ color: '#ffe6a3' }}>Thiên Tử · Thống Quản Quốc Khố</strong></span>
+                    <h4 className="ngankho-tax-due-title" style={{ marginTop: '6px' }}>
+                      Số Dư Quỹ Thuế Dân Hiện Có:{' '}
+                      <span className="ngankho-tax-highlight" style={{ fontSize: '26px' }}>
+                        {taxVaultBalance.toLocaleString()} lượng
+                      </span>
                     </h4>
-                    <p className="ngankho-tax-dest-note">
-                      Thiên Tử là bậc Cửu Ngũ Chí Tôn của giang sơn xã tắc, <strong>hoàn toàn không cần đóng tô thuế</strong>. Toàn bộ tiền tô thuế do bách tính và quan viên trong thiên hạ nộp về phục vụ chi dùng triều đình và quốc khố.
+                    <p className="ngankho-tax-dest-note" style={{ marginTop: '8px', lineHeight: '1.5' }}>
+                      Toàn bộ số tiền thuế dân và các khoản thặng dư triều đình tích lũy vào đây. Bệ Hạ hoàn toàn không phải đóng tô thuế. Khi cần chi tiêu quốc gia, Bệ Hạ làm đơn tấu trình bên dưới, hệ thống sẽ <strong>tự động trừ ngay</strong> vào Quỹ Thuế Dân. Sau khi Đài Quản Trị phê duyệt, ngân lượng sẽ chuyển thẳng vào tài khoản của Bệ Hạ.
                     </p>
                   </div>
 
                   <div className="ngankho-tax-action-btns">
-                    <div className="ngankho-paid-badge">
-                      ✓ THIÊN TỬ MIỄN ĐÓNG TÔ THUẾ
+                    <div className="ngankho-paid-badge" style={{ background: '#784428', color: '#ffe6a3', borderColor: '#ffd9aa' }}>
+                      ✓ ĐẶC QUYỀN TRÍCH RÚT THUẾ DÂN
                     </div>
                   </div>
                 </div>
 
-                {taxFeedback && (
-                  <div className={`ngankho-alert ${taxFeedback.type === 'success' ? 'ngankho-alert--success' : 'ngankho-alert--error'}`} style={{ marginTop: '14px' }}>
-                    {taxFeedback.text}
+                {vaultWithdrawNotice && (
+                  <div className={`ngankho-alert ${vaultWithdrawNotice.type === 'success' ? 'ngankho-alert--success' : 'ngankho-alert--error'}`} style={{ marginTop: '14px' }}>
+                    {vaultWithdrawNotice.text}
+                  </div>
+                )}
+
+                {/* FORM LÀM ĐƠN TRÍCH RÚT THUẾ DÂN CỦA VUA */}
+                <form onSubmit={handleSubmitVaultWithdraw} style={{ marginTop: '20px', borderTop: '1px dashed rgba(255, 215, 140, 0.35)', paddingTop: '16px' }}>
+                  <h4 style={{ margin: '0 0 12px', fontFamily: "'Noto Serif', serif", color: '#ffe6a3', fontSize: '15px' }}>
+                    ✦ Dâng Tấu Trình Xin Trích Rút Thuế Dân
+                  </h4>
+                  <div className="ngankho-form-grid">
+                    <label className="ngankho-field">
+                      <span className="ngankho-field-label">Số Lượng Muốn Rút (Lượng bạc) *</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max={taxVaultBalance}
+                        className="ngankho-input"
+                        placeholder={`Tối đa: ${taxVaultBalance.toLocaleString()} lượng...`}
+                        value={vaultWithdrawAmount}
+                        onChange={(e) => setVaultWithdrawAmount(e.target.value)}
+                        required
+                        disabled={vaultWithdrawSubmitting}
+                      />
+                    </label>
+
+                    <label className="ngankho-field">
+                      <span className="ngankho-field-label">Trình Bày Lý Do Rút Tiền *</span>
+                      <input
+                        type="text"
+                        className="ngankho-input"
+                        placeholder="Ghi rõ lý do chi tiêu quốc sự, ban thưởng quân sĩ..."
+                        value={vaultWithdrawReason}
+                        onChange={(e) => setVaultWithdrawReason(e.target.value)}
+                        required
+                        disabled={vaultWithdrawSubmitting}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="ngankho-form-btn-row" style={{ marginTop: '14px' }}>
+                    <button
+                      type="submit"
+                      className="ngankho-submit-btn"
+                      disabled={vaultWithdrawSubmitting || !vaultWithdrawAmount || !vaultWithdrawReason.trim()}
+                    >
+                      {vaultWithdrawSubmitting
+                        ? 'Đang dâng đơn & tự động khấu trừ...'
+                        : `✦ Dâng Đơn Trích Rút (-${(parseInt(vaultWithdrawAmount, 10) || 0).toLocaleString()} lượng)`}
+                    </button>
+                  </div>
+                </form>
+
+                {/* SỔ BỘ CÁC ĐƠN ĐÃ DÂNG CỦA HOÀNG ĐẾ */}
+                {emperorPetitions.length > 0 && (
+                  <div style={{ marginTop: '22px', borderTop: '1px dashed rgba(255, 215, 140, 0.35)', paddingTop: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                      <span style={{ fontFamily: "'Noto Serif', serif", color: '#ffe6a3', fontWeight: '700', fontSize: '13.5px' }}>
+                        ✦ Sổ Bộ Đơn Tấu Trình Của Bệ Hạ ({emperorPetitions.length} đơn)
+                      </span>
+                    </div>
+                    <div className="ngankho-table-wrap">
+                      <table className="ngankho-table">
+                        <thead>
+                          <tr>
+                            <th>Thời Gian</th>
+                            <th>Số Tiền Xin Rút</th>
+                            <th>Lý Do Trình Bày</th>
+                            <th style={{ textAlign: 'right' }}>Trạng Thái Phê Chuẩn</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {emperorPetitions.map((pet) => {
+                            let amt = 0
+                            let reason = pet.summary || ''
+                            try {
+                              const parsed = JSON.parse(pet.content)
+                              if (parsed.amount) amt = parsed.amount
+                              if (parsed.reason) reason = parsed.reason
+                            } catch {
+                              const m = pet.title.match(/(\d+[\d.,]*)/)
+                              if (m) amt = parseInt(m[1].replace(/[.,]/g, ''), 10)
+                            }
+                            return (
+                              <tr key={pet.id}>
+                                <td style={{ fontSize: '12.5px', color: '#fce2c4' }}>
+                                  {pet.created_at ? new Date(pet.created_at).toLocaleString('vi-VN') : '--'}
+                                </td>
+                                <td>
+                                  <strong style={{ color: '#ffe6a3', fontSize: '14.5px' }}>
+                                    +{amt.toLocaleString()} lượng
+                                  </strong>
+                                </td>
+                                <td style={{ maxWidth: '280px', lineHeight: '1.45', fontSize: '13px' }}>
+                                  “{reason || 'Không ghi lý do'}”
+                                </td>
+                                <td style={{ textAlign: 'right' }}>
+                                  {pet.status === 'pending' && (
+                                    <span className="treasury-petition-badge treasury-petition-badge--pending">
+                                      ⏳ Chờ Phê Chuẩn (Đã trừ quỹ)
+                                    </span>
+                                  )}
+                                  {pet.status === 'approved' && (
+                                    <span className="treasury-petition-badge treasury-petition-badge--approved">
+                                      ✓ Đã Phê Chuẩn (Tiền đã vào tài khoản)
+                                    </span>
+                                  )}
+                                  {pet.status === 'rejected' && (
+                                    <span className="treasury-petition-badge treasury-petition-badge--rejected">
+                                      ✕ Đã Bị Bác Bỏ (Đã hoàn lại quỹ)
+                                    </span>
+                                  )}
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
               </div>

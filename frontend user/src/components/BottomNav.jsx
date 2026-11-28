@@ -179,7 +179,12 @@ export default function BottomNav({ activeTab = 'trang-chu', onChangeTab, logged
     MAIN_NAV_TABS.find((t) => t.id === rawMainId) || MAIN_NAV_TABS[0]
   const currentMainTab = {
     ...baseTab,
-    subItems: baseTab.subItems?.filter((sub) => !(isEmperor && sub.id === 'tax')),
+    subItems: baseTab.subItems?.map((sub) => {
+      if (baseTab.id === 'ngan-kho' && isEmperor && sub.id === 'tax') {
+        return { id: 'tax-vault', label: 'Rút Thuế Dân' }
+      }
+      return sub
+    }),
   }
   const currentSubId = rawSubId || currentMainTab.defaultSub
 
