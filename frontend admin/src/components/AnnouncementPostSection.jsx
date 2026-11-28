@@ -69,7 +69,10 @@ export default function AnnouncementPostSection({ currentAdmin, onActivityLogged
         method: 'GET',
         query: 'select=*&order=created_at.desc',
       })
-      setPosts(Array.isArray(rows) ? rows : [])
+      const validPosts = Array.isArray(rows)
+        ? rows.filter((p) => p.category !== 'don-rut-thue-dan')
+        : []
+      setPosts(validPosts)
     } catch (err) {
       console.warn('[AnnouncementPostSection] Lỗi tải danh sách thông báo:', err.message)
     } finally {

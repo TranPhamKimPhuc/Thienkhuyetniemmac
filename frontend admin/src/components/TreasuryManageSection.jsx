@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react'
 import { supabaseFetch } from '../services/supabase'
 import { recordAdminActivity, formatActivityDateTime } from '../services/activityLog'
 import { USER_ROLE_OPTIONS } from './AccountGrantSection'
+import {
+  fetchTaxVaultBalance,
+  saveTaxVaultBalance,
+  fetchWithdrawalPetitions,
+  approveWithdrawalPetition,
+  rejectWithdrawalPetition,
+} from '../services/taxVault'
 import './TreasuryManageSection.css'
 
 /* Hoa văn góc cổ phong đồng bộ với toàn trang Quản Trị */
@@ -230,6 +237,15 @@ export default function TreasuryManageSection({
   const [customTaxPool, setCustomTaxPool] = useState('')
 
   // =========================================================
+  // MỤC: QUỸ THUẾ DÂN (SỐ TIỀN THỪA CHUYỂN HẾT VÀO ĐÓ & DUYỆT ĐƠN RÚT HOÀNG ĐẾ)
+  // =========================================================
+  const [taxVaultBalance, setTaxVaultBalance] = useState(0)
+  const [withdrawalPetitions, setWithdrawalPetitions] = useState([])
+  const [surplusDepositAmount, setSurplusDepositAmount] = useState('')
+  const [surplusDepositNote, setSurplusDepositNote] = useState('')
+  const [processingPetitionId, setProcessingPetitionId] = useState(null)
+
+  // =========================================================
   // MỤC 03: NƠI CUNG CẤP TIỀN THEO THÁNG (CHỈ CẤP 1 LẦN · ẨN ĐI & ĐẾM NGƯỢC KỲ SAU)
   // =========================================================
   const getCurrentMonthKey = () => {
@@ -279,7 +295,7 @@ export default function TreasuryManageSection({
   const loadTreasuryData = async () => {
     setLoading(true)
     try {
-      const [profRows, logRows] = await Promise.all([
+      const [profRows, logRows, vaultBal, petitions] = await Promise.all([
         supabaseFetch('profiles', {
           method: 'GET',
           query: 'role=not.in.(quan-tri-vien,kiem-duyet-vien)&select=*&order=silver_balance.desc',
@@ -288,7 +304,12 @@ export default function TreasuryManageSection({
           method: 'GET',
           query: 'category=in.(trao-doi-tien-bac,mua-sam,luu-tru-su-dung)&select=*&order=created_at.desc&limit=100',
         }).catch(() => []),
+        fetchTaxVaultBalance().catch(() => 0),
+        fetchWithdrawalPetitions().catch(() => []),
       ])
+
+      setTaxVaultBalance(Number(vaultBal) || 0)
+      setWithdrawalPetitions(Array.isArray(petitions) ? petitions : [])
 
       const validProfiles = Array.isArray(profRows)
         ? profRows.filter((p) => p.role !== 'khach-quan')
@@ -623,7 +644,165 @@ export default function TreasuryManageSection({
   }
 
   // =========================================================
-  // MỤC 03: NƠI CUNG CẤP TIỀN THEO THÁNG (PHÁT BỔNG LỘC THÁNG)
+  // MỤC: QUỸ THUẾ DÂN (NẠP TIỀN THỪA, THU THUẾ THẲNG VÀO QUỸ & DUYỆT ĐƠN RÚT)
+  // =========================================================
+  const handleDepositSurplusToTaxVault = async (e) => {
+    e?.preventDefault?.()
+    const amount = Math.max(0, parseInt(surplusDepositAmount, 10) || 0)
+    if (amount <= 0 || submitting) return
+
+    setSubmitting(true)
+    setFeedbackMsg(null)
+    try {
+      const curVault = await fetchTaxVaultBalance()
+      const nextVault = curVault + amount
+      await saveTaxVaultBalance(nextVault)
+      setTaxVaultBalance(nextVault)
+
+      const reason = surplusDepositNote.trim() || 'Nạp số tiền ngân khố còn thừa vào Quỹ Thuế Dân'
+      await recordAdminActivity({
+        user: currentAdmin,
+        actionType: 'Duyệt tiền ngân khố',
+        actionDetail: `Nạp số tiền còn thừa (+${amount.toLocaleString()} lượng) vào Quỹ Thuế Dân. Lý do: "${reason}". Số dư Quỹ Thuế Dân mới: ${nextVault.toLocaleString()} lượng.`,
+      })
+      onActivityLogged?.()
+      setSurplusDepositAmount('')
+      setSurplusDepositNote('')
+      setFeedbackMsg({
+        type: 'success',
+        text: `Đã nạp thành công ${amount.toLocaleString()} lượng vào Quỹ Thuế Dân! Số dư hiện có: ${nextVault.toLocaleString()} lượng.`,
+      })
+      await loadTreasuryData()
+    } catch (err) {
+      setFeedbackMsg({ type: 'error', text: `Lỗi nạp tiền vào Quỹ Thuế Dân: ${err.message}` })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  // Thu thuế từ thành viên và chuyển toàn bộ vào Quỹ Thuế Dân
+  const handleCollectTaxDirectlyToVault = async (collectFromMembers = true) => {
+    if (submitting) return
+    setSubmitting(true)
+    setFeedbackMsg(null)
+
+    try {
+      let totalCollectedNow = activeTaxPool
+
+      if (collectFromMembers && taxPayingMembers.length > 0) {
+        let sumCollected = 0
+        for (const member of taxPayingMembers) {
+          const meta = getRoleMeta(member.role)
+          const taxDue = Number(meta.taxAmount) || 0
+          const curSilver = Number(member.silver_balance) || 0
+          const actualDeduct = Math.min(curSilver, taxDue)
+          if (actualDeduct > 0) {
+            const nextSilver = curSilver - actualDeduct
+            sumCollected += actualDeduct
+            await supabaseFetch('profiles', {
+              method: 'PATCH',
+              query: `id=eq.${encodeURIComponent(member.id)}`,
+              body: { silver_balance: nextSilver },
+            })
+          }
+        }
+        if (sumCollected > 0) {
+          totalCollectedNow = sumCollected
+        }
+      }
+
+      const curVault = await fetchTaxVaultBalance()
+      const nextVault = curVault + totalCollectedNow
+      await saveTaxVaultBalance(nextVault)
+      setTaxVaultBalance(nextVault)
+
+      await supabaseFetch('user_activity_logs', {
+        method: 'POST',
+        body: {
+          username: 'Quốc Khố Triều Đình',
+          display_name: 'Quỹ Thuế Dân Triều Đình',
+          role_id: 'quan-tri-vien',
+          role_title: 'Hộ Bộ Quốc Khố',
+          category: 'trao-doi-tien-bac',
+          category_label: 'Trao đổi tiền bạc',
+          action_detail: `[Thu Thuế Dân Đầu Tháng] Tổng xu thuế thu được: ${totalCollectedNow.toLocaleString()} lượng ➔ Chuyển toàn bộ vào Quỹ Thuế Dân tích lũy. Số dư Quỹ Thuế Dân mới: ${nextVault.toLocaleString()} lượng.`,
+          amount_change: `+${totalCollectedNow.toLocaleString()} Lượng (Thuế Dân)`,
+        },
+      }).catch(() => null)
+
+      await recordAdminActivity({
+        user: currentAdmin,
+        actionType: 'Duyệt tiền ngân khố',
+        actionDetail: `Phê chuẩn thu ${totalCollectedNow.toLocaleString()} lượng Xu Thuế từ thần dân và nạp toàn bộ vào Quỹ Thuế Dân. Số dư mới: ${nextVault.toLocaleString()} lượng.`,
+      })
+      onActivityLogged?.()
+      await loadTreasuryData()
+
+      setFeedbackMsg({
+        type: 'success',
+        text: `Đã thu ${totalCollectedNow.toLocaleString()} lượng và chuyển thẳng vào Quỹ Thuế Dân! Số dư Quỹ Thuế Dân hiện có: ${nextVault.toLocaleString()} lượng.`,
+      })
+    } catch (err) {
+      setFeedbackMsg({ type: 'error', text: `Lỗi thu thuế vào Quỹ: ${err.message}` })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  // Admin duyệt đơn rút tiền của Hoàng Đế
+  const handleApproveWithdrawalPetition = async (petition) => {
+    if (!emperorProfile) {
+      setFeedbackMsg({
+        type: 'error',
+        text: 'Chưa có tài khoản Hoàng Đế (Vua) trên hệ thống để chuyển tiền vào!',
+      })
+      return
+    }
+    setProcessingPetitionId(petition.id)
+    setFeedbackMsg(null)
+    try {
+      const res = await approveWithdrawalPetition({
+        petition,
+        emperorProfile,
+        adminUser: currentAdmin,
+      })
+      onActivityLogged?.()
+      await loadTreasuryData()
+      setFeedbackMsg({
+        type: 'success',
+        text: `Đã phê chuẩn đơn của Hoàng Đế: Chuyển thẳng +${res.grantedAmount.toLocaleString()} lượng vào tài khoản ${emperorProfile.display_name || emperorProfile.username}! (Số dư mới của Hoàng Đế: ${res.nextSilver.toLocaleString()} lượng)`,
+      })
+    } catch (err) {
+      setFeedbackMsg({ type: 'error', text: `Lỗi phê chuẩn đơn: ${err.message}` })
+    } finally {
+      setProcessingPetitionId(null)
+    }
+  }
+
+  // Admin bác bỏ đơn rút tiền của Hoàng Đế (hoàn trả quỹ)
+  const handleRejectWithdrawalPetition = async (petition) => {
+    setProcessingPetitionId(petition.id)
+    setFeedbackMsg(null)
+    try {
+      const res = await rejectWithdrawalPetition({
+        petition,
+        adminUser: currentAdmin,
+      })
+      onActivityLogged?.()
+      await loadTreasuryData()
+      setFeedbackMsg({
+        type: 'success',
+        text: `Đã bác bỏ đơn xin rút: Hoàn trả lại +${res.refundedAmount.toLocaleString()} lượng vào Quỹ Thuế Dân! (Số dư Quỹ Thuế Dân mới: ${res.nextVault.toLocaleString()} lượng)`,
+      })
+    } catch (err) {
+      setFeedbackMsg({ type: 'error', text: `Lỗi bác bỏ đơn: ${err.message}` })
+    } finally {
+      setProcessingPetitionId(null)
+    }
+  }
+
+  // =========================================================
+  // MỤC 04: NƠI CUNG CẤP TIỀN THEO THÁNG (PHÁT BỔNG LỘC THÁNG)
   // =========================================================
   const getMemberMonthlyGrant = (profile) => {
     const meta = getRoleMeta(profile.role)
@@ -1139,11 +1318,21 @@ export default function TreasuryManageSection({
                   <button
                     type="button"
                     className="accgrant-mini-btn"
+                    style={{ height: '42px', padding: '0 18px', background: 'rgba(92, 45, 54, 0.85)', borderColor: '#ffd9aa', color: '#ffe6a3' }}
+                    onClick={() => handleCollectTaxDirectlyToVault(true)}
+                    disabled={submitting}
+                    title="Thu thuế trực tiếp từ các tài khoản thành viên và nạp toàn bộ vào Quỹ Thuế Dân"
+                  >
+                    ✦ Thu Xu Thuế & Chuyển Hết Vào Quỹ Thuế Dân
+                  </button>
+                  <button
+                    type="button"
+                    className="accgrant-mini-btn"
                     style={{ height: '42px', padding: '0 18px' }}
                     onClick={() => handleApproveTaxDistribution(true)}
                     disabled={submitting}
                   >
-                    ✦ Thu Trực Tiếp Từ Số Dư Thành Viên & Phân Bổ
+                    ✦ Thu Trực Tiếp & Đề Xuất Chia (2/3 Vua - 1/3 Admin)
                   </button>
                   <button
                     type="button"
@@ -1202,7 +1391,253 @@ export default function TreasuryManageSection({
       )}
 
       {/* =========================================================
-          MỤC 03: NƠI CUNG CẤP TIỀN THEO THÁNG (PHÁT BỔNG LỘC THÁNG)
+          MỤC 03: QUỸ THUẾ DÂN (SỐ TIỀN THỪA CHUYỂN HẾT VÀO ĐÓ & PHÊ DUYỆT ĐƠN RÚT HOÀNG ĐẾ)
+          ========================================================= */}
+      {activeBranch === 'thue-dan' && (
+        <div className="accgrant-content-stack">
+          {/* KHỐI 3A: SỐ DƯ QUỸ THUẾ DÂN HIỆN CÓ & NẠP TIỀN THỪA */}
+          <div className="accgrant-scroll-card">
+            <div className="accgrant-rod accgrant-rod--top" aria-hidden="true">
+              <span className="accgrant-rod-cap" />
+              <span className="accgrant-rod-bar" />
+              <span className="accgrant-rod-cap" />
+            </div>
+
+            <div className="accgrant-card-body">
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--tl" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--tr" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--bl" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--br" />
+
+              <div className="accgrant-card-heading">
+                <span className="accgrant-card-kicker">Mục 03 · Thống Quản Quốc Khố & Quỹ Thuế Dân</span>
+                <h2 className="accgrant-card-title">
+                  Quỹ Thuế Dân Triều Đình · Tiền Thừa Ngân Khố & Xét Duyệt Đơn Rút Của Hoàng Đế
+                </h2>
+              </div>
+
+              {/* 3 THẺ THỐNG KÊ QUỸ THUẾ DÂN */}
+              <div className="treasury-tax-cards-grid">
+                <div className="treasury-tax-stat-card treasury-tax-stat-card--reserve">
+                  <span className="treasury-stat-kicker">01 · TỔNG QUỸ THUẾ DÂN HIỆN CÓ</span>
+                  <strong className="treasury-stat-number" style={{ color: '#ffe6a3', fontSize: '26px' }}>
+                    {taxVaultBalance.toLocaleString()} lượng
+                  </strong>
+                  <span className="treasury-stat-note">
+                    Toàn bộ số tiền thuế dân và các khoản thặng dư còn thừa được chuyển hết vào đây (Hiện đầy đủ con số)
+                  </span>
+                </div>
+
+                <div className="treasury-tax-stat-card">
+                  <span className="treasury-stat-kicker">02 · ĐƠN ĐANG CHỜ PHÊ DUYỆT</span>
+                  <strong className="treasury-stat-number" style={{ color: '#ffcf99' }}>
+                    {withdrawalPetitions.filter((p) => p.status === 'pending').length} đơn
+                  </strong>
+                  <span className="treasury-stat-note">
+                    Hệ thống đã tự động khấu trừ khỏi Quỹ Thuế Dân, chờ Admin duyệt để chuyển vào tài khoản Hoàng Đế
+                  </span>
+                </div>
+
+                <div className="treasury-tax-stat-card treasury-tax-stat-card--emperor">
+                  <span className="treasury-stat-kicker">03 · TÀI KHOẢN HOÀNG ĐẾ TIẾP NHẬN</span>
+                  <strong className="treasury-stat-number">
+                    {emperorProfile ? `@${emperorProfile.username}` : 'Chưa có Hoàng Đế'}
+                  </strong>
+                  <span className="treasury-stat-note">
+                    {emperorProfile
+                      ? `Số dư hiện tại: ${(Number(emperorProfile.silver_balance) || 0).toLocaleString()} lượng`
+                      : 'Hãy cấp tài khoản thân phận Vua / Hoàng Đế'}
+                  </span>
+                </div>
+              </div>
+
+              {/* FORM NẠP TIỀN THỪA NGÂN KHỐ VÀO QUỸ THUẾ DÂN */}
+              <form className="accgrant-form-grid" style={{ marginTop: '22px' }} onSubmit={handleDepositSurplusToTaxVault}>
+                <label className="accgrant-field">
+                  <span className="accgrant-label">Số Lượng Tiền Thừa Cần Chuyển Vào Quỹ Thuế Dân *</span>
+                  <input
+                    type="number"
+                    min="1"
+                    className="accgrant-input"
+                    placeholder="Ví dụ: 50000 lượng..."
+                    value={surplusDepositAmount}
+                    onChange={(e) => setSurplusDepositAmount(e.target.value)}
+                    required
+                  />
+                </label>
+
+                <label className="accgrant-field">
+                  <span className="accgrant-label">Ghi Chú Nguồn Tiền Thừa / Lý Do Nạp</span>
+                  <input
+                    type="text"
+                    className="accgrant-input"
+                    placeholder="Ví dụ: Tiền thưởng dư sự kiện, thặng dư ngân khố..."
+                    value={surplusDepositNote}
+                    onChange={(e) => setSurplusDepositNote(e.target.value)}
+                  />
+                </label>
+
+                <div className="accgrant-form-actions" style={{ gridColumn: '1 / -1' }}>
+                  <button
+                    type="submit"
+                    className="accgrant-submit-btn"
+                    disabled={submitting || !surplusDepositAmount}
+                  >
+                    {submitting
+                      ? 'Đang chuyển tiền thừa vào quỹ...'
+                      : `✦ Chuyển Tiền Thừa Vào Quỹ Thuế Dân (+${(parseInt(surplusDepositAmount, 10) || 0).toLocaleString()} lượng)`}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div className="accgrant-rod accgrant-rod--bottom" aria-hidden="true">
+              <span className="accgrant-rod-cap" />
+              <span className="accgrant-rod-bar" />
+              <span className="accgrant-rod-cap" />
+            </div>
+          </div>
+
+          {/* KHỐI 3B: BẢNG DUYỆT ĐƠN RÚT THUẾ DÂN CỦA HOÀNG ĐẾ */}
+          <div className="accgrant-scroll-card">
+            <div className="accgrant-rod accgrant-rod--top" aria-hidden="true">
+              <span className="accgrant-rod-cap" />
+              <span className="accgrant-rod-bar" />
+              <span className="accgrant-rod-cap" />
+            </div>
+
+            <div className="accgrant-card-body">
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--tl" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--tr" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--bl" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--br" />
+
+              <div className="accgrant-card-heading">
+                <span className="accgrant-card-kicker">Sổ Bộ Tấu Trình · Phê Chuẩn Ngân Khố</span>
+                <h2 className="accgrant-card-title">
+                  Danh Sách Đơn Xin Trích Rút Thuế Dân Của Hoàng Đế
+                </h2>
+              </div>
+
+              {withdrawalPetitions.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '36px 16px', color: '#fce2c4', fontStyle: 'italic' }}>
+                  Chưa có đơn xin trích rút thuế dân nào từ Hoàng Đế. Khi Hoàng Đế làm đơn trong hồ sơ cá nhân, đơn sẽ hiển thị ngay tại đây.
+                </div>
+              ) : (
+                <div className="treasury-table-wrap">
+                  <table className="treasury-table">
+                    <thead>
+                      <tr>
+                        <th>Thời Gian Tấu Trình</th>
+                        <th>Hoàng Đế Dâng Đơn</th>
+                        <th>Số Tiền Xin Rút</th>
+                        <th>Lý Do Trình Bày</th>
+                        <th>Trạng Thái</th>
+                        <th style={{ textAlign: 'right' }}>Thao Tác Phê Chuẩn</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {withdrawalPetitions.map((pet) => {
+                        let petAmount = 0
+                        let petReason = pet.summary || ''
+                        let petEmpUser = pet.author_name || 'Hoàng Đế'
+                        try {
+                          const parsed = JSON.parse(pet.content)
+                          if (parsed.amount) petAmount = Number(parsed.amount)
+                          if (parsed.reason) petReason = parsed.reason
+                          if (parsed.emperor_username) petEmpUser = parsed.emperor_username
+                        } catch {
+                          const m = pet.title.match(/(\d+[\d.,]*)/)
+                          if (m) petAmount = parseInt(m[1].replace(/[.,]/g, ''), 10)
+                        }
+
+                        const isPending = pet.status === 'pending'
+                        const isApproved = pet.status === 'approved'
+                        const isRejected = pet.status === 'rejected'
+                        const isProcessing = processingPetitionId === pet.id
+
+                        return (
+                          <tr key={pet.id}>
+                            <td style={{ fontSize: '13px', color: '#fce2c4' }}>
+                              {pet.created_at ? new Date(pet.created_at).toLocaleString('vi-VN') : '--'}
+                            </td>
+                            <td>
+                              <strong>@{petEmpUser}</strong>
+                              <div style={{ fontSize: '12px', color: '#e5b2b8' }}>{pet.author_name}</div>
+                            </td>
+                            <td>
+                              <strong className="treasury-highlight-gold" style={{ fontSize: '15px' }}>
+                                +{petAmount.toLocaleString()} lượng
+                              </strong>
+                            </td>
+                            <td style={{ maxWidth: '280px', lineHeight: '1.45', fontSize: '13.5px' }}>
+                              “{petReason || 'Không ghi lý do'}”
+                            </td>
+                            <td>
+                              {isPending && (
+                                <span className="treasury-petition-badge treasury-petition-badge--pending">
+                                  ⏳ Chờ Phê Chuẩn (Đã trừ quỹ)
+                                </span>
+                              )}
+                              {isApproved && (
+                                <span className="treasury-petition-badge treasury-petition-badge--approved">
+                                  ✓ Đã Phê Chuẩn (Đã chuyển tiền)
+                                </span>
+                              )}
+                              {isRejected && (
+                                <span className="treasury-petition-badge treasury-petition-badge--rejected">
+                                  ✕ Đã Bác Bỏ (Đã hoàn quỹ)
+                                </span>
+                              )}
+                            </td>
+                            <td style={{ textAlign: 'right' }}>
+                              {isPending ? (
+                                <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                                  <button
+                                    type="button"
+                                    className="accgrant-mini-btn"
+                                    style={{ background: '#2e5d3b', borderColor: '#7fd897', color: '#eafff0' }}
+                                    onClick={() => handleApproveWithdrawalPetition(pet)}
+                                    disabled={isProcessing}
+                                  >
+                                    {isProcessing ? 'Đang duyệt...' : '✓ Phê Chuẩn (Chuyển Tiền)'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="accgrant-mini-btn"
+                                    style={{ background: '#5d2e3b', borderColor: '#d87f8f', color: '#ffeaea' }}
+                                    onClick={() => handleRejectWithdrawalPetition(pet)}
+                                    disabled={isProcessing}
+                                  >
+                                    {isProcessing ? 'Đang hủy...' : '✕ Bác Bỏ (Hoàn Quỹ)'}
+                                  </button>
+                                </div>
+                              ) : (
+                                <span style={{ fontSize: '12.5px', color: '#c49ca2' }}>
+                                  Đã xử lý xong
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="accgrant-rod accgrant-rod--bottom" aria-hidden="true">
+              <span className="accgrant-rod-cap" />
+              <span className="accgrant-rod-bar" />
+              <span className="accgrant-rod-cap" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MỤC 04: NƠI CUNG CẤP TIỀN THEO THÁNG (PHÁT BỔNG LỘC THÁNG)
           ========================================================= */}
       {activeBranch === 'cap-tien-thang' && (
         <div className="accgrant-content-stack">

@@ -1226,3 +1226,403 @@
     justify-content: center;
   }
 }
+
+/* =========================================================
+   ĐẶC QUYỀN HOÀNG ĐẾ: QUỸ THUẾ DÂN & MODAL DÂNG TẤU TRÌNH
+   ========================================================= */
+.uprof-emperor-tax-vault {
+  width: 100%;
+  margin: 16px 0 20px;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 230, 163, 0.16) 0%, transparent 100%),
+    linear-gradient(180deg, rgba(74, 28, 38, 0.85) 0%, rgba(38, 14, 20, 0.94) 100%);
+  border: 1.5px solid rgba(255, 217, 145, 0.65);
+  border-radius: 14px;
+  padding: 20px 24px;
+  box-shadow:
+    0 10px 30px rgba(10, 2, 5, 0.6),
+    inset 0 0 20px rgba(255, 215, 140, 0.08);
+  box-sizing: border-box;
+}
+
+.uprof-emperor-tax-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.uprof-emperor-tax-left {
+  flex: 1 1 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.uprof-emperor-tax-kicker {
+  font-family: 'Noto Serif', serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #ffd9aa;
+  text-transform: uppercase;
+}
+
+.uprof-emperor-tax-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff2d6;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.uprof-emperor-tax-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #f7d5dc;
+}
+
+.uprof-emperor-tax-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 240px;
+}
+
+.uprof-emperor-tax-label {
+  font-family: 'Noto Serif', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #e5b2b8;
+  text-transform: uppercase;
+}
+
+.uprof-emperor-tax-number {
+  font-family: 'Noto Serif', serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffe6a3;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 16px rgba(255, 230, 163, 0.45);
+}
+
+.uprof-emperor-tax-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.uprof-tax-withdraw-btn {
+  padding: 10px 18px;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 245, 210, 0.35) 0%, transparent 100%),
+    linear-gradient(180deg, #993b48 0%, #681f2a 100%);
+  border: 1px solid #ffd9aa;
+  border-radius: 8px;
+  color: #fff4db;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: all 0.2s ease;
+}
+
+.uprof-tax-withdraw-btn:hover {
+  transform: translateY(-2px);
+  border-color: #fff2d6;
+  box-shadow: 0 6px 18px rgba(255, 215, 140, 0.3);
+}
+
+.uprof-tax-history-toggle-btn {
+  padding: 8px 12px;
+  background: rgba(45, 18, 24, 0.6);
+  border: 1px solid rgba(252, 226, 196, 0.35);
+  border-radius: 6px;
+  color: #fce2c4;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.uprof-tax-history-toggle-btn:hover {
+  background: rgba(75, 30, 40, 0.8);
+  border-color: rgba(252, 226, 196, 0.6);
+}
+
+/* Lịch sử các đơn đã dâng của Hoàng Đế */
+.uprof-petitions-history-wrap {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(255, 215, 140, 0.3);
+}
+
+.uprof-petitions-history-title {
+  margin: 0 0 10px;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffd9aa;
+  letter-spacing: 0.04em;
+}
+
+.uprof-petitions-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uprof-petition-item {
+  padding: 10px 14px;
+  background: rgba(30, 10, 15, 0.55);
+  border: 1px solid rgba(252, 226, 196, 0.25);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.uprof-petition-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #e5b2b8;
+}
+
+.uprof-petition-status {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.uprof-petition-status--pending {
+  background: rgba(145, 92, 38, 0.4);
+  color: #ffdfba;
+  border: 1px solid rgba(255, 196, 128, 0.5);
+}
+
+.uprof-petition-status--approved {
+  background: rgba(38, 120, 64, 0.4);
+  color: #c9ffd9;
+  border: 1px solid rgba(128, 255, 170, 0.5);
+}
+
+.uprof-petition-status--rejected {
+  background: rgba(145, 38, 54, 0.4);
+  color: #ffd0d6;
+  border: 1px solid rgba(255, 128, 145, 0.5);
+}
+
+.uprof-petition-item-body {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.uprof-petition-item-amount {
+  font-family: 'Noto Serif', serif;
+  font-size: 15px;
+  color: #ffe6a3;
+}
+
+.uprof-petition-item-reason {
+  font-size: 13px;
+  color: #fbe3e6;
+  font-style: italic;
+}
+
+/* Modal Dâng Tấu Trình */
+.uprof-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(8, 2, 4, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.uprof-withdraw-modal {
+  width: 100%;
+  max-width: 520px;
+  background:
+    radial-gradient(ellipse 90% 50% at 50% 0%, rgba(255, 230, 163, 0.22) 0%, transparent 100%),
+    linear-gradient(180deg, #441821 0%, #220b10 100%);
+  border: 1.5px solid #ffd9aa;
+  border-radius: 14px;
+  padding: 24px 28px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(255, 217, 145, 0.15);
+  box-sizing: border-box;
+  animation: uprofModalFadeIn 0.25s ease-out;
+}
+
+@keyframes uprofModalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.uprof-withdraw-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.uprof-withdraw-modal-title {
+  margin: 0;
+  font-family: 'Noto Serif', serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffe6a3;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+.uprof-withdraw-modal-hint {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #f7d5dc;
+  text-align: center;
+}
+
+.uprof-withdraw-alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+
+.uprof-withdraw-alert--success {
+  background: rgba(38, 120, 64, 0.4);
+  border: 1px solid rgba(128, 255, 170, 0.5);
+  color: #dffff0;
+}
+
+.uprof-withdraw-alert--error {
+  background: rgba(145, 38, 54, 0.4);
+  border: 1px solid rgba(255, 128, 145, 0.5);
+  color: #ffdce1;
+}
+
+.uprof-withdraw-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uprof-withdraw-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: 'Noto Serif', serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fce2c4;
+}
+
+.uprof-withdraw-input,
+.uprof-withdraw-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(20, 6, 10, 0.7);
+  border: 1px solid rgba(252, 226, 196, 0.35);
+  border-radius: 8px;
+  color: #fff2d6;
+  font-family: 'Noto Serif', serif;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.uprof-withdraw-input:focus,
+.uprof-withdraw-textarea:focus {
+  border-color: #ffd9aa;
+  box-shadow: 0 0 10px rgba(255, 217, 145, 0.25);
+}
+
+.uprof-withdraw-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.uprof-withdraw-btn-cancel {
+  padding: 10px 16px;
+  background: transparent;
+  border: 1px solid rgba(252, 226, 196, 0.35);
+  border-radius: 8px;
+  color: #fce2c4;
+  font-family: 'Noto Serif', serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.uprof-withdraw-btn-cancel:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.uprof-withdraw-btn-submit {
+  padding: 10px 20px;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 245, 210, 0.35) 0%, transparent 100%),
+    linear-gradient(180deg, #993b48 0%, #681f2a 100%);
+  border: 1px solid #ffd9aa;
+  border-radius: 8px;
+  color: #fff4db;
+  font-family: 'Noto Serif', serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.uprof-withdraw-btn-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #fff2d6;
+  box-shadow: 0 4px 14px rgba(255, 215, 140, 0.3);
+}
+
+.uprof-withdraw-btn-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .uprof-emperor-tax-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .uprof-emperor-tax-right {
+    align-items: flex-start;
+  }
+}
+

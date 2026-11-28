@@ -94,7 +94,7 @@ function App() {
         query: 'status=eq.approved&select=*&order=created_at.desc',
       })
       if (Array.isArray(rows)) {
-        setAnnouncements(rows)
+        setAnnouncements(rows.filter((p) => p.category !== 'don-rut-thue-dan'))
       } else {
         setAnnouncements([])
       }

@@ -139,8 +139,9 @@ export const MAIN_NAV_TABS = [
     subItems: [
       { id: 'chuyen-thu-tien', label: '01 · Chuyển & Thu Tiền' },
       { id: 'nhan-phi-xu-thue', label: '02 · Nhận Phí Xu Thuế' },
-      { id: 'cap-tien-thang', label: '03 · Cấp Tiền Theo Tháng' },
-      { id: 'lich-su-phu-ho', label: '04 · Lịch Sử & Phú Hộ' },
+      { id: 'thue-dan', label: '03 · Thuế Dân' },
+      { id: 'cap-tien-thang', label: '04 · Cấp Tiền Theo Tháng' },
+      { id: 'lich-su-phu-ho', label: '05 · Lịch Sử & Phú Hộ' },
     ],
   },
 ]
