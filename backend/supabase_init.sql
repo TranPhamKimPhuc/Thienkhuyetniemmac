@@ -1,13 +1,24 @@
 -- =========================================================
 -- KHỞI TẠO CƠ SỞ DỮ LIỆU SUPABASE CHO HỆ THỐNG QUẢN LÝ QUỐC
 -- Project ID: qnwluswhjevtcejvdunh
--- Bảng thành viên bên User để trắng hoàn toàn để trang Admin cấp phát.
--- Chỉ đăng ký cố định 2 tài khoản quản trị của trang Admin:
---   1. Quản Trị Viên (Tên đăng nhập: Quản Trị Viên | Mật khẩu: 123456)
---   2. Kiểm Duyệt Viên (Tên đăng nhập: Kiemduyetvien | Mật khẩu: 123456)
+-- Thân phận người dùng & Quản trị:
+--   1. hoang-de (Vua / Hoàng Đế)
+--   2. hoang-that (Hoàng Thất)
+--   3. quan-trieu-dinh (Quan Triều Đình)
+--   4. the-gia (Thế Gia)
+--   5. the-gia-quan-lai (Thế Gia Quan Lại)
+--   6. nguoi-dan (Dân Thường)
+--   7. khach-quan (Khách Quan)
+--   8. quan-tri-vien (Quản Trị Viên)
+--   9. kiem-duyet-vien (Kiểm Duyệt Viên)
+--
+-- Quỹ Thuế Dân Triều Đình:
+--   - Lưu trữ ở silver_balance của tài khoản 'Quản Trị Viên'.
+--   - Khởi tạo về 0. Tích lũy từ tiền thuế thực tế dân nộp.
+--   - Chỉ dùng để chuyển tiền khi Hoàng Đế làm đơn xin rút và Admin duyệt.
 -- =========================================================
 
--- 1. Bảng Danh Phổ Tài Khoản (5 Thân phận bên User + 2 Thân phận bên Admin)
+-- 1. Bảng Danh Phổ Tài Khoản (Profiles)
 create table if not exists public.profiles (
   id uuid primary key default gen_random_uuid(),
   username text unique not null,
@@ -15,9 +26,11 @@ create table if not exists public.profiles (
   display_name text not null default '',
   role text not null check (
     role in (
+      'hoang-de',
       'hoang-that',
       'quan-trieu-dinh',
       'the-gia',
+      'the-gia-quan-lai',
       'nguoi-dan',
       'khach-quan',
       'quan-tri-vien',
@@ -37,10 +50,11 @@ create table if not exists public.profiles (
 );
 
 -- 2. Đăng ký cố định 2 tài khoản của trang Admin (Mật khẩu chung: 123456)
-insert into public.profiles (username, password_hash, display_name, role, rank_title, residence, bio)
+-- Tài khoản 'Quản Trị Viên' đồng thời lưu trữ số dư Quỹ Thuế Dân Triều Đình (khởi tạo: 0 lượng)
+insert into public.profiles (username, password_hash, display_name, role, rank_title, residence, bio, silver_balance, gold_balance)
 values
-  ('Quản Trị Viên', '123456', 'Quản Trị Viên', 'quan-tri-vien', 'Chính Nhất Phẩm · Quản Trị Viên', 'Nội Các Tổng Quản Điện', 'Chưởng quản đại điện, điều hành toàn cõi.'),
-  ('Kiemduyetvien', '123456', 'Kiểm Duyệt Viên', 'kiem-duyet-vien', 'Chính Tam Phẩm · Kiểm Duyệt Viên', 'Ngự Sử Đài · Chấp Pháp Các', 'Chấp pháp kỷ cương, giám sát điển lệ.')
+  ('Quản Trị Viên', '123456', 'Quản Trị Viên', 'quan-tri-vien', 'Chính Nhất Phẩm · Quản Trị Viên', 'Nội Các Tổng Quản Điện', 'Chưởng quản đại điện, điều hành toàn cõi.', 0, 0),
+  ('Kiemduyetvien', '123456', 'Kiểm Duyệt Viên', 'kiem-duyet-vien', 'Chính Tam Phẩm · Kiểm Duyệt Viên', 'Ngự Sử Đài · Chấp Pháp Các', 'Chấp pháp kỷ cương, giám sát điển lệ.', 0, 0)
 on conflict (username) do update set
   password_hash = excluded.password_hash,
   display_name = excluded.display_name,
@@ -56,7 +70,7 @@ create table if not exists public.treasury_logs (
   created_at timestamptz default now()
 );
 
--- 4. Bảng Bài Viết / Cáo Thị / Thông Báo & Sự Kiện Tổ Chức
+-- 4. Bảng Bài Viết / Cáo Thị / Thông Báo, Sự Kiện & Đơn Rút Thuế Dân
 create table if not exists public.posts (
   id uuid primary key default gen_random_uuid(),
   author_id uuid references public.profiles(id) on delete cascade,
@@ -83,7 +97,7 @@ create table if not exists public.admin_activity_logs (
   created_at timestamptz default now()
 );
 
--- 6. Bảng Lịch Sử Hoạt Động Thành Viên Bên User (chỉ tập trung vào 5 nhóm hoạt động trọng tâm):
+-- 6. Bảng Lịch Sử Hoạt Động Thành Viên Bên User:
 --    1. Đăng nhập & Đăng xuất (dang-nhap-dang-xuat)
 --    2. Mua sắm (mua-sam)
 --    3. Trao đổi tiền bạc (trao-doi-tien-bac)
@@ -110,16 +124,7 @@ create table if not exists public.user_activity_logs (
   created_at timestamptz default now()
 );
 
--- 7. Bảng Phong Thần (Mạng Xã Hội <-> Duyệt Danh Hiệu):
---    2 Bảng Phong Thần & 6 Mục Chính:
---    * Bảng Phong Thần I:
---      1. tu-dai-danh-canh (Tứ Đại Danh Cảnh)
---      2. thien-tac-chi-hop (Thiên tác chi hợp - 4 cặp đôi yêu thích đề xuất theo tháng)
---      3. van-dan-tu-kiet (Văn đàn tứ kiệt - bình chọn & Admin xét vào bảng)
---    * Bảng Phong Thần II:
---      4. tu-hung (Tứ hung - Admin xét và đưa lên bảng)
---      5. phong-nguyet-tu-cong-tu (Phong nguyệt tứ công tử - Admin xét từ bình chọn thành viên)
---      6. tuy-sinh-mong-tu (Túy sinh mộng tử - Admin xét từ bình chọn / tiêu tiền, mua rượu, mua sách, điển tích)
+-- 7. Bảng Phong Thần (Bảng 1 & Bảng 2)
 create table if not exists public.phong_than_nominations (
   id uuid primary key default gen_random_uuid(),
   board_id text not null check (board_id in ('bang-1', 'bang-2')),
@@ -148,7 +153,30 @@ create table if not exists public.phong_than_nominations (
   image_url text default '',
   votes_count int default 0,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
-  reviewed_by text default '',
-  reviewed_at timestamptz,
   created_at timestamptz default now()
 );
+
+-- =========================================================
+-- LỆNH CẬP NHẬT MIGRATION CHO CÁC BẢNG ĐANG CHẠY (NẾU CẦN CHẠY LẠI SQL EDITOR)
+-- =========================================================
+
+-- Nâng cấp check constraint thân phận role cho bảng profiles
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check (
+  role in (
+    'hoang-de',
+    'hoang-that',
+    'quan-trieu-dinh',
+    'the-gia',
+    'the-gia-quan-lai',
+    'nguoi-dan',
+    'khach-quan',
+    'quan-tri-vien',
+    'kiem-duyet-vien'
+  )
+);
+
+-- Reset số dư Quỹ Thuế Dân về 0 (nếu tài khoản Quản Trị Viên chưa reset)
+update public.profiles
+set silver_balance = 0
+where username = 'Quản Trị Viên';

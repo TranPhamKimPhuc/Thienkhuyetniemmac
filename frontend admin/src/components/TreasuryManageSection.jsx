@@ -271,15 +271,12 @@ export default function TreasuryManageSection({
       return 0
     }
   })
-  const [customTaxPool, setCustomTaxPool] = useState('')
 
   // =========================================================
-  // MỤC: QUỸ THUẾ DÂN (SỐ TIỀN THỪA CHUYỂN HẾT VÀO ĐÓ & DUYỆT ĐƠN RÚT HOÀNG ĐẾ)
+  // MỤC: QUỸ THUẾ DÂN (TÍCH LŨY TỪ THUẾ DÂN & CHUYỂN RÚT CHO HOÀNG ĐẾ)
   // =========================================================
   const [taxVaultBalance, setTaxVaultBalance] = useState(0)
   const [withdrawalPetitions, setWithdrawalPetitions] = useState([])
-  const [surplusDepositAmount, setSurplusDepositAmount] = useState('')
-  const [surplusDepositNote, setSurplusDepositNote] = useState('')
   const [processingPetitionId, setProcessingPetitionId] = useState(null)
 
   // =========================================================
@@ -600,164 +597,78 @@ export default function TreasuryManageSection({
       p.role !== 'quan-tri-vien' &&
       p.role !== 'kiem-duyet-vien'
   )
-  const expectedMonthlyTaxTotal = taxPayingMembers.reduce((sum, p) => {
-    const meta = getRoleMeta(p.role, p)
-    return sum + (Number(meta.taxAmount) || 0)
+  // Trạng thái nộp thuế thực tế của từng thành viên
+  const getMemberTaxStatus = (username, baseTax) => {
+    const curMonth = getCurrentMonthKey()
+    // 1. Tìm log nộp thuế của user trong tháng này
+    const paidLog = userTreasuryLogs.find(
+      (l) =>
+        l.username === username &&
+        l.created_at &&
+        l.created_at.startsWith(curMonth) &&
+        l.action_detail &&
+        /đóng.*xu thuế|đóng.*tô thuế|hoàn tất đóng.*thuế/i.test(l.action_detail)
+    )
+
+    if (paidLog) {
+      const isX2 = /hệ số x2|phạt/i.test(paidLog.action_detail)
+      const amtMatch = paidLog.action_detail.match(/(\d+[\d.,]*)\s*lượng/i)
+      let parsedAmt = baseTax
+      if (amtMatch) {
+        const cleanDigits = amtMatch[1].replace(/[.,]/g, '')
+        const num = parseInt(cleanDigits, 10)
+        if (!Number.isNaN(num) && num > 0) parsedAmt = num
+      }
+      const amtStr = amtMatch ? `${amtMatch[1]} lượng` : `${parsedAmt.toLocaleString()} lượng`
+      return {
+        isPaid: true,
+        paidAmount: parsedAmt,
+        pillClass: 'treasury-tax-pill--paid',
+        label: isX2 ? '✓ Đã Đóng Phạt (x2)' : '✓ Đã Đóng Đủ',
+        subText: `${amtStr ? amtStr + ' · ' : ''}${new Date(paidLog.created_at).toLocaleDateString('vi-VN', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+        })}`,
+      }
+    }
+
+    // 2. Nếu chưa đóng: kiểm tra xem có cảnh báo phạt trễ x2 không
+    const penaltyLog = userTreasuryLogs.find(
+      (l) =>
+        l.username === username &&
+        l.action_detail &&
+        /chế tài trễ|phạt x2|hệ số x2/i.test(l.action_detail)
+    )
+    const isPenalized = Boolean(penaltyLog)
+
+    return {
+      isPaid: false,
+      paidAmount: 0,
+      pillClass: isPenalized ? 'treasury-tax-pill--overdue' : 'treasury-tax-pill--unpaid',
+      label: isPenalized ? '⚠️ Chưa Đóng (Phạt x2)' : '✕ Chưa Đóng',
+      subText: isPenalized
+        ? `Định mức nộp phạt: ${(baseTax * 2).toLocaleString()} lượng`
+        : 'Kỳ sau tự x2 nếu trễ',
+    }
+  }
+
+  // Tổng xu thuế thực tế đã thu được từ các thần dân đã hoàn tất nộp thuế kỳ này
+  const actuallyCollectedTaxTotal = taxPayingMembers.reduce((sum, m) => {
+    const meta = getRoleMeta(m.role, m)
+    const stat = getMemberTaxStatus(m.username, meta.taxAmount)
+    return sum + (stat.isPaid ? (Number(stat.paidAmount) || Number(meta.taxAmount) || 0) : 0)
   }, 0)
 
-  const activeTaxPool =
-    customTaxPool !== '' && !Number.isNaN(parseInt(customTaxPool, 10))
-      ? Math.max(0, parseInt(customTaxPool, 10))
-      : expectedMonthlyTaxTotal
-
-  // Theo Quy Chế Kinh Tế:
-  // - 1/3 thu nhập thuế nộp Quốc Khố (Kho Dự Trữ Admin)
-  // - 2/3 còn lại chia cho Hoàng Đế tự chi tiêu & chi phí cung phi
-  const suggestedAdminReserveShare = Math.round(activeTaxPool / 3)
-  const suggestedEmperorShare = activeTaxPool - suggestedAdminReserveShare
-
-  // Phân bổ thuế: Chia cho Hoàng Đế (2/3) & Kho Dự Trữ Admin (1/3) - Không thu trực tiếp từ tài khoản của dân
-  const handleApproveTaxDistribution = async () => {
-    if (submitting) return
-    setSubmitting(true)
-    setFeedbackMsg(null)
-
-    try {
-      const reservePart = Math.round(activeTaxPool / 3)
-      const emperorPart = activeTaxPool - reservePart
-
-      // Cộng phần chia cho Hoàng Đế nếu có tài khoản Hoàng Đế trên hệ thống
-      if (emperorProfile?.id) {
-        const nextEmpSilver = (Number(emperorProfile.silver_balance) || 0) + emperorPart
-        await supabaseFetch('profiles', {
-          method: 'PATCH',
-          query: `id=eq.${encodeURIComponent(emperorProfile.id)}`,
-          body: { silver_balance: nextEmpSilver },
-        })
-      }
-
-      const nextReserve = adminReserveVault + reservePart
-      setAdminReserveVault(nextReserve)
-      try {
-        localStorage.setItem('hsqlq_admin_reserve_vault', String(nextReserve))
-      } catch {
-        // ignore
-      }
-
-      await supabaseFetch('user_activity_logs', {
-        method: 'POST',
-        body: {
-          username: emperorProfile?.username || 'Quốc Khố Triều Đình',
-          display_name: emperorProfile?.display_name || 'Hoàng Đế & Quốc Khố',
-          role_id: 'hoang-de',
-          role_title: 'Vua (Hoàng Đế)',
-          category: 'trao-doi-tien-bac',
-          category_label: 'Trao đổi tiền bạc',
-          action_detail: `[Phân Bổ Xu Thuế Đầu Tháng] Phân bổ thuế kỳ này ${activeTaxPool.toLocaleString()} lượng ➔ Chia cho Hoàng Đế (2/3): +${emperorPart.toLocaleString()} lượng · Lưu Kho Dự Trữ Admin (1/3): +${reservePart.toLocaleString()} lượng.`,
-          amount_change: `+${emperorPart.toLocaleString()} Lượng (Vua)`,
-        },
-      }).catch(() => null)
-
-      await recordAdminActivity({
-        user: currentAdmin,
-        actionType: 'Duyệt tiền ngân khố',
-        actionDetail: `Phê chuẩn chia ${activeTaxPool.toLocaleString()} lượng xu thuế: Chia Hoàng Đế +${emperorPart.toLocaleString()} lượng & Dự trữ Admin +${reservePart.toLocaleString()} lượng.`,
-      })
-      onActivityLogged?.()
-      await loadTreasuryData()
-
-      setFeedbackMsg({
-        type: 'success',
-        text: `Đã phê chuẩn phân bổ ${activeTaxPool.toLocaleString()} lượng Xu Thuế: Chia cho Hoàng Đế +${emperorPart.toLocaleString()} lượng (2/3) và lưu vào Kho Dự Trữ Admin +${reservePart.toLocaleString()} lượng (1/3)!`,
-      })
-    } catch (err) {
-      setFeedbackMsg({ type: 'error', text: `Lỗi phân bổ xu thuế: ${err.message}` })
-    } finally {
-      setSubmitting(false)
-    }
-  }
+  const paidMembersCount = taxPayingMembers.filter((m) => {
+    const meta = getRoleMeta(m.role, m)
+    return getMemberTaxStatus(m.username, meta.taxAmount).isPaid
+  }).length
 
   // =========================================================
-  // MỤC: QUỸ THUẾ DÂN (NẠP TIỀN THỪA, THU THUẾ THẲNG VÀO QUỸ & DUYỆT ĐƠN RÚT)
+  // MỤC: DUYỆT ĐƠN RÚT THUẾ DÂN CỦA HOÀNG ĐẾ
   // =========================================================
-  const handleDepositSurplusToTaxVault = async (e) => {
-    e?.preventDefault?.()
-    const amount = Math.max(0, parseInt(surplusDepositAmount, 10) || 0)
-    if (amount <= 0 || submitting) return
-
-    setSubmitting(true)
-    setFeedbackMsg(null)
-    try {
-      const curVault = await fetchTaxVaultBalance()
-      const nextVault = curVault + amount
-      await saveTaxVaultBalance(nextVault)
-      setTaxVaultBalance(nextVault)
-
-      const reason = surplusDepositNote.trim() || 'Nạp số tiền ngân khố còn thừa vào Quỹ Thuế Dân'
-      await recordAdminActivity({
-        user: currentAdmin,
-        actionType: 'Duyệt tiền ngân khố',
-        actionDetail: `Nạp số tiền còn thừa (+${amount.toLocaleString()} lượng) vào Quỹ Thuế Dân. Lý do: "${reason}". Số dư Quỹ Thuế Dân mới: ${nextVault.toLocaleString()} lượng.`,
-      })
-      onActivityLogged?.()
-      setSurplusDepositAmount('')
-      setSurplusDepositNote('')
-      setFeedbackMsg({
-        type: 'success',
-        text: `Đã nạp thành công ${amount.toLocaleString()} lượng vào Quỹ Thuế Dân! Số dư hiện có: ${nextVault.toLocaleString()} lượng.`,
-      })
-      await loadTreasuryData()
-    } catch (err) {
-      setFeedbackMsg({ type: 'error', text: `Lỗi nạp tiền vào Quỹ Thuế Dân: ${err.message}` })
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  // Gửi toàn bộ số thuế kỳ này vào Quỹ Thuế Dân - Không thu trực tiếp từ tài khoản của dân
-  const handleDepositTaxToVault = async () => {
-    if (submitting) return
-    setSubmitting(true)
-    setFeedbackMsg(null)
-
-    try {
-      const curVault = await fetchTaxVaultBalance()
-      const nextVault = curVault + activeTaxPool
-      await saveTaxVaultBalance(nextVault)
-      setTaxVaultBalance(nextVault)
-
-      await supabaseFetch('user_activity_logs', {
-        method: 'POST',
-        body: {
-          username: currentAdmin?.username || 'Đài Quản Trị',
-          display_name: currentAdmin?.name || 'Quản Trị Viên',
-          role_id: 'quan-tri-vien',
-          role_title: 'Hộ Bộ Quốc Khố',
-          category: 'trao-doi-tien-bac',
-          category_label: 'Trao đổi tiền bạc',
-          action_detail: `[Nạp Quỹ Thuế Dân] Chuyển toàn bộ +${activeTaxPool.toLocaleString()} lượng xu thuế kỳ này vào Quỹ Thuế Dân. Số dư Quỹ Thuế Dân mới: ${nextVault.toLocaleString()} lượng.`,
-          amount_change: `+${activeTaxPool.toLocaleString()} Lượng (Thuế Dân)`,
-        },
-      }).catch(() => null)
-
-      await recordAdminActivity({
-        user: currentAdmin,
-        actionType: 'Duyệt tiền ngân khố',
-        actionDetail: `Chuyển toàn bộ +${activeTaxPool.toLocaleString()} lượng xu thuế kỳ này vào Quỹ Thuế Dân. Số dư mới: ${nextVault.toLocaleString()} lượng.`,
-      })
-      onActivityLogged?.()
-      await loadTreasuryData()
-
-      setFeedbackMsg({
-        type: 'success',
-        text: `Đã nạp toàn bộ ${activeTaxPool.toLocaleString()} lượng thuế vào Quỹ Thuế Dân! Số dư Quỹ Thuế Dân hiện có: ${nextVault.toLocaleString()} lượng.`,
-      })
-    } catch (err) {
-      setFeedbackMsg({ type: 'error', text: `Lỗi nạp thuế vào Quỹ: ${err.message}` })
-    } finally {
-      setSubmitting(false)
-    }
-  }
 
   // Admin duyệt đơn rút tiền của Hoàng Đế
   const handleApproveWithdrawalPetition = async (petition) => {
@@ -1041,54 +952,6 @@ export default function TreasuryManageSection({
     }
   }
 
-  const getMemberTaxStatus = (username, baseTax) => {
-    const curMonth = getCurrentMonthKey()
-    // 1. Tìm log nộp thuế của user trong tháng này
-    const paidLog = userTreasuryLogs.find(
-      (l) =>
-        l.username === username &&
-        l.created_at &&
-        l.created_at.startsWith(curMonth) &&
-        l.action_detail &&
-        /đóng.*xu thuế|đóng.*tô thuế|hoàn tất đóng.*thuế/i.test(l.action_detail)
-    )
-
-    if (paidLog) {
-      const isX2 = /hệ số x2|phạt/i.test(paidLog.action_detail)
-      const amtMatch = paidLog.action_detail.match(/(\d+[\d.,]*)\s*lượng/i)
-      const amtStr = amtMatch ? `${amtMatch[1]} lượng` : ''
-      return {
-        isPaid: true,
-        pillClass: 'treasury-tax-pill--paid',
-        label: isX2 ? '✓ Đã Đóng Phạt (x2)' : '✓ Đã Đóng Đủ',
-        subText: `${amtStr ? amtStr + ' · ' : ''}${new Date(paidLog.created_at).toLocaleDateString('vi-VN', {
-          day: '2-digit',
-          month: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        })}`,
-      }
-    }
-
-    // 2. Nếu chưa đóng: kiểm tra xem có cảnh báo phạt trễ x2 không
-    const penaltyLog = userTreasuryLogs.find(
-      (l) =>
-        l.username === username &&
-        l.action_detail &&
-        /chế tài trễ|phạt x2|hệ số x2/i.test(l.action_detail)
-    )
-    const isPenalized = Boolean(penaltyLog)
-
-    return {
-      isPaid: false,
-      pillClass: isPenalized ? 'treasury-tax-pill--overdue' : 'treasury-tax-pill--unpaid',
-      label: isPenalized ? '⚠️ Chưa Đóng (Phạt x2)' : '✕ Chưa Đóng',
-      subText: isPenalized
-        ? `Định mức nộp phạt: ${(baseTax * 2).toLocaleString()} lượng`
-        : 'Kỳ sau tự x2 nếu trễ',
-    }
-  }
-
   const filteredLogs = userTreasuryLogs.filter((log) => {
     if (!historySearch.trim()) return true
     const q = historySearch.trim().toLowerCase()
@@ -1326,102 +1189,26 @@ export default function TreasuryManageSection({
               <AncientCornerOrnament className="accgrant-corner accgrant-corner--br" />
 
               <div className="accgrant-card-heading">
-                <span className="accgrant-card-kicker">Mục 02 · Quản Đốc Thuế Vụ & Quốc Khố Dự Trữ</span>
+                <span className="accgrant-card-kicker">Mục 02 · Quản Đốc Thuế Vụ Triều Đình</span>
                 <h2 className="accgrant-card-title">
-                  Nhận Phí Xu Thuế · Tự Động Đề Xuất Chia Cho Hoàng Đế & Kho Dự Trữ Admin
+                  Nhận Phí Xu Thuế · Thống Kê Xu Thuế Dân Đã Nộp Thực Tế
                 </h2>
               </div>
 
-              <div className="treasury-steps-banner">
-                <div className="treasury-step-chip">
-                  <strong>Bước 01:</strong> Hệ thống tổng hợp tổng xu thuế từ thành viên
-                </div>
-                <span className="treasury-step-arrow">➔</span>
-                <div className="treasury-step-chip">
-                  <strong>Bước 02:</strong> Tự động đề xuất phần chia cho Hoàng Đế (2/3) & Kho Dự Trữ Admin (1/3)
-                </div>
-                <span className="treasury-step-arrow">➔</span>
-                <div className="treasury-step-chip">
-                  <strong>Bước 03:</strong> Bấm phê chuẩn để giải ngân ngay
-                </div>
-              </div>
-
-              {/* 3 THẺ ĐỀ XUẤT TỰ ĐỘNG */}
-              <div className="treasury-tax-cards-grid">
+              {/* CHỈ HIỂN THỊ 1 Ô DUY NHẤT: TỔNG XU THUẾ THỰC TẾ ĐÃ THU */}
+              <div className="treasury-tax-cards-grid" style={{ gridTemplateColumns: '1fr' }}>
                 <div className="treasury-tax-stat-card">
-                  <span className="treasury-stat-kicker">01 · TỔNG XU THUẾ KỲ NÀY</span>
-                  <strong className="treasury-stat-number">{activeTaxPool.toLocaleString()} lượng</strong>
+                  <span className="treasury-stat-kicker">✦ TỔNG XU THUẾ THỰC TẾ ĐÃ THU KỲ NÀY</span>
+                  <strong className="treasury-stat-number" style={{ fontSize: '28px' }}>
+                    {actuallyCollectedTaxTotal.toLocaleString()} lượng
+                  </strong>
                   <span className="treasury-stat-note">
-                    Tổng hợp từ {taxPayingMembers.length} tài khoản thần dân nộp đầu tháng
-                  </span>
-                </div>
-
-                <div className="treasury-tax-stat-card treasury-tax-stat-card--emperor">
-                  <span className="treasury-stat-kicker">02 · ĐỀ XUẤT CHIA CHO HOÀNG ĐẾ (2/3)</span>
-                  <strong className="treasury-stat-number">+{suggestedEmperorShare.toLocaleString()} lượng</strong>
-                  <span className="treasury-stat-note">
-                    Chuyển vào tài khoản Vua ({emperorProfile ? emperorProfile.display_name || emperorProfile.username : 'Hoàng Đế'}) tự chi tiêu & cung phi
-                  </span>
-                </div>
-
-                <div className="treasury-tax-stat-card treasury-tax-stat-card--reserve">
-                  <span className="treasury-stat-kicker">03 · ĐỀ XUẤT DỰ TRỮ KHO ADMIN (1/3)</span>
-                  <strong className="treasury-stat-number">+{suggestedAdminReserveShare.toLocaleString()} lượng</strong>
-                  <span className="treasury-stat-note">
-                    Quốc Khố Admin hiện đang dự trữ: <strong>{adminReserveVault.toLocaleString()} lượng</strong>
+                    Tổng hợp từ {paidMembersCount} / {taxPayingMembers.length} thần dân đã thực sự hoàn tất nộp thuế kỳ này (Chỉ ghi nhận số thuế dân thật sự đã đóng, không hiển thị số thuế bắt buộc đóng).
                   </span>
                 </div>
               </div>
 
-              <div className="accgrant-form-grid" style={{ marginTop: '18px' }}>
-                <label className="accgrant-field" style={{ gridColumn: '1 / -1' }}>
-                  <span className="accgrant-label">
-                    Tùy Chỉnh Tổng Quỹ Xu Thuế Cần Phân Bổ (Để trống sẽ lấy tự động theo định mức toàn triều: {expectedMonthlyTaxTotal.toLocaleString()} lượng)
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    className="accgrant-input"
-                    placeholder={`Mặc định tự động: ${expectedMonthlyTaxTotal} lượng...`}
-                    value={customTaxPool}
-                    onChange={(e) => setCustomTaxPool(e.target.value)}
-                  />
-                </label>
-
-                <div className="accgrant-form-actions" style={{ gap: '14px', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="accgrant-mini-btn"
-                    style={{
-                      height: '44px',
-                      padding: '0 20px',
-                      background: 'rgba(92, 45, 54, 0.85)',
-                      borderColor: '#ffd9aa',
-                      color: '#ffe6a3',
-                      fontWeight: 'bold',
-                    }}
-                    onClick={handleDepositTaxToVault}
-                    disabled={submitting}
-                    title="Gửi toàn bộ số thuế kỳ này vào Quỹ Thuế Dân Triều Đình (không thu trực tiếp từ tài khoản của dân)"
-                  >
-                    ✦ Gửi Thuế Vào Kho (+{activeTaxPool.toLocaleString()} Lượng)
-                  </button>
-                  <button
-                    type="button"
-                    className="accgrant-submit-btn"
-                    style={{ height: '44px', padding: '0 24px' }}
-                    onClick={handleApproveTaxDistribution}
-                    disabled={submitting}
-                    title="Chia thuế cho Vua và Kho Dự Trữ Admin (không thu trực tiếp từ tài khoản của dân)"
-                  >
-                    {submitting
-                      ? 'Đang phân bổ xu thuế...'
-                      : `✦ Chia Thuế Cho Vua (+${suggestedEmperorShare.toLocaleString()}) & Dự Trữ Admin (+${suggestedAdminReserveShare.toLocaleString()} Lượng)`}
-                  </button>
-                </div>
-              </div>
-
-              {/* BẢNG CHI TIẾT ĐỊNH MỨC THUẾ TỪNG THÀNH VIÊN */}
+              {/* BẢNG CHI TIẾT THEO DÕI THUẾ THÀNH VIÊN */}
               <div className="treasury-table-wrap" style={{ marginTop: '24px' }}>
                 <table className="treasury-table">
                   <thead>
@@ -1430,7 +1217,7 @@ export default function TreasuryManageSection({
                       <th>Danh Xưng</th>
                       <th>Thân Phận</th>
                       <th>Số Dư Hiện Tại</th>
-                      <th>Mức Xu Thuế Đầu Tháng</th>
+                      <th>Định Mức Quy Định</th>
                       <th>Trạng Thái Nộp Thuế Kỳ Này</th>
                     </tr>
                   </thead>
@@ -1477,11 +1264,11 @@ export default function TreasuryManageSection({
       )}
 
       {/* =========================================================
-          MỤC 03: QUỸ THUẾ DÂN (SỐ TIỀN THỪA CHUYỂN HẾT VÀO ĐÓ & PHÊ DUYỆT ĐƠN RÚT HOÀNG ĐẾ)
+          MỤC 03: QUỸ THUẾ DÂN (TÍCH LŨY TỪ THUẾ DÂN & PHÊ DUYỆT ĐƠN RÚT HOÀNG ĐẾ)
           ========================================================= */}
       {activeBranch === 'thue-dan' && (
         <div className="accgrant-content-stack">
-          {/* KHỐI 3A: SỐ DƯ QUỸ THUẾ DÂN HIỆN CÓ & NẠP TIỀN THỪA */}
+          {/* KHỐI 3A: SỐ DƯ QUỸ THUẾ DÂN HIỆN CÓ & THÔNG TIN HOÀNG ĐẾ TIẾP NHẬN */}
           <div className="accgrant-scroll-card">
             <div className="accgrant-rod accgrant-rod--top" aria-hidden="true">
               <span className="accgrant-rod-cap" />
@@ -1498,7 +1285,7 @@ export default function TreasuryManageSection({
               <div className="accgrant-card-heading">
                 <span className="accgrant-card-kicker">Mục 03 · Thống Quản Quốc Khố & Quỹ Thuế Dân</span>
                 <h2 className="accgrant-card-title">
-                  Quỹ Thuế Dân Triều Đình · Tiền Thừa Ngân Khố & Xét Duyệt Đơn Rút Của Hoàng Đế
+                  Quỹ Thuế Dân Triều Đình · Tiếp Nhận Đơn Rút Của Hoàng Đế
                 </h2>
               </div>
 
@@ -1510,7 +1297,7 @@ export default function TreasuryManageSection({
                     {taxVaultBalance.toLocaleString()} lượng
                   </strong>
                   <span className="treasury-stat-note">
-                    Toàn bộ số tiền thuế dân và các khoản thặng dư còn thừa được chuyển hết vào đây (Hiện đầy đủ con số)
+                    Tích lũy từ tiền thuế thực tế của thần dân đã nộp. Quỹ chỉ có tác dụng chuyển tiền giải ngân khi Hoàng Đế làm đơn xin rút.
                   </span>
                 </div>
 
@@ -1536,45 +1323,6 @@ export default function TreasuryManageSection({
                   </span>
                 </div>
               </div>
-
-              {/* FORM NẠP TIỀN THỪA NGÂN KHỐ VÀO QUỸ THUẾ DÂN */}
-              <form className="accgrant-form-grid" style={{ marginTop: '22px' }} onSubmit={handleDepositSurplusToTaxVault}>
-                <label className="accgrant-field">
-                  <span className="accgrant-label">Số Lượng Tiền Thừa Cần Chuyển Vào Quỹ Thuế Dân *</span>
-                  <input
-                    type="number"
-                    min="1"
-                    className="accgrant-input"
-                    placeholder="Ví dụ: 50000 lượng..."
-                    value={surplusDepositAmount}
-                    onChange={(e) => setSurplusDepositAmount(e.target.value)}
-                    required
-                  />
-                </label>
-
-                <label className="accgrant-field">
-                  <span className="accgrant-label">Ghi Chú Nguồn Tiền Thừa / Lý Do Nạp</span>
-                  <input
-                    type="text"
-                    className="accgrant-input"
-                    placeholder="Ví dụ: Tiền thưởng dư sự kiện, thặng dư ngân khố..."
-                    value={surplusDepositNote}
-                    onChange={(e) => setSurplusDepositNote(e.target.value)}
-                  />
-                </label>
-
-                <div className="accgrant-form-actions" style={{ gridColumn: '1 / -1' }}>
-                  <button
-                    type="submit"
-                    className="accgrant-submit-btn"
-                    disabled={submitting || !surplusDepositAmount}
-                  >
-                    {submitting
-                      ? 'Đang chuyển tiền thừa vào quỹ...'
-                      : `✦ Chuyển Tiền Thừa Vào Quỹ Thuế Dân (+${(parseInt(surplusDepositAmount, 10) || 0).toLocaleString()} lượng)`}
-                  </button>
-                </div>
-              </form>
             </div>
 
             <div className="accgrant-rod accgrant-rod--bottom" aria-hidden="true">

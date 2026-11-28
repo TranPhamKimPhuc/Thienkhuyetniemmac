@@ -3,6 +3,7 @@ import { supabaseFetch } from '../services/supabase'
 import { recordUserActivity, USER_ACTIVITY_CATEGORIES } from '../services/userActivity'
 import {
   fetchTaxVaultBalance,
+  saveTaxVaultBalance,
   fetchEmperorPetitions,
   submitWithdrawalPetition,
 } from '../services/taxVault'
@@ -883,6 +884,14 @@ export default function NganKhoSection({
         body: { silver_balance: newSilver },
       })
 
+      // Nạp số tiền thuế thực tế đã thu từ thần dân vào Quỹ Thuế Dân Triều Đình
+      try {
+        const curVault = await fetchTaxVaultBalance()
+        await saveTaxVaultBalance(curVault + taxToPay)
+      } catch (vaultErr) {
+        console.warn('[NganKhoSection] Lỗi cập nhật Quỹ Thuế Dân:', vaultErr.message)
+      }
+
       setSilverBalance(newSilver)
       setEmperorTreasuryPaid(true)
       const newRecord = {
@@ -951,6 +960,14 @@ export default function NganKhoSection({
         query,
         body: { silver_balance: newSilver },
       })
+
+      // Nạp số tiền thuế thực tế đã thu từ thần dân vào Quỹ Thuế Dân Triều Đình
+      try {
+        const curVault = await fetchTaxVaultBalance()
+        await saveTaxVaultBalance(curVault + taxToPay)
+      } catch (vaultErr) {
+        console.warn('[NganKhoSection] Lỗi cập nhật Quỹ Thuế Dân:', vaultErr.message)
+      }
 
       setSilverBalance(newSilver)
       const newRecord = {
