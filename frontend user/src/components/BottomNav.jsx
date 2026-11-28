@@ -123,6 +123,17 @@ export const MAIN_NAV_TABS = [
     ],
   },
   {
+    id: 'huong-dan',
+    label: 'HƯỚNG DẪN',
+    IconComponent: IconAncientBook,
+    defaultSub: 'luat-le',
+    subItems: [
+      { id: 'luat-le', label: 'Luật Lệ' },
+      { id: 'huong-dan-chi-tiet', label: 'Hướng Dẫn' },
+      { id: 'map', label: 'Map' },
+    ],
+  },
+  {
     id: 'mang-xa-hoi',
     label: 'PHONG THẦN',
     IconComponent: IconPavilionUsers,
@@ -135,17 +146,6 @@ export const MAIN_NAV_TABS = [
       { id: 'tu-hung', label: 'Tứ Hung', groupLabel: 'Bảng Phong Thần II' },
       { id: 'phong-nguyet-tu-cong-tu', label: 'Phong Nguyệt Tứ Công Tử' },
       { id: 'tuy-sinh-mong-tu', label: 'Túy Sinh Mộng Tử' },
-    ],
-  },
-  {
-    id: 'huong-dan',
-    label: 'HƯỚNG DẪN',
-    IconComponent: IconAncientBook,
-    defaultSub: 'luat-le',
-    subItems: [
-      { id: 'luat-le', label: 'Luật Lệ' },
-      { id: 'huong-dan-chi-tiet', label: 'Hướng Dẫn' },
-      { id: 'map', label: 'Map' },
     ],
   },
   {
