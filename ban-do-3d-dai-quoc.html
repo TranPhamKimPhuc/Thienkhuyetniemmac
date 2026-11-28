@@ -3,22 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sa Bàn Sơn Hà & Quốc Khố 3D — Đại Quốc</title>
+  <title>Sơn Hà Dư Đồ & Quốc Khố 3D — Đại Quốc</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Bảng màu Hồng Đào Xuân · Yên Chi · Hoàng Kim khớp 100% với giao diện web */
-      --bg-rose-dark: rgba(54, 20, 28, 0.9);
-      --bg-rose-mid: rgba(88, 34, 45, 0.86);
-      --bg-rose-light: rgba(124, 48, 62, 0.78);
-      --border-gold: #f5d399;
-      --border-gold-soft: rgba(245, 211, 153, 0.42);
-      --text-ivory: #fffdf9;
-      --text-gold: #ffe4a8;
-      --text-peach: #fbe3e6;
-      --accent-crimson: #b83346;
+      /* Bảng màu Quốc Họa Cổ Phong · Hồng Đào Trầm · Giấy Tuyên Thành · Chu Sa · Hoàng Kim */
+      --bg-rose-dark: rgba(54, 18, 25, 0.92);
+      --bg-rose-mid: rgba(88, 32, 42, 0.88);
+      --parchment-cream: #f6ead4;
+      --parchment-warm: #ebd5b3;
+      --cinnabar-red: #b52b36;
+      --cinnabar-bright: #d63a49;
+      --ink-black: #231815;
+      --border-gold: #f3cf8a;
+      --border-gold-soft: rgba(243, 207, 138, 0.42);
+      --text-ivory: #fffdf8;
+      --text-gold: #ffe4a3;
+      --text-peach: #fbe0e4;
       --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-serif: 'Lora', Georgia, serif;
     }
@@ -35,9 +38,9 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      /* Nền lụa Hồng Đào Trầm & Hào Quang Hoàng Kim khớp hoàn toàn với nền web chính */
+      /* Nền lụa Hồng Đào Xuân & Hoàng Kim khớp với nền giao diện web */
       background:
-        radial-gradient(ellipse 75% 65% at 50% 45%, #7a3341 0%, #52202a 55%, #321219 100%);
+        radial-gradient(ellipse 80% 70% at 50% 46%, #883a49 0%, #59222d 56%, #341118 100%);
       font-family: var(--font-sans);
       color: var(--text-ivory);
     }
@@ -48,28 +51,79 @@
       z-index: 1;
     }
 
-    /* Khung viền Hồi Văn cổ phong 4 góc màn hình */
+    /* Khung họa tiết mây cổ trang & ấn chương góc dưới trái (theo mẫu 2 & 3) */
     .imperial-frame {
       position: fixed;
       inset: 8px;
-      border: 1px solid rgba(245, 211, 153, 0.28);
+      border: 1.5px solid rgba(243, 207, 138, 0.36);
       border-radius: 10px;
       pointer-events: none;
       z-index: 5;
-      box-shadow: inset 0 0 45px rgba(28, 8, 13, 0.55);
+      box-shadow: inset 0 0 55px rgba(28, 7, 12, 0.6);
     }
     .imperial-corner {
       position: absolute;
-      width: 18px;
-      height: 18px;
+      width: 22px;
+      height: 22px;
       border-color: var(--border-gold);
       border-style: solid;
-      opacity: 0.75;
+      opacity: 0.85;
     }
-    .imperial-corner.tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
-    .imperial-corner.tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; }
-    .imperial-corner.bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; }
-    .imperial-corner.br { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; }
+    .imperial-corner.tl { top: 4px; left: 4px; border-width: 2.5px 0 0 2.5px; }
+    .imperial-corner.tr { top: 4px; right: 4px; border-width: 2.5px 2.5px 0 0; }
+    .imperial-corner.bl { bottom: 4px; left: 4px; border-width: 0 0 2.5px 2.5px; }
+    .imperial-corner.br { bottom: 4px; right: 4px; border-width: 0 2.5px 2.5px 0; }
+
+    /* Vân mây trang trí trên khung bản đồ như mẫu 1 & 2 */
+    .cloud-motif {
+      position: fixed;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.24;
+      width: 240px;
+      height: 85px;
+    }
+    .cloud-motif.top-left { top: 14px; left: 16px; }
+    .cloud-motif.top-right { top: 14px; right: 16px; transform: scaleX(-1); }
+
+    /* Đại Ấn Chương & Danh Hiệu Bản Đồ kiểu thư pháp ở góc trái (theo mẫu 2 "Ngư Dược Thử Hải" & mẫu 3 "Tương Tiến Tửu") */
+    .calligraphy-watermark {
+      position: fixed;
+      bottom: 66px;
+      left: 20px;
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .calligraphy-chars {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.08;
+      color: rgba(255, 238, 204, 0.88);
+      text-shadow: 0 3px 10px rgba(18, 4, 8, 0.9), 0 0 2px rgba(243, 207, 138, 0.6);
+      letter-spacing: 0.08em;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      border-left: 1.5px solid rgba(243, 207, 138, 0.45);
+      padding-left: 6px;
+    }
+    .red-imperial-seal {
+      background: linear-gradient(135deg, #c62834 0%, #8f1620 100%);
+      border: 1.5px solid #ffdca2;
+      color: #fff8eb;
+      font-family: var(--font-serif);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 4px 3px;
+      border-radius: 3px;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      letter-spacing: 1px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+    }
 
     /* Thanh cuốn thư điều khiển trên đỉnh */
     .top-scroll-bar {
@@ -81,37 +135,31 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 7px 18px;
-      background: linear-gradient(135deg, rgba(96, 36, 48, 0.92) 0%, rgba(56, 20, 28, 0.95) 100%);
+      padding: 6px 16px;
+      background: linear-gradient(135deg, rgba(84, 28, 39, 0.93) 0%, rgba(48, 15, 22, 0.96) 100%);
       border: 1.5px solid var(--border-gold);
-      border-radius: 28px;
-      box-shadow: 0 10px 30px rgba(20, 5, 9, 0.7), inset 0 1px 10px rgba(255, 228, 180, 0.18);
+      border-radius: 26px;
+      box-shadow: 0 10px 28px rgba(18, 4, 8, 0.72), inset 0 1px 10px rgba(255, 228, 180, 0.18);
       backdrop-filter: blur(12px);
       flex-wrap: wrap;
       justify-content: center;
       max-width: 96vw;
     }
 
-    .nation- plaque {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
     .nation-title {
       font-family: var(--font-serif);
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       letter-spacing: 0.1em;
       color: var(--text-gold);
       text-transform: uppercase;
       white-space: nowrap;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
     }
 
     .top-divider {
       width: 1px;
-      height: 18px;
+      height: 17px;
       background: var(--border-gold-soft);
     }
 
@@ -119,10 +167,10 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: rgba(28, 8, 13, 0.55);
+      background: rgba(24, 7, 11, 0.58);
       padding: 3px 5px;
       border-radius: 18px;
-      border: 1px solid rgba(245, 211, 153, 0.3);
+      border: 1px solid rgba(243, 207, 138, 0.3);
     }
 
     .group-label {
@@ -130,7 +178,7 @@
       color: var(--text-peach);
       padding: 0 5px;
       font-weight: 600;
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .pill-btn {
@@ -148,20 +196,20 @@
     }
 
     .pill-btn:hover {
-      background: rgba(245, 211, 153, 0.2);
+      background: rgba(243, 207, 138, 0.2);
       color: var(--text-gold);
     }
 
     .pill-btn.active {
-      background: linear-gradient(135deg, #c93b4b 0%, #85202c 100%);
+      background: linear-gradient(135deg, #c62e3d 0%, #851a25 100%);
       color: #fffdf9;
-      border: 1px solid rgba(255, 228, 168, 0.7);
-      box-shadow: 0 2px 10px rgba(201, 59, 75, 0.6);
+      border: 1px solid rgba(255, 228, 168, 0.78);
+      box-shadow: 0 2px 9px rgba(198, 46, 61, 0.6);
     }
 
     .action-btn {
       font-family: var(--font-sans);
-      background: linear-gradient(135deg, rgba(142, 54, 68, 0.75) 0%, rgba(88, 30, 40, 0.85) 100%);
+      background: linear-gradient(135deg, rgba(164, 48, 62, 0.85) 0%, rgba(96, 24, 34, 0.92) 100%);
       border: 1px solid var(--border-gold);
       color: var(--text-gold);
       font-size: 11.5px;
@@ -174,19 +222,19 @@
     }
 
     .action-btn:hover {
-      background: linear-gradient(135deg, #b83b4e 0%, #7a2230 100%);
+      background: linear-gradient(135deg, #c93b4b 0%, #87202d 100%);
       color: #fff;
-      box-shadow: 0 0 12px rgba(245, 211, 153, 0.4);
+      box-shadow: 0 0 12px rgba(243, 207, 138, 0.45);
     }
 
     /* Cảnh báo mùa Đông đóng băng */
     .season-banner {
       position: fixed;
-      top: 66px;
+      top: 64px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 15;
-      background: linear-gradient(90deg, rgba(32, 78, 108, 0.94), rgba(44, 108, 144, 0.94));
+      background: linear-gradient(90deg, rgba(28, 74, 102, 0.95), rgba(40, 102, 138, 0.95));
       border: 1.5px solid #aeeaff;
       color: #f2fcff;
       padding: 6px 18px;
@@ -201,18 +249,18 @@
     }
     .season-banner.visible { display: inline-flex; }
 
-    /* Bảng Lớp Hiển Thị bên trái — Thiết kế thẻ bài cổ phong gọn gàng, có nút thu gọn */
+    /* Bảng Lớp Hiển Thị bên trái — Mặc định có thể thu gọn hoặc mở rất gọn */
     .left-panel {
       position: fixed;
-      top: 72px;
+      top: 70px;
       left: 16px;
       z-index: 15;
-      width: 215px;
-      background: linear-gradient(160deg, rgba(86, 32, 43, 0.9) 0%, rgba(48, 16, 23, 0.94) 100%);
+      width: 210px;
+      background: linear-gradient(160deg, rgba(78, 26, 36, 0.92) 0%, rgba(42, 13, 19, 0.95) 100%);
       border: 1.5px solid var(--border-gold-soft);
-      border-radius: 12px;
-      padding: 10px 13px;
-      box-shadow: 0 12px 30px rgba(18, 4, 8, 0.68), inset 0 1px 12px rgba(255, 224, 185, 0.12);
+      border-radius: 10px;
+      padding: 9px 12px;
+      box-shadow: 0 12px 28px rgba(16, 3, 7, 0.72), inset 0 1px 12px rgba(255, 224, 185, 0.12);
       backdrop-filter: blur(12px);
       transition: all 0.25s ease;
     }
@@ -222,12 +270,12 @@
     }
     .left-panel.collapsed {
       width: auto;
-      padding: 8px 14px;
+      padding: 7px 13px;
     }
 
     .panel-title {
       font-family: var(--font-serif);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-gold);
       text-transform: uppercase;
@@ -241,51 +289,50 @@
 
     .left-panel:not(.collapsed) .panel-title {
       margin-bottom: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(245, 211, 153, 0.25);
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(243, 207, 138, 0.25);
     }
 
     .toggle-arrow {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-peach);
     }
 
     .layer-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .layer-item {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: 11.8px;
       cursor: pointer;
       color: var(--text-ivory);
-      padding: 2px 0;
+      padding: 1.5px 0;
       transition: color 0.15s;
     }
     .layer-item:hover {
       color: var(--text-gold);
     }
 
-    /* Checkbox cổ phong mạ vàng */
     .layer-item input[type="checkbox"] {
       appearance: none;
       -webkit-appearance: none;
-      width: 14px;
-      height: 14px;
+      width: 13.5px;
+      height: 13.5px;
       border: 1.5px solid var(--border-gold);
       border-radius: 3px;
-      background: rgba(24, 8, 12, 0.7);
+      background: rgba(24, 8, 12, 0.75);
       cursor: pointer;
       position: relative;
       flex-shrink: 0;
     }
     .layer-item input[type="checkbox"]:checked {
-      background: linear-gradient(135deg, #d44254 0%, #8f2230 100%);
-      border-color: #ffe4a8;
+      background: linear-gradient(135deg, #c93242 0%, #8a1c28 100%);
+      border-color: #ffe4a3;
     }
     .layer-item input[type="checkbox"]:checked::after {
       content: "✓";
@@ -293,9 +340,9 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -54%);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: bold;
-      color: #ffe4a8;
+      color: #ffe4a3;
     }
 
     .swatch {
@@ -304,24 +351,24 @@
       border-radius: 2px;
       display: inline-block;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.45);
     }
 
-    /* Bảng thông tin chi tiết bên phải (Sổ Bộ Châu Quận) */
+    /* Bảng thông tin chi tiết bên phải — Kiểu Tấu Chương Giấy Cổ & Sơn Mài */
     .right-panel {
       position: fixed;
-      top: 72px;
+      top: 70px;
       right: 16px;
       z-index: 15;
-      width: 310px;
+      width: 315px;
       max-width: calc(100vw - 32px);
-      background: linear-gradient(160deg, rgba(92, 34, 46, 0.93) 0%, rgba(48, 16, 23, 0.96) 100%);
+      background: linear-gradient(160deg, rgba(84, 28, 39, 0.95) 0%, rgba(44, 14, 20, 0.97) 100%);
       border: 1.5px solid var(--border-gold);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 14px 36px rgba(14, 3, 6, 0.78), inset 0 1px 15px rgba(255, 224, 185, 0.16);
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 14px 36px rgba(14, 3, 6, 0.8), inset 0 1px 15px rgba(255, 224, 185, 0.16);
       backdrop-filter: blur(14px);
-      max-height: calc(100vh - 235px);
+      max-height: calc(100vh - 230px);
       overflow-y: auto;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
     }
@@ -334,10 +381,10 @@
 
     .close-btn {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 26px;
-      height: 26px;
+      top: 11px;
+      right: 11px;
+      width: 25px;
+      height: 25px;
       border-radius: 50%;
       border: 1px solid var(--border-gold);
       background: rgba(34, 10, 15, 0.65);
@@ -347,7 +394,7 @@
       transition: all 0.2s;
     }
     .close-btn:hover {
-      background: #b83346;
+      background: #b52b36;
       color: #fff;
     }
 
@@ -358,51 +405,51 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       padding: 3px 10px;
-      border-radius: 12px;
-      background: rgba(201, 59, 75, 0.38);
-      border: 1px solid rgba(255, 210, 175, 0.65);
-      color: var(--text-gold);
+      border-radius: 4px;
+      background: linear-gradient(135deg, #b52b36 0%, #7d1820 100%);
+      border: 1px solid #ffdca2;
+      color: #fff9ec;
       margin-bottom: 6px;
     }
 
     .info-name {
       font-family: var(--font-serif);
-      font-size: 19px;
+      font-size: 18.5px;
       font-weight: 700;
       color: var(--text-gold);
       margin-bottom: 10px;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
     }
 
     .info-grid {
       display: grid;
-      grid-template-columns: 95px 1fr;
+      grid-template-columns: 92px 1fr;
       gap: 5px 8px;
-      font-size: 12.2px;
+      font-size: 12px;
       margin-bottom: 10px;
       padding-bottom: 10px;
-      border-bottom: 1px solid rgba(245, 211, 153, 0.25);
+      border-bottom: 1px solid rgba(243, 207, 138, 0.25);
     }
 
-    .info-label { color: var(--text-peach); font-weight: 500; opacity: 0.85; }
+    .info-label { color: var(--text-peach); font-weight: 500; opacity: 0.88; }
     .info-val { color: #fff; font-weight: 600; }
 
     .info-desc {
-      font-size: 12.5px;
+      font-size: 12.2px;
       line-height: 1.62;
       color: #fff6f0;
-      background: rgba(28, 8, 13, 0.48);
-      padding: 10px 12px;
-      border-radius: 8px;
+      background: rgba(24, 7, 11, 0.5);
+      padding: 9px 11px;
+      border-radius: 7px;
       border-left: 3px solid var(--border-gold);
       margin-bottom: 10px;
     }
 
     .stats-box {
-      background: rgba(28, 8, 13, 0.42);
-      border: 1px solid rgba(245, 211, 153, 0.35);
+      background: rgba(24, 7, 11, 0.45);
+      border: 1px solid rgba(243, 207, 138, 0.35);
       border-radius: 8px;
       padding: 9px 11px;
       margin-top: 8px;
@@ -432,50 +479,50 @@
     }
 
     .stat-card {
-      background: rgba(74, 24, 34, 0.55);
-      border: 1px solid rgba(245, 211, 153, 0.18);
+      background: rgba(74, 24, 34, 0.58);
+      border: 1px solid rgba(243, 207, 138, 0.2);
       padding: 5px 8px;
       border-radius: 6px;
     }
     .stat-card span { display: block; font-size: 10px; color: var(--text-peach); opacity: 0.85; }
-    .stat-card strong { font-size: 12.5px; color: #fff; }
+    .stat-card strong { font-size: 12.2px; color: #fff; }
 
     .sub-list-box { margin-top: 9px; }
-    .sub-list-title { font-size: 11.5px; font-weight: 700; color: var(--text-gold); margin-bottom: 5px; }
+    .sub-list-title { font-size: 11.2px; font-weight: 700; color: var(--text-gold); margin-bottom: 5px; }
     .sub-chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .sub-chip {
       font-size: 11px;
       padding: 3px 8px;
-      border-radius: 12px;
-      background: rgba(128, 48, 62, 0.55);
-      border: 1px solid rgba(245, 211, 153, 0.38);
+      border-radius: 5px;
+      background: rgba(124, 42, 54, 0.62);
+      border: 1px solid rgba(243, 207, 138, 0.42);
       color: #fff8ee;
       cursor: pointer;
       transition: all 0.18s;
     }
     .sub-chip:hover {
-      background: #c93b4b;
-      border-color: #ffe4a8;
+      background: #b52b36;
+      border-color: #ffe4a3;
       transform: translateY(-1px);
     }
 
-    /* Chú giải (Legend) thanh mảnh ở góc dưới trái */
+    /* Chú giải (Legend) theo chuẩn thẻ bài & ấn đỏ trong ảnh mẫu */
     .legend-panel {
       position: fixed;
-      bottom: 16px;
+      bottom: 14px;
       left: 16px;
       z-index: 15;
-      background: linear-gradient(145deg, rgba(82, 30, 40, 0.9) 0%, rgba(44, 15, 22, 0.94) 100%);
+      background: linear-gradient(145deg, rgba(74, 24, 34, 0.92) 0%, rgba(40, 12, 18, 0.96) 100%);
       border: 1px solid var(--border-gold-soft);
-      border-radius: 10px;
-      padding: 8px 12px;
-      box-shadow: 0 8px 24px rgba(14, 3, 6, 0.65);
+      border-radius: 9px;
+      padding: 7px 12px;
+      box-shadow: 0 8px 24px rgba(14, 3, 6, 0.68);
       backdrop-filter: blur(10px);
       font-size: 11px;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 14px;
-      max-width: 440px;
+      gap: 6px 13px;
+      max-width: 520px;
     }
 
     .legend-item {
@@ -486,25 +533,25 @@
     }
 
     .legend-icon {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       display: inline-block;
       border-radius: 2px;
     }
 
-    /* Minimap 2D (La Kinh Đồ Bản) góc dưới phải */
+    /* Minimap 2D kiểu Cổ Đồ Giấy Tuyên Thành ở góc dưới phải */
     .minimap-panel {
       position: fixed;
-      bottom: 16px;
+      bottom: 14px;
       right: 16px;
       z-index: 15;
-      width: 144px;
-      height: 144px;
-      background: linear-gradient(145deg, rgba(82, 30, 40, 0.92) 0%, rgba(44, 15, 22, 0.96) 100%);
+      width: 142px;
+      height: 142px;
+      background: linear-gradient(145deg, rgba(78, 26, 36, 0.94) 0%, rgba(42, 13, 19, 0.97) 100%);
       border: 1.5px solid var(--border-gold);
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 6px;
-      box-shadow: 0 8px 24px rgba(14, 3, 6, 0.72);
+      box-shadow: 0 8px 24px rgba(14, 3, 6, 0.75);
       backdrop-filter: blur(10px);
       display: flex;
       flex-direction: column;
@@ -524,9 +571,9 @@
     #minimap-canvas {
       width: 100%;
       flex: 1;
-      border-radius: 7px;
-      background: #2b1017;
-      border: 1px solid rgba(245, 211, 153, 0.25);
+      border-radius: 6px;
+      background: #3d2822;
+      border: 1px solid rgba(243, 207, 138, 0.35);
       cursor: pointer;
     }
 
@@ -535,11 +582,11 @@
       position: fixed;
       z-index: 30;
       pointer-events: none;
-      background: linear-gradient(135deg, rgba(88, 30, 42, 0.96), rgba(46, 14, 21, 0.96));
-      border: 1px solid var(--border-gold);
-      color: var(--text-gold);
+      background: linear-gradient(135deg, rgba(168, 36, 48, 0.96), rgba(92, 18, 26, 0.96));
+      border: 1px solid #ffdca2;
+      color: #fff9eb;
       padding: 5px 12px;
-      border-radius: 8px;
+      border-radius: 6px;
       font-size: 12px;
       font-weight: 600;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
@@ -553,23 +600,23 @@
         padding: 5px 10px;
         gap: 5px;
       }
-      .nation-title { font-size: 12.5px; }
-      .top-divider { display: none; }
+      .nation-title { font-size: 12px; }
+      .top-divider, .calligraphy-watermark, .cloud-motif { display: none; }
       .left-panel {
-        top: 96px;
+        top: 94px;
         left: 10px;
         width: 185px;
       }
       .legend-panel {
         bottom: 10px;
         left: 10px;
-        max-width: calc(100vw - 145px);
+        max-width: calc(100vw - 140px);
         font-size: 10px;
         padding: 6px 8px;
       }
       .minimap-panel {
-        width: 112px;
-        height: 112px;
+        width: 110px;
+        height: 110px;
         bottom: 10px;
         right: 10px;
       }
@@ -587,6 +634,24 @@
 <body>
   <div id="canvas-container"></div>
 
+  <!-- Vân mây Tường Vân cổ họa ở 2 góc trên (theo mẫu 1 & 2) -->
+  <svg class="cloud-motif top-left" viewBox="0 0 260 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 58C28 58 34 42 52 42C68 42 74 24 98 24C124 24 132 46 156 46C180 46 196 32 238 32" stroke="#F3CF8A" stroke-width="2" stroke-linecap="round"/>
+    <path d="M24 72C48 72 58 56 84 56C106 56 116 68 144 68C172 68 190 52 248 52" stroke="#F3CF8A" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="6 4"/>
+    <circle cx="98" cy="24" r="3" fill="#F3CF8A"/>
+  </svg>
+  <svg class="cloud-motif top-right" viewBox="0 0 260 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 58C28 58 34 42 52 42C68 42 74 24 98 24C124 24 132 46 156 46C180 46 196 32 238 32" stroke="#F3CF8A" stroke-width="2" stroke-linecap="round"/>
+    <path d="M24 72C48 72 58 56 84 56C106 56 116 68 144 68C172 68 190 52 248 52" stroke="#F3CF8A" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="6 4"/>
+    <circle cx="98" cy="24" r="3" fill="#F3CF8A"/>
+  </svg>
+
+  <!-- Danh hiệu Thư Pháp Dọc & Ấn Chu Sa góc trái (theo mẫu 2 & 3) -->
+  <div class="calligraphy-watermark">
+    <div class="calligraphy-chars">SƠN HÀ CỬU CHÂU</div>
+    <div class="red-imperial-seal">KHÂM ĐỊNH</div>
+  </div>
+
   <!-- Khung viền Hồi Văn 4 góc -->
   <div class="imperial-frame">
     <span class="imperial-corner tl"></span>
@@ -597,14 +662,14 @@
 
   <!-- Thanh cuốn thư điều khiển trên đỉnh -->
   <header class="top-scroll-bar">
-    <div class="nation-title" id="ui-nation-title">❖ SA BÀN SƠN HÀ · ĐẠI QUỐC ❖</div>
+    <div class="nation-title" id="ui-nation-title">❖ SƠN HÀ DƯ ĐỒ · ĐẠI QUỐC ❖</div>
     <div class="top-divider"></div>
 
     <div class="btn-group" id="mode-group">
-      <span class="group-label">Chế độ:</span>
-      <button class="pill-btn active" data-mode="terrain">Địa hình</button>
-      <button class="pill-btn" data-mode="admin">Hành chính</button>
-      <button class="pill-btn" data-mode="military">Quân sự</button>
+      <span class="group-label">Đồ bản:</span>
+      <button class="pill-btn active" data-mode="terrain">Sơn Thủy</button>
+      <button class="pill-btn" data-mode="admin">Cửu Châu</button>
+      <button class="pill-btn" data-mode="military">Binh Pháp</button>
     </div>
 
     <div class="btn-group" id="season-group">
@@ -623,15 +688,15 @@
     <span>❄️ <strong>ĐÔNG CHÍ HÀN BĂNG:</strong> Sông Huyền Thủy đóng băng hoàn toàn — <strong>Kỵ binh có thể vượt sông!</strong></span>
   </div>
 
-  <!-- Bảng bật/tắt lớp bên trái (Có thể bấm vào tiêu đề để thu gọn cho đỡ rối) -->
+  <!-- Bảng bật/tắt lớp bên trái (Bấm tiêu đề để thu gọn/mở rộng) -->
   <aside class="left-panel" id="left-layer-panel">
     <div class="panel-title" id="btn-toggle-layers" title="Nhấn để thu gọn / mở rộng">
-      <span>❖ Bộ Lọc Sa Bàn</span>
+      <span>❖ Lớp Đồ Bản</span>
       <span class="toggle-arrow" id="layer-arrow">▾ Thu gọn</span>
     </div>
     <div class="layer-list">
       <label class="layer-item"><input type="checkbox" data-layer="terrain" checked /> Địa hình & Sơn thủy</label>
-      <label class="layer-item"><input type="checkbox" data-layer="borders" checked /> Ranh giới 9 Châu</label>
+      <label class="layer-item"><input type="checkbox" data-layer="borders" checked /> Cương vực 9 Châu</label>
       <label class="layer-item"><input type="checkbox" data-layer="rivers" checked /> Sông ngòi & Minh Hồ</label>
       <label class="layer-item"><input type="checkbox" data-layer="passes" checked /> 4 Quan ải & Trường Thành</label>
       <label class="layer-item"><input type="checkbox" data-layer="prefectures" checked /> Kinh đô & 3 Phủ</label>
@@ -639,15 +704,15 @@
       <label class="layer-item"><input type="checkbox" data-layer="counties" checked /> 31 Huyện & 4 Thổ Ty</label>
       <label class="layer-item">
         <input type="checkbox" data-layer="route_food" checked />
-        <span class="swatch" style="background:#ffd147"></span> Tuyến Lương (Vàng)
+        <span class="swatch" style="background:#f5b82e"></span> Tuyến Lương (Hoàng kim)
       </label>
       <label class="layer-item">
         <input type="checkbox" data-layer="route_money" checked />
-        <span class="swatch" style="background:#2ecc71"></span> Tuyến Tiền (Lục bảo)
+        <span class="swatch" style="background:#2ea86c"></span> Tuyến Tiền (Phỉ thúy)
       </label>
       <label class="layer-item">
         <input type="checkbox" data-layer="route_horse" checked />
-        <span class="swatch" style="background:#ff5252"></span> Tuyến Ngựa (Chu sa)
+        <span class="swatch" style="background:#d63a49"></span> Tuyến Ngựa (Chu sa)
       </label>
     </div>
   </aside>
@@ -658,21 +723,21 @@
     <div id="info-content"></div>
   </aside>
 
-  <!-- Chú giải (Legend) -->
+  <!-- Chú giải (Legend) theo đúng phong cách Ấn Chương Đỏ / Phù Chú Trắng / Bài Vị Đen trong 3 ảnh mẫu -->
   <div class="legend-panel">
-    <div class="legend-item"><span class="legend-icon" style="background:#ffd700;border:1px solid #fff"></span> Kinh đô / 3 Phủ</div>
-    <div class="legend-item"><span class="legend-icon" style="background:#e63946;border:1px solid #ffd700"></span> 4 Quan ải lớn</div>
-    <div class="legend-item"><span class="legend-icon" style="background:#4ea8de;border-radius:2px"></span> 23 Trấn</div>
-    <div class="legend-item"><span class="legend-icon" style="background:#fff3d1;border-radius:50%"></span> 31 Huyện (Phóng to)</div>
-    <div class="legend-item"><span class="legend-icon" style="background:#ffd147;height:4px"></span> Tuyến Lương</div>
-    <div class="legend-item"><span class="legend-icon" style="background:#2ecc71;height:4px"></span> Tuyến Tiền</div>
-    <div class="legend-item"><span class="legend-icon" style="background:#ff5252;height:4px"></span> Tuyến Ngựa</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#b52b36;border:1px solid #ffdca2"></span> Kinh đô / 3 Phủ (Ấn Chu Sa)</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#f5efe2;border:1.5px solid #231815"></span> 4 Quan ải (Phù Quan Ải)</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#261c18;border:1px solid #e0be7e"></span> 23 Trấn (Mộc Bài)</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#f7ebd4;border:1.5px solid #b52b36;border-radius:50%"></span> 31 Huyện (Phóng to)</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#f5b82e;height:4px"></span> Tuyến Lương</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#2ea86c;height:4px"></span> Tuyến Tiền</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#d63a49;height:4px"></span> Tuyến Ngựa</div>
   </div>
 
   <!-- Minimap 2D -->
   <div class="minimap-panel">
-    <div class="minimap-head">La Kinh Cửu Châu (Bắc ↑)</div>
-    <canvas id="minimap-canvas" width="132" height="114"></canvas>
+    <div class="minimap-head">Dư Đồ Cửu Châu (Bắc ↑)</div>
+    <canvas id="minimap-canvas" width="130" height="112"></canvas>
   </div>
 
   <!-- Tooltip Hover -->
@@ -686,7 +751,8 @@
     /* =========================================================================
        PHẦN 1: DỮ LIỆU QUỐC GIA & QUỐC KHỐ (const DATA)
        - Tách biệt hoàn toàn để dễ chỉnh sửa hoặc nối với Backend Quản Lý Quốc Khố.
-       - Màu sắc 9 Châu theo bảng màu Quốc Họa Cổ Trang Trung Hoa, hài hòa với nền Hồng Đào.
+       - Bảng màu 9 Châu được phối theo phong cách Tranh Cuộn Thủy Mặc & Quốc Họa
+         (Giấy Tuyên Thành ngà cổ, Lục Bảo Thanh Khâu, Đá Xám Mặc Sơn, Cát Vàng Hà Tây).
        ========================================================================= */
     const DATA = {
       ten_quoc_gia: "Đại Quốc",
@@ -700,8 +766,8 @@
           huong: "Trung tâm",
           gridX: 0,
           gridZ: 0,
-          color: "#d8c57e",
-          borderColor: "#ffe082",
+          color: "#ead6a7",       // Sắc Giấy Tuyên Hoàng Kim ấm áp (như vùng trung tâm Lạc Dương / Đại Đường ở mẫu 1 & 2)
+          borderColor: "#8c3b2b", // Viền mực nâu chu sa cổ điển
           baseHeight: 2.2,
           nguoi_dung_dau: "Thứ sử Hoàng Kỳ & Phủ Doãn Thiên Đô",
           dia_hinh: "Đồng bằng trù phú bao quanh bởi núi và sông lớn",
@@ -714,8 +780,8 @@
           huong: "Bắc (Sát trung tâm)",
           gridX: 0,
           gridZ: -1,
-          color: "#6c7d84",
-          borderColor: "#a8d5e5",
+          color: "#a89d8c",       // Sắc đá xám nâu thủy mặc (như dãy Hồng Nhạn Sơn ở mẫu 3)
+          borderColor: "#4a3b32",
           baseHeight: 4.5,
           nguoi_dung_dau: "Thứ sử kiêm Đô đốc Huyền Sóc",
           dia_hinh: "Đồi núi hiểm trở, có Trường Thành chạy dọc sống đồi",
@@ -728,8 +794,8 @@
           huong: "Cực Bắc",
           gridX: 0,
           gridZ: -2,
-          color: "#8eb082",
-          borderColor: "#f0f7fa",
+          color: "#c8d1c5",       // Thảo nguyên sương tuyết chuyển trắng ngà (như Cầm Tâm Tuyết Cảnh ở mẫu 1)
+          borderColor: "#6e7d75",
           baseHeight: 5.5,
           nguoi_dung_dau: "Thứ sử kiêm Đại Đô hộ Định Bắc",
           dia_hinh: "Thảo nguyên rộng phía trước, núi tuyết quanh năm phía sau",
@@ -742,8 +808,8 @@
           huong: "Nam (Sát trung tâm)",
           gridX: 0,
           gridZ: 1,
-          color: "#6ab065",
-          borderColor: "#a8e6a3",
+          color: "#a3bfa0",       // Xanh lục trà thủy mặc ấm (như thảo mộc Nam Tấn ở mẫu 2)
+          borderColor: "#4d6b4a",
           baseHeight: 1.6,
           nguoi_dung_dau: "Thứ sử Chu Giang",
           dia_hinh: "Châu thổ bằng phẳng, kênh rạch chằng chịt",
@@ -756,8 +822,8 @@
           huong: "Cực Nam",
           gridX: 0,
           gridZ: 2,
-          color: "#386b46",
-          borderColor: "#7ad696",
+          color: "#698f74",       // Xanh tùng thẫm & núi mây (như Thần Mộc Lâm / Lăng Chiêu Sơn Trang ở mẫu 1)
+          borderColor: "#35523d",
           baseHeight: 4.8,
           nguoi_dung_dau: "Thứ sử kiêm Đô đốc Vân Lĩnh (cùng 4 Thổ Ty tự trị)",
           dia_hinh: "Rừng rậm nhiệt đới, núi cao nhiều mây mù và chướng khí",
@@ -770,8 +836,8 @@
           huong: "Đông (Sát trung tâm)",
           gridX: 1,
           gridZ: 0,
-          color: "#73b592",
-          borderColor: "#a8ebd0",
+          color: "#96bfb3",       // Xanh lam ngọc bích dịu (như Hạnh Hoa Thôn / Đại Trạch ở mẫu 1 & 2)
+          borderColor: "#3e6b60",
           baseHeight: 1.8,
           nguoi_dung_dau: "Thứ sử Tú Hồ",
           dia_hinh: "Đồng bằng trù phú, có hồ Minh Hồ rộng lớn, nhiều thành thị",
@@ -784,8 +850,8 @@
           huong: "Cực Đông (Ven biển)",
           gridX: 2,
           gridZ: 0,
-          color: "#79a89d",
-          borderColor: "#94e2e8",
+          color: "#b8c7be",       // Xanh ngọc biển pha sắc muối trắng (như Thanh Khâu ven sóng ở mẫu 1)
+          borderColor: "#486e6a",
           baseHeight: 1.3,
           nguoi_dung_dau: "Thứ sử kiêm Đô đốc Thủy sư Thanh Hải",
           dia_hinh: "Bờ biển dài, đảo ngoài khơi, ruộng muối trắng và đầm lầy ven biển",
@@ -798,8 +864,8 @@
           huong: "Tây (Sát trung tâm)",
           gridX: -1,
           gridZ: 0,
-          color: "#c29254",
-          borderColor: "#f7c278",
+          color: "#d9b47c",       // Vàng đất hoàng thổ cổ đạo (như Hà Tây Cổ Đạo ở mẫu 1)
+          borderColor: "#7a5228",
           baseHeight: 3.4,
           nguoi_dung_dau: "Thứ sử kiêm Đô đốc Kim Hà",
           dia_hinh: "Hành lang hẹp kẹp giữa núi cao (phía Bắc) và sa mạc (phía Nam)",
@@ -812,8 +878,8 @@
           huong: "Cực Tây",
           gridX: -2,
           gridZ: 0,
-          color: "#dfb368",
-          borderColor: "#ffe099",
+          color: "#e6c687",       // Vàng cát sa mạc giấy cổ (như Tây Hoang / Lôi Âm Tự ở mẫu 1 & 2)
+          borderColor: "#8c622b",
           baseHeight: 2.8,
           nguoi_dung_dau: "Thứ sử kiêm Đại Đô hộ Định Tây",
           dia_hinh: "Sa mạc cát mênh mông, ốc đảo xanh rải rác và núi đá",
@@ -835,12 +901,12 @@
           vai_tro: "Đầu não Hoàng triều, nơi đặt Thừa Thiên Cung & Thái Phủ Quốc Khố",
           mo_ta: "Đô thành nguy nga bậc nhất Đại Quốc, gồm 6 khu vực trọng yếu: Thừa Thiên Cung, Đài Các (Lục Bộ, Phủ Thừa Tướng, Thái Phủ Quốc Khố), Đông Thị, Tây Thị, Quốc Tử Giám và Ám Ngục.",
           khu_noi_thanh: [
-            { ten: "Thừa Thiên Cung", dx: 0, dz: -4.2, color: "#ffd700", mo_ta: "Hoàng cung, Thái Miếu và Hậu cung của Hoàng Đế." },
-            { ten: "Đài Các (Thái Phủ Quốc Khố)", dx: 0, dz: 0.8, color: "#ff6b6b", mo_ta: "Nơi đặt Lục Bộ, Phủ Thừa Tướng và Thái Phủ Quốc Khố — điểm hội tụ của Tuyến Tiền toàn quốc." },
-            { ten: "Đông Thị", dx: 4.5, dz: 1.8, color: "#4ecdc4", mo_ta: "Chợ lớn phía Đông kinh thành, buôn bán hàng xa xỉ và gấm lụa." },
-            { ten: "Tây Thị", dx: -4.5, dz: 1.8, color: "#45b7d1", mo_ta: "Chợ lớn phía Tây kinh thành, tụ họp thương nhân bốn phương và hàng hóa Tây Vực." },
-            { ten: "Quốc Tử Giám", dx: 3.8, dz: -2.5, color: "#a3e635", mo_ta: "Trường học tối cao của quốc gia, đào tạo hiền tài và nho sĩ." },
-            { ten: "Ám Ngục", dx: -3.8, dz: -2.5, color: "#9ca3af", mo_ta: "Nhà lao triều đình giam giữ trọng phạm quốc gia." }
+            { ten: "Thừa Thiên Cung", dx: 0, dz: -4.2, color: "#d49b27", mo_ta: "Hoàng cung, Thái Miếu và Hậu cung của Hoàng Đế." },
+            { ten: "Đài Các (Thái Phủ Quốc Khố)", dx: 0, dz: 0.8, color: "#b52b36", mo_ta: "Nơi đặt Lục Bộ, Phủ Thừa Tướng và Thái Phủ Quốc Khố — điểm hội tụ của Tuyến Tiền toàn quốc." },
+            { ten: "Đông Thị", dx: 4.5, dz: 1.8, color: "#2b7a78", mo_ta: "Chợ lớn phía Đông kinh thành, buôn bán hàng xa xỉ và gấm lụa." },
+            { ten: "Tây Thị", dx: -4.5, dz: 1.8, color: "#3a6b8c", mo_ta: "Chợ lớn phía Tây kinh thành, tụ họp thương nhân bốn phương và hàng hóa Tây Vực." },
+            { ten: "Quốc Tử Giám", dx: 3.8, dz: -2.5, color: "#4d7c42", mo_ta: "Trường học tối cao của quốc gia, đào tạo hiền tài và nho sĩ." },
+            { ten: "Ám Ngục", dx: -3.8, dz: -2.5, color: "#524a47", mo_ta: "Nhà lao triều đình giam giữ trọng phạm quốc gia." }
           ]
         },
         {
@@ -1035,8 +1101,8 @@
         {
           id: "hoang-giang",
           ten: "Hoàng Giang",
-          color: "#e0ad42",
-          width: 2.1,
+          color: "#d49b3b",
+          width: 2.2,
           mo_ta: "Từ núi phía Tây chảy qua Lưu Sa, Kim Hà, Hoàng Kỳ rồi đổ ra biển Đông (qua Thanh Hải). Nước vàng phù sa, hay lũ và đổi dòng. Có bến Long Môn Độ ngay dưới Long Môn Quan.",
           points: [
             [-135, -18], [-105, -6], [-75, -2], [-45, -4], [-18, -5],
@@ -1046,8 +1112,8 @@
         {
           id: "thanh-long-giang",
           ten: "Thanh Long Giang",
-          color: "#3296c8",
-          width: 2.7,
+          color: "#4389a2",
+          width: 2.8,
           mo_ta: "Dòng sông lớn nhất Đại Quốc: bắt nguồn từ Vân Lĩnh chảy qua Chu Giang, Tú Hồ, Thanh Hải ra biển Đông. Có đoạn hiểm Tam Hiệp Ghềnh.",
           points: [
             [-18, 132], [-10, 102], [-4, 72], [8, 52], [32, 24],
@@ -1057,7 +1123,7 @@
         {
           id: "huyen-thuy",
           ten: "Huyền Thủy",
-          color: "#56b9d8",
+          color: "#5c9ead",
           winterColor: "#e6fbff",
           width: 1.6,
           mo_ta: "Từ Tuyết Lĩnh (Mạc Tuyết) chảy qua Huyền Sóc rồi hợp vào Hoàng Giang gần Hoàng Kỳ. Mùa Đông đóng băng hoàn toàn, kỵ binh có thể vượt sông!",
@@ -1068,7 +1134,7 @@
         {
           id: "an-ha",
           ten: "Ẩn Hà",
-          color: "#5bc0be",
+          color: "#5c9e8f",
           width: 1.2,
           mo_ta: "Bắt nguồn từ núi đá ở Lưu Sa, chảy qua các ốc đảo rồi chìm mất vào cát vàng mênh mông.",
           points: [
@@ -1078,7 +1144,7 @@
         {
           id: "doc-thuy",
           ten: "Độc Thủy",
-          color: "#6b9e54",
+          color: "#5e8c58",
           width: 1.3,
           mo_ta: "Từ rừng sâu Mê Lâm (Vân Lĩnh) chảy hợp vào Thanh Long Giang. Quanh năm có sương mù và chướng khí độc.",
           points: [
@@ -1088,7 +1154,7 @@
         {
           id: "thong-te-van-ha",
           ten: "Thông Tế Vận Hà",
-          color: "#48bfe3",
+          color: "#4d9cb8",
           width: 1.7,
           isCanal: true,
           mo_ta: "Kênh đào nhân tạo đào thẳng và đều từ Thông Tế Trấn (Chu Giang) đi lên qua Hoàng Kỳ rồi tới tận Huyền Sóc để vận chuyển lương thảo.",
@@ -1109,7 +1175,7 @@
         {
           id: "route_food",
           ten: "Tuyến Lương Thảo Quốc Gia",
-          color: "#ffd147",
+          color: "#f5b82e",
           mo_ta: "Vận chuyển lúa gạo từ Chu Giang Châu theo Thông Tế Vận Hà lên Hoàng Kỳ Châu (Kho Lương Thanh Lạc & Thiên Đô) rồi tiếp tế thẳng lên tiền tuyến Huyền Sóc Châu.",
           waypoints: [
             [2, 56], [2, 46], [2, 12], [-12, 9], [0, 0], [2, -32], [2, -64]
@@ -1118,7 +1184,7 @@
         {
           id: "route_money",
           ten: "Tuyến Ngân Khố & Thuế Khóa",
-          color: "#2ecc71",
+          color: "#2ea86c",
           mo_ta: "Bạc đúc từ Bạch Ngân Trấn (Vân Lĩnh), thuế muối từ Bạch Diêm Trấn (Thanh Hải) và thuế thương mại từ Tú Hồ Châu cùng đổ về Thái Phủ Quốc Khố tại Kinh thành Thiên Đô.",
           branches: [
             [[-16, 112], [-10, 75], [-4, 35], [0, 0]],
@@ -1129,7 +1195,7 @@
         {
           id: "route_horse",
           ten: "Tuyến Chiến Mã Phương Bắc",
-          color: "#ff5252",
+          color: "#d63a49",
           mo_ta: "Ngựa chiến từ chợ Tuấn Mã Trấn (Mạc Tuyết Châu) vượt qua Thiên Hùng Quan (Huyền Sóc Châu) cung ứng cho cấm quân Hoàng Kỳ Châu.",
           waypoints: [
             [-13, -105], [-4, -88], [0, -74], [-4, -45], [0, 0]
@@ -1139,19 +1205,18 @@
     };
 
     /* =========================================================================
-       PHẦN 2: KHỞI TẠO SCENE THREE.JS (NỀN TRONG SUỐT KHỚP VỚI NỀN HỒNG ĐÀO CỦA WEB)
+       PHẦN 2: KHỞI TẠO SCENE THREE.JS
        ========================================================================= */
     const container = document.getElementById("canvas-container");
     const scene = new THREE.Scene();
-    // Sương mù sắc Hồng Đào Trầm ấm áp ở chân trời
-    scene.fog = new THREE.FogExp2(0x421922, 0.0011);
+    scene.fog = new THREE.FogExp2(0x471a24, 0.00105);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 1400);
-    const INITIAL_CAM_POS = new THREE.Vector3(0, 185, 210);
+    const INITIAL_CAM_POS = new THREE.Vector3(0, 190, 205);
     camera.position.copy(INITIAL_CAM_POS);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    renderer.setClearColor(0x000000, 0); // Trong suốt để lộ nền lụa Hồng Đào Hoàng Kim
+    renderer.setClearColor(0x000000, 0);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
@@ -1166,12 +1231,12 @@
     controls.maxDistance = 440;
     controls.target.set(0, 0, 0);
 
-    // Ánh sáng ấm cổ phong (Ánh hoàng kim & ánh hồng đào phản chiếu)
-    const ambientLight = new THREE.AmbientLight(0xffe8d6, 0.76);
+    // Ánh sáng ấm chiếu lên mặt giấy cổ Tuyên Thành
+    const ambientLight = new THREE.AmbientLight(0xfff1dc, 0.84);
     scene.add(ambientLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff0c8, 0.98);
-    sunLight.position.set(100, 190, 120);
+    const sunLight = new THREE.DirectionalLight(0xffeec4, 0.92);
+    sunLight.position.set(95, 195, 115);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
@@ -1181,11 +1246,10 @@
     sunLight.shadow.camera.bottom = -210;
     scene.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight(0xf5a3b0, 0.35);
+    const rimLight = new THREE.DirectionalLight(0xf5a3b0, 0.32);
     rimLight.position.set(-120, 90, -100);
     scene.add(rimLight);
 
-    // Các Group quản lý lớp (Layers)
     const layers = {
       terrain: new THREE.Group(),
       borders: new THREE.Group(),
@@ -1209,16 +1273,16 @@
     const TILE_SIZE = 60;
 
     /* =========================================================================
-       PHẦN 3: HÀM TẠO BẢNG TÊN CỔ PHONG (PLAQUE SPRITE 3D)
-       - Thiết kế kiểu thẻ bài cung đình viền vàng kim, hai đầu điểm hoa văn.
-       - Hỗ trợ phân tầng LOD (tier) chặt chẽ để KHÔNG BAO GIỜ BỊ RỐI MẮT.
+       PHẦN 3: HỆ THỐNG THẺ NHÃN CỔ HỌA (LẤY CẢM HỨNG TỪ 3 ẢNH MẪU)
+       - style = "chau_calligraphy": Chữ thư pháp nổi bật có viền sáng mảnh như chữ "Đại Đường Đế Quốc", "Trung Bác Lục Châu" (Mẫu 2 & 3).
+       - style = "red_seal": Thẻ ấn chương đỏ chu sa bo đầu + chấm tâm hợp đồng như "Trường An", "Thành Kinh", "Đại Trạch" (Mẫu 2).
+       - style = "pass_talisman": Phù chú giấy trắng viền mực đen + ấn triện đỏ nhỏ ở góc như "Lạc Hà Quan", "Tỏa Thiên Quan" (Mẫu 3).
+       - style = "dark_stele": Thẻ mộc bài đen mun viền vàng kim như "Lạc Dương", "Định Tây Trấn", "Lôi Âm Tự" (Mẫu 1).
+       - style = "parchment_tag": Thẻ giấy cổ viền chu sa mảnh cho Huyện & Thủy hệ (Mẫu 2).
        ========================================================================= */
-    function createAncientPlaqueSprite(text, {
-      fontSize = 26,
-      color = "#fff8e7",
-      bgColor = "rgba(62, 20, 28, 0.88)",
-      borderColor = "#f5d399",
-      scale = 7.2,
+    function createGuohuaLabelSprite(text, {
+      style = "dark_stele",
+      scale = 6.5,
       minDist = 0,
       maxDist = 500,
       yOffset = 4,
@@ -1226,56 +1290,201 @@
     } = {}) {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      const fontFamily = isMajor ? '"Lora", Georgia, serif' : '"Be Vietnam Pro", "Segoe UI", sans-serif';
-      ctx.font = `bold ${fontSize}px ${fontFamily}`;
-      const textWidth = ctx.measureText(text).width;
-      const padX = isMajor ? 28 : 18;
-      const padY = isMajor ? 14 : 10;
-      canvas.width = textWidth + padX * 2;
-      canvas.height = fontSize + padY * 2;
 
-      const w = canvas.width;
-      const h = canvas.height;
-      const cut = isMajor ? 10 : 7;
+      if (style === "chau_calligraphy") {
+        // Phong cách chữ Đại tự Thư Pháp trên nền giấy/lụa bán trong suốt (Mẫu 2 & 3)
+        const fontSize = 32;
+        ctx.font = `bold ${fontSize}px "Lora", Georgia, serif`;
+        const tw = ctx.measureText(text).width;
+        canvas.width = tw + 64;
+        canvas.height = 72;
+        const w = canvas.width;
+        const h = canvas.height;
 
-      // Khung thẻ vát 4 góc kiểu bài vị / bảng vàng cổ trang
-      ctx.fillStyle = bgColor;
-      ctx.strokeStyle = borderColor;
-      ctx.lineWidth = isMajor ? 3.2 : 2.2;
-      ctx.beginPath();
-      ctx.moveTo(cut, 2);
-      ctx.lineTo(w - cut, 2);
-      ctx.lineTo(w - 2, cut);
-      ctx.lineTo(w - 2, h - cut);
-      ctx.lineTo(w - cut, h - 2);
-      ctx.lineTo(cut, h - 2);
-      ctx.lineTo(2, h - cut);
-      ctx.lineTo(2, cut);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+        // Dải lụa giấy cổ mờ phía sau để luôn đọc rõ trên mọi nền
+        const grad = ctx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, "rgba(246, 234, 212, 0.0)");
+        grad.addColorStop(0.18, "rgba(246, 234, 212, 0.92)");
+        grad.addColorStop(0.82, "rgba(246, 234, 212, 0.92)");
+        grad.addColorStop(1, "rgba(246, 234, 212, 0.0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(4, 10, w - 8, h - 20);
 
-      // Đường viền chỉ vàng mảnh bên trong cho thẻ Châu & Kinh Đô
-      if (isMajor) {
-        ctx.strokeStyle = "rgba(255, 228, 168, 0.38)";
+        // Đường kẻ chỉ mực trên & dưới
+        ctx.strokeStyle = "rgba(92, 42, 34, 0.65)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(26, 12); ctx.lineTo(w - 26, 12);
+        ctx.moveTo(26, h - 12); ctx.lineTo(w - 26, h - 12);
+        ctx.stroke();
+
+        // Chữ thư pháp mực tàu viền sáng ngà
+        ctx.font = `bold ${fontSize}px "Lora", Georgia, serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "rgba(255, 248, 235, 0.95)";
+        ctx.strokeText(text, w / 2, h / 2 + 1);
+        ctx.fillStyle = "#261614";
+        ctx.fillText(text, w / 2, h / 2 + 1);
+
+      } else if (style === "red_seal") {
+        // Phong cách Ấn Chương Chu Sa Đỏ + vòng tròn chấm đỏ bên dưới (Mẫu 2: Trường An, Thành Kinh)
+        const fontSize = 24;
+        ctx.font = `bold ${fontSize}px "Lora", Georgia, serif`;
+        const tw = ctx.measureText(text).width;
+        canvas.width = tw + 46;
+        canvas.height = 82;
+        const w = canvas.width;
+        const boxH = 48;
+        const r = 14;
+
+        // Thân thẻ Chu Sa bo 2 đầu
+        const grad = ctx.createLinearGradient(0, 0, 0, boxH);
+        grad.addColorStop(0, "#c8323e");
+        grad.addColorStop(1, "#8e1923");
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = "#ffdca2";
+        ctx.lineWidth = 2.6;
+
+        ctx.beginPath();
+        ctx.moveTo(r, 3);
+        ctx.lineTo(w - r, 3);
+        ctx.quadraticCurveTo(w - 3, 3, w - 3, r);
+        ctx.lineTo(w - 3, boxH - r);
+        ctx.quadraticCurveTo(w - 3, boxH - 3, w - r, boxH - 3);
+        ctx.lineTo(r, boxH - 3);
+        ctx.quadraticCurveTo(3, boxH - 3, 3, boxH - r);
+        ctx.lineTo(3, r);
+        ctx.quadraticCurveTo(3, 3, r, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Chữ vàng kem trên nền chu sa
+        ctx.font = `bold ${fontSize}px "Lora", Georgia, serif`;
+        ctx.fillStyle = "#fff8eb";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(0,0,0,0.6)";
+        ctx.shadowBlur = 3;
+        ctx.fillText(text, w / 2, boxH / 2 + 1);
+        ctx.shadowBlur = 0;
+
+        // Ký hiệu vòng tròn đồng tâm chu sa (◎) đặc trưng của Mẫu 2
+        const cx = w / 2;
+        const cy = 66;
+        ctx.fillStyle = "#f7ebd4";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#b52b36";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#b52b36";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+      } else if (style === "pass_talisman") {
+        // Phong cách Phù Chú Giấy Trắng viền mực đen + Ấn đỏ góc dưới (Mẫu 3: Lạc Hà Quan, Tỏa Thiên Quan)
+        const fontSize = 23;
+        ctx.font = `bold ${fontSize}px "Lora", Georgia, serif`;
+        const tw = ctx.measureText(text).width;
+        canvas.width = tw + 58;
+        canvas.height = 54;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        // Nền giấy tuyên trắng ngà
+        ctx.fillStyle = "#f7f1e3";
+        ctx.fillRect(3, 3, w - 6, h - 6);
+
+        // Viền khung đôi mực đen
+        ctx.strokeStyle = "#1f1715";
+        ctx.lineWidth = 2.8;
+        ctx.strokeRect(3, 3, w - 6, h - 6);
         ctx.lineWidth = 1;
-        ctx.strokeRect(7, 6, w - 14, h - 12);
-      }
+        ctx.strokeRect(7, 7, w - 14, h - 14);
 
-      // Chữ
-      ctx.font = `bold ${fontSize}px ${fontFamily}`;
-      ctx.fillStyle = color;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
-      ctx.shadowBlur = 4;
-      ctx.fillText(text, w / 2, h / 2 + 1);
+        // Chữ mực đen sắc nét
+        ctx.font = `bold ${fontSize}px "Lora", Georgia, serif`;
+        ctx.fillStyle = "#1c1311";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, (w - 14) / 2, h / 2 + 1);
+
+        // Dấu ấn triện đỏ nhỏ ở góc phải
+        ctx.fillStyle = "#c42834";
+        ctx.fillRect(w - 24, h - 24, 13, 13);
+        ctx.fillStyle = "#fff8eb";
+        ctx.font = "bold 9px serif";
+        ctx.fillText("QUAN", w - 17.5, h - 17);
+
+      } else if (style === "dark_stele") {
+        // Phong cách Thẻ Mộc Bài Đen Mun viền chỉ vàng (Mẫu 1: Lạc Dương, Định Tây Trấn, Lôi Âm Tự)
+        const fontSize = 21;
+        ctx.font = `bold ${fontSize}px "Be Vietnam Pro", sans-serif`;
+        const tw = ctx.measureText(text).width;
+        canvas.width = tw + 36;
+        canvas.height = 46;
+        const w = canvas.width;
+        const h = canvas.height;
+        const cut = 7;
+
+        ctx.fillStyle = "rgba(30, 22, 20, 0.93)";
+        ctx.strokeStyle = "#e2be78";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cut, 2);
+        ctx.lineTo(w - cut, 2);
+        ctx.lineTo(w - 2, cut);
+        ctx.lineTo(w - 2, h - cut);
+        ctx.lineTo(w - cut, h - 2);
+        ctx.lineTo(cut, h - 2);
+        ctx.lineTo(2, h - cut);
+        ctx.lineTo(2, cut);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = `bold ${fontSize}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillStyle = "#f9edd6";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, w / 2, h / 2 + 1);
+
+      } else {
+        // style = "parchment_tag": Thẻ giấy cổ viền chu sa mảnh (Mẫu 2: Huyền Không Tự, Thư Viện Hậu Sơn)
+        const fontSize = 19;
+        ctx.font = `600 ${fontSize}px "Be Vietnam Pro", sans-serif`;
+        const tw = ctx.measureText(text).width;
+        canvas.width = tw + 28;
+        canvas.height = 40;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.fillStyle = "rgba(246, 234, 212, 0.94)";
+        ctx.strokeStyle = "#a8323c";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(2, 2, w - 4, h - 4, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = `700 ${fontSize}px "Be Vietnam Pro", sans-serif`;
+        ctx.fillStyle = "#3b1b1e";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, w / 2, h / 2 + 1);
+      }
 
       const texture = new THREE.CanvasTexture(canvas);
       texture.minFilter = THREE.LinearFilter;
       const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
       const sprite = new THREE.Sprite(material);
-      const aspect = w / h;
+      const aspect = canvas.width / canvas.height;
       sprite.scale.set(scale * aspect, scale, 1);
       sprite.position.y = yOffset;
       sprite.renderOrder = isMajor ? 1000 : 990;
@@ -1285,66 +1494,63 @@
     }
 
     /* =========================================================================
-       PHẦN 4: BỆ SA BÀN HOÀNG GIA, LA KINH PHONG THỦY & ĐỊA HÌNH 9 CHÂU
+       PHẦN 4: BỆ ĐỒ BẢN, VÂN SÓNG ĐÔNG HẢI & ĐỊA HÌNH TRANH THỦY MẶC 9 CHÂU
        ========================================================================= */
     function getElevationAt(chauId, localX, localZ) {
       const r = Math.hypot(localX, localZ);
       switch (chauId) {
         case "hoang-ky":
-          return r > 22 ? 2.4 + Math.sin(r * 0.4) * 1.5 : 1.9;
+          return r > 22 ? 2.4 + Math.sin(r * 0.4) * 1.3 : 1.9;
         case "huyen-soc":
-          return 4.2 + Math.cos(localZ * 0.25) * 2.1 + Math.sin(localX * 0.2) * 1.3;
+          return 4.1 + Math.cos(localZ * 0.25) * 2.0 + Math.sin(localX * 0.2) * 1.2;
         case "mac-tuyet":
-          return localZ < -4 ? 6.2 + Math.abs(localZ) * 0.42 + Math.cos(localX * 0.3) * 2.0 : 3.2 + Math.sin(localX * 0.15) * 0.5;
+          return localZ < -4 ? 5.8 + Math.abs(localZ) * 0.4 + Math.cos(localX * 0.3) * 1.8 : 3.2 + Math.sin(localX * 0.15) * 0.5;
         case "chu-giang":
           return 1.4 + Math.sin(localX * 0.2) * 0.2;
         case "van-linh":
-          return 4.0 + Math.sin(localX * 0.25) * 2.2 + Math.cos(localZ * 0.25) * 1.8;
+          return 3.8 + Math.sin(localX * 0.25) * 2.0 + Math.cos(localZ * 0.25) * 1.6;
         case "tu-ho":
           return r < 11 ? 0.6 : 1.7 + Math.sin(localX * 0.15) * 0.3;
         case "thanh-hai":
           return localX > 14 ? 0.4 : 1.4 - localX * 0.03;
         case "kim-ha":
-          if (localZ < -8) return 5.2 + Math.abs(localZ + 8) * 0.32;
-          if (localZ > 8) return 3.3 + Math.sin(localX * 0.3) * 1.1;
+          if (localZ < -8) return 5.0 + Math.abs(localZ + 8) * 0.3;
+          if (localZ > 8) return 3.2 + Math.sin(localX * 0.3) * 1.0;
           return 2.3;
         case "luu-sa":
-          return 2.4 + Math.sin(localX * 0.22 + localZ * 0.18) * 1.2;
+          return 2.3 + Math.sin(localX * 0.22 + localZ * 0.18) * 1.1;
         default:
           return 1.5;
       }
     }
 
     function buildSandTablePedestal() {
-      // Bệ gỗ Hồng Mộc & Vòng La Kinh Phong Thủy dưới đáy sa bàn
+      // Vòng La Kinh & Vân Mây dưới đáy đồ bản
       const ringMat = new THREE.MeshBasicMaterial({
-        color: 0xf5d399,
+        color: 0xf3cf8a,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.22
+        opacity: 0.24
       });
 
-      [168, 195, 202].forEach((radius, idx) => {
-        const ring = new THREE.Mesh(new THREE.RingGeometry(radius, radius + (idx === 1 ? 1.6 : 0.7), 96), ringMat);
+      [168, 194, 201].forEach((radius, idx) => {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(radius, radius + (idx === 1 ? 1.5 : 0.65), 96), ringMat);
         ring.rotation.x = -Math.PI / 2;
         ring.position.y = -1.2;
         scene.add(ring);
       });
 
-      // Chữ BẮC - NAM - ĐÔNG - TÂY cổ trang trên vành La Kinh
+      // Chữ Phương Vị Cổ Họa (như Nhiệt Hải, Phong Bạo Hải, Nam Hải, Bắc Hoang ở Mẫu 2)
       const cardinalDirs = [
-        { label: "【 BẮC · HUYỀN VŨ 】", x: 0, z: -182, col: "#aeeaff" },
-        { label: "【 NAM · CHU TƯỚC 】", x: 0, z: 182, col: "#ffb4a2" },
-        { label: "【 ĐÔNG · THANH LONG 】", x: 188, z: 0, col: "#94e2e8" },
-        { label: "【 TÂY · BẠCH HỔ 】", x: -182, z: 0, col: "#ffe099" }
+        { label: "BẮC HOANG · HUYỀN VŨ", x: 0, z: -180 },
+        { label: "NAM LĨNH · CHU TƯỚC", x: 0, z: 180 },
+        { label: "ĐÔNG HẢI · THANH LONG", x: 188, z: 0 },
+        { label: "TÂY VỰC · BẠCH HỔ", x: -180, z: 0 }
       ];
       cardinalDirs.forEach((d) => {
-        const sp = createAncientPlaqueSprite(d.label, {
-          fontSize: 24,
-          color: d.col,
-          bgColor: "rgba(44, 14, 20, 0.82)",
-          borderColor: d.col,
-          scale: 7.5,
+        const sp = createGuohuaLabelSprite(d.label, {
+          style: "dark_stele",
+          scale: 6.2,
           minDist: 40,
           maxDist: 520,
           isMajor: true
@@ -1357,28 +1563,28 @@
     function buildTerrainAndBorders() {
       buildSandTablePedestal();
 
-      // Mặt Biển Đông (Phía Đông Thanh Hải Châu) màu lam ngọc cổ họa
+      // Mặt Biển Đông màu xanh cổ họa Thanh Lục (như vùng sóng cuộn góc phải Mẫu 1)
       const seaGeo = new THREE.BoxGeometry(105, 1.4, 220);
       const seaMat = new THREE.MeshStandardMaterial({
-        color: 0x1d5e7a,
-        roughness: 0.28,
-        metalness: 0.15
+        color: 0x265c66,
+        roughness: 0.35,
+        metalness: 0.1
       });
       const seaMesh = new THREE.Mesh(seaGeo, seaMat);
       seaMesh.position.set(172, 0.0, 0);
       seaMesh.receiveShadow = true;
       layers.terrain.add(seaMesh);
 
-      // Thuyền buồm cổ trang trên Biển Đông (gần Vạn Phàm Trấn)
-      buildAncientShips();
+      // Vân sóng bạc & Thuyền buồm cổ trên Biển Đông
+      buildAncientShipsAndWaves();
 
-      // Tạo từng Châu
+      // Tạo 9 Châu với bề mặt Giấy Tuyên Thành & viền Mực Tàu
       DATA.chau.forEach((chau) => {
         const cx = chau.gridX * TILE_SIZE;
         const cz = chau.gridZ * TILE_SIZE;
 
         const segs = 20;
-        const geo = new THREE.PlaneGeometry(TILE_SIZE - 1.0, TILE_SIZE - 1.0, segs, segs);
+        const geo = new THREE.PlaneGeometry(TILE_SIZE - 0.9, TILE_SIZE - 0.9, segs, segs);
         geo.rotateX(-Math.PI / 2);
 
         const pos = geo.attributes.position;
@@ -1392,14 +1598,14 @@
           pos.setY(i, h);
 
           const c = baseCol.clone();
-          if (chau.id === "mac-tuyet" && h > 8.0) {
-            c.setHex(0xf7f5f0); // Đỉnh tuyết trắng ngà
+          if (chau.id === "mac-tuyet" && h > 7.8) {
+            c.setHex(0xf7f4eb); // Tuyết trắng giấy ngà
           } else if (chau.id === "thanh-hai" && lx < 10 && lz < -4) {
-            c.setHex(0xf2efe6); // Ruộng muối trắng
+            c.setHex(0xf5f0e4); // Ruộng muối trắng
           } else if (chau.id === "kim-ha" && lz < -8) {
-            c.setHex(0x756a63); // Dãy núi đá Bắc Kim Hà
+            c.setHex(0x8c7b6b); // Vách đá nâu xám
           } else {
-            c.offsetHSL(0, 0, (h - 2) * 0.022);
+            c.offsetHSL(0, 0, (h - 2) * 0.018);
           }
           colors.push(c.r, c.g, c.b);
         }
@@ -1409,8 +1615,8 @@
 
         const mat = new THREE.MeshStandardMaterial({
           vertexColors: true,
-          roughness: 0.78,
-          metalness: 0.06,
+          roughness: 0.85,
+          metalness: 0.04,
           flatShading: true
         });
 
@@ -1423,118 +1629,126 @@
         interactiveObjects.push(tileMesh);
         provinceTileMeshes.push({ mesh: tileMesh, chau });
 
-        // Đế gỗ Hồng Mộc viền vàng dưới mỗi Châu
+        // Đế giấy bồi gỗ trầm dày dưới mỗi Châu
         const baseBox = new THREE.Mesh(
-          new THREE.BoxGeometry(TILE_SIZE - 0.8, 2.4, TILE_SIZE - 0.8),
-          new THREE.MeshStandardMaterial({ color: 0x3b1720, roughness: 0.85 })
+          new THREE.BoxGeometry(TILE_SIZE - 0.7, 2.4, TILE_SIZE - 0.7),
+          new THREE.MeshStandardMaterial({ color: 0x3b1921, roughness: 0.88 })
         );
         baseBox.position.set(cx, -1.0, cz);
         layers.terrain.add(baseBox);
 
-        // Đường viền ranh giới nổi mạ vàng / ngọc
+        // Đường ranh giới nét Mực Tàu & Chu Sa (như đường biên giới vẽ tay ở Mẫu 2 & 3)
         const borderPts = [
-          new THREE.Vector3(cx - 29.2, 3.0, cz - 29.2),
-          new THREE.Vector3(cx + 29.2, 3.0, cz - 29.2),
-          new THREE.Vector3(cx + 29.2, 3.0, cz + 29.2),
-          new THREE.Vector3(cx - 29.2, 3.0, cz + 29.2),
-          new THREE.Vector3(cx - 29.2, 3.0, cz - 29.2)
+          new THREE.Vector3(cx - 29.3, 3.1, cz - 29.3),
+          new THREE.Vector3(cx + 29.3, 3.1, cz - 29.3),
+          new THREE.Vector3(cx + 29.3, 3.1, cz + 29.3),
+          new THREE.Vector3(cx - 29.3, 3.1, cz + 29.3),
+          new THREE.Vector3(cx - 29.3, 3.1, cz - 29.3)
         ];
         const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
         const borderMat = new THREE.LineBasicMaterial({ color: chau.borderColor });
         const borderLine = new THREE.Line(borderGeo, borderMat);
         layers.borders.add(borderLine);
 
-        // Nhãn tên Châu kiểu Bảng Vàng Cổ Trang (luôn rõ ở góc nhìn toàn cảnh)
-        const chauLabel = createAncientPlaqueSprite(`✦ ${chau.ten.toUpperCase()} ✦`, {
-          fontSize: 28,
-          color: "#ffe8b3",
-          bgColor: "rgba(68, 22, 32, 0.92)",
-          borderColor: chau.borderColor,
+        // Đại tự tên Châu theo phong cách Thư Pháp Quốc Họa (Mẫu 2 & 3)
+        const chauLabel = createGuohuaLabelSprite(chau.ten.toUpperCase(), {
+          style: "chau_calligraphy",
           scale: 7.4,
           minDist: 35,
           maxDist: 480,
-          yOffset: 14,
+          yOffset: 13.5,
           isMajor: true
         });
-        chauLabel.position.set(cx, 13.5, cz - 19);
+        chauLabel.position.set(cx, 13.2, cz - 19);
         layers.borders.add(chauLabel);
 
-        // Cây đào, núi non thủy mặc, ốc đảo trang trí
-        addChineseLandscapeDetails(chau, cx, cz);
+        // Núi non thủy mặc có gân mực, cây cổ thụ tán tròn & hoa đào (theo đúng Mẫu 1, 2, 3)
+        addGuohuaLandscapeArt(chau, cx, cz);
       });
 
       // Đảo Kình Đảo ngoài khơi Thanh Hải Châu
-      const islandGeo = new THREE.ConeGeometry(7.5, 5.2, 7);
-      const islandMat = new THREE.MeshStandardMaterial({ color: 0x4c7858, flatShading: true });
+      const islandGeo = new THREE.ConeGeometry(7.5, 5.2, 6);
+      const islandMat = new THREE.MeshStandardMaterial({ color: 0x5c8570, flatShading: true });
       const island = new THREE.Mesh(islandGeo, islandMat);
       island.position.set(164, 1.5, 4);
       layers.terrain.add(island);
     }
 
-    // Thêm rừng hoa đào hồng phấn, núi đá thủy mặc, rừng trúc & mây mù cổ trang
-    function addChineseLandscapeDetails(chau, cx, cz) {
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a2c22 });
-      const blossomMat = new THREE.MeshStandardMaterial({ color: 0xf4a4b4, flatShading: true });
-      const pineMat = new THREE.MeshStandardMaterial({ color: 0x235934, flatShading: true });
-      const mountainMat = new THREE.MeshStandardMaterial({ color: 0x5c6b70, flatShading: true });
-      const snowMountMat = new THREE.MeshStandardMaterial({ color: 0xeef5f9, flatShading: true });
+    // Dựng núi Thủy Mặc có viền gân mực đen (như Hồng Nhạn Sơn ở Mẫu 3) & cây cổ thụ tán vòm (như Mẫu 1 & 2)
+    function addGuohuaLandscapeArt(chau, cx, cz) {
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a2e24 });
+      const blossomMat = new THREE.MeshStandardMaterial({ color: 0xf29bab, flatShading: true });
+      const lushCanopyMat = new THREE.MeshStandardMaterial({ color: 0x567d5a, flatShading: true });
+      const inkLineMat = new THREE.LineBasicMaterial({ color: 0x261a16, transparent: true, opacity: 0.55 });
+
+      // Hàm tạo ngọn núi thủy mặc có đường gân bút lông đen
+      function createInkMountain(x, y, z, radius, height, fillHex) {
+        const g = new THREE.Group();
+        const geo = new THREE.ConeGeometry(radius, height, 5);
+        const mat = new THREE.MeshStandardMaterial({ color: fillHex, flatShading: true, roughness: 0.85 });
+        const mesh = new THREE.Mesh(geo, mat);
+        const edges = new THREE.EdgesGeometry(geo);
+        const lines = new THREE.LineSegments(edges, inkLineMat);
+        g.add(mesh, lines);
+        g.position.set(x, y, z);
+        layers.terrain.add(g);
+      }
 
       if (chau.id === "hoang-ky" || chau.id === "tu-ho") {
-        // Cây Hoa Đào cổ trang điểm xuyết ở Hoàng Kỳ & Tú Hồ
-        const spots = [[-20, -18], [19, -16], [-18, 16], [21, 18], [-22, 2], [18, -22]];
+        // Cây Đào Hoa cổ thụ tán lớn (như Thanh Khâu / Đào Sơn ở Mẫu 1 & 2)
+        const spots = [[-20, -17], [19, -15], [-18, 16], [21, 17]];
         spots.forEach(([dx, dz]) => {
           const tree = new THREE.Group();
-          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 1.6, 5), trunkMat);
-          trunk.position.y = 0.8;
-          const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 0), blossomMat);
-          crown.position.y = 2.0;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 1.8, 5), trunkMat);
+          trunk.position.y = 0.9;
+          const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.8, 0), blossomMat);
+          crown.scale.set(1.3, 0.85, 1.2);
+          crown.position.y = 2.2;
           tree.add(trunk, crown);
           tree.position.set(cx + dx, 2.0, cz + dz);
           layers.terrain.add(tree);
         });
-      } else if (chau.id === "van-linh") {
-        // Rừng tùng bách & mây mù Vân Lĩnh
-        for (let i = 0; i < 14; i++) {
-          const tx = cx + Math.sin(i * 7.3) * 22;
-          const tz = cz + Math.cos(i * 11.1) * 22;
-          const cone = new THREE.Mesh(new THREE.ConeGeometry(1.7, 4.4, 6), pineMat);
-          cone.position.set(tx, 5.8, tz);
-          layers.terrain.add(cone);
-        }
-        const cloudMat = new THREE.MeshStandardMaterial({ color: 0xfff5f6, transparent: true, opacity: 0.42, flatShading: true });
-        for (let i = 0; i < 4; i++) {
-          const cloud = new THREE.Mesh(new THREE.DodecahedronGeometry(3.2, 0), cloudMat);
-          cloud.scale.set(1.9, 0.45, 1.1);
-          cloud.position.set(cx - 14 + i * 9, 11.5 + (i % 2) * 1.5, cz - 8 + (i * 7) % 18);
-          layers.terrain.add(cloud);
-        }
-      } else if (chau.id === "huyen-soc" || chau.id === "mac-tuyet") {
-        // Đỉnh núi đá & núi tuyết trùng điệp phương Bắc
-        const mMat = chau.id === "mac-tuyet" ? snowMountMat : mountainMat;
-        [[-22, -16, 6.5], [22, -18, 7.2], [-20, 14, 5.4], [21, 12, 5.8]].forEach(([dx, dz, mh]) => {
-          const peak = new THREE.Mesh(new THREE.ConeGeometry(4.2, mh, 5), mMat);
-          peak.position.set(cx + dx, 4.5 + mh / 2, cz + dz);
-          layers.terrain.add(peak);
+      } else if (chau.id === "van-linh" || chau.id === "chu-giang") {
+        // Cụm rừng cổ thụ tán tròn xếp lớp (như hai cụm rừng xanh ở Mẫu 2)
+        const treeSpots = [[-19, -12], [20, -14], [-18, 15], [19, 14]];
+        treeSpots.forEach(([dx, dz]) => {
+          const cluster = new THREE.Group();
+          [[-1.2, 0, 2.1], [1.2, 0.4, 1.9], [0, -1.0, 2.3]].forEach(([ox, oz, r]) => {
+            const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), lushCanopyMat);
+            canopy.scale.set(1.2, 0.75, 1.1);
+            canopy.position.set(ox, 1.8, oz);
+            cluster.add(canopy);
+          });
+          cluster.position.set(cx + dx, chau.baseHeight, cz + dz);
+          layers.terrain.add(cluster);
         });
-      } else if (chau.id === "luu-sa") {
-        // Ốc đảo xanh trên sa mạc Lưu Sa
-        const oasisMat = new THREE.MeshStandardMaterial({ color: 0x38a36d, flatShading: true });
-        [[-106, 10], [-98, -10], [-122, 4]].forEach(([ox, oz]) => {
-          const patch = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.8, 0.5, 8), oasisMat);
-          patch.position.set(ox, 2.9, oz);
-          layers.terrain.add(patch);
+      }
+
+      if (chau.id === "huyen-soc") {
+        // Dãy núi đá mực tàu phương Bắc (như Hồng Nhạn Sơn ở Mẫu 3)
+        [[-22, -16, 4.5, 7.2], [22, -18, 4.8, 7.6], [-20, 14, 3.8, 5.8], [21, 12, 4.0, 6.2]].forEach(([dx, dz, r, mh]) => {
+          createInkMountain(cx + dx, 4.2 + mh / 2, cz + dz, r, mh, 0x4f4742);
+        });
+      } else if (chau.id === "mac-tuyet") {
+        // Dãy Tuyết Phong trắng ngà viền mực (như Tuyết Phong / Cầm Tâm Tuyết Cảnh ở Mẫu 1 & 2)
+        [[-21, -18, 4.8, 8.2], [0, -22, 5.4, 9.2], [21, -18, 4.6, 7.8], [-19, 12, 3.8, 5.8]].forEach(([dx, dz, r, mh]) => {
+          createInkMountain(cx + dx, 4.8 + mh / 2, cz + dz, r, mh, 0xf2eee4);
+        });
+      } else if (chau.id === "kim-ha" || chau.id === "luu-sa") {
+        // Núi đất hoàng thổ & nham thạch Tây Vực (như Thông Lĩnh / Lôi Âm Tự ở Mẫu 1 & 2)
+        [[-20, -18, 4.2, 6.4], [18, -19, 4.0, 6.0]].forEach(([dx, dz, r, mh]) => {
+          createInkMountain(cx + dx, 3.2 + mh / 2, cz + dz, r, mh, 0x9e7b56);
         });
       }
     }
 
-    // Thuyền buồm gỗ cổ trang trên Biển Đông
-    function buildAncientShips() {
-      const hullMat = new THREE.MeshStandardMaterial({ color: 0x6e3b28, flatShading: true });
-      const sailMat = new THREE.MeshStandardMaterial({ color: 0xfff0d4, side: THREE.DoubleSide });
+    function buildAncientShipsAndWaves() {
+      const hullMat = new THREE.MeshStandardMaterial({ color: 0x5c3022, flatShading: true });
+      const sailMat = new THREE.MeshStandardMaterial({ color: 0xf7ebd4, side: THREE.DoubleSide });
       [[152, 22], [156, -18], [176, -12]].forEach(([sx, sz]) => {
         const ship = new THREE.Group();
-        const hull = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 1.4), hullMat);
-        const sail = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.4), sailMat);
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.9, 1.4), hullMat);
+        const sail = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.5), sailMat);
         sail.position.set(0, 1.6, 0);
         sail.rotation.y = Math.PI / 5;
         ship.add(hull, sail);
@@ -1544,34 +1758,32 @@
     }
 
     /* =========================================================================
-       PHẦN 5: TẠO SÔNG NGÒI 3D, HỒ MINH HỒ & VẠN LÝ TRƯỜNG THÀNH
+       PHẦN 5: SÔNG NGÒI THỦY MẶC, HỒ MINH HỒ & TRƯỜNG THÀNH
        ========================================================================= */
     function buildRiversAndGreatWall() {
-      // Hồ Minh Hồ (ở Tú Hồ Châu) + Đình Thủy Tạ giữa hồ
-      const lakeGeo = new THREE.CylinderGeometry(10.5, 10.5, 0.6, 28);
+      // Hồ Minh Hồ (như Đại Trạch / Trầm Bích Hồ ở Mẫu 2 — mặt nước xanh lam xám viền bờ rõ)
+      const lakeGeo = new THREE.CylinderGeometry(10.8, 10.8, 0.65, 28);
       const lakeMat = new THREE.MeshStandardMaterial({
-        color: 0x2b9cc4,
-        roughness: 0.18,
-        metalness: 0.22
+        color: 0x568ea3,
+        roughness: 0.25,
+        metalness: 0.15
       });
       const lakeMesh = new THREE.Mesh(lakeGeo, lakeMat);
-      lakeMesh.position.set(60, 1.5, 2);
+      lakeMesh.position.set(60, 1.55, 2);
       lakeMesh.userData = { type: "diem_dac_biet", data: DATA.diem_dac_biet[0] };
       layers.rivers.add(lakeMesh);
       interactiveObjects.push(lakeMesh);
 
-      const lakeLabel = createAncientPlaqueSprite("HỒ MINH HỒ", {
-        fontSize: 20,
-        color: "#b8f2ff",
-        borderColor: "#56cfe1",
-        scale: 4.5,
+      const lakeLabel = createGuohuaLabelSprite("HỒ MINH HỒ", {
+        style: "red_seal",
+        scale: 4.8,
         minDist: 10,
-        maxDist: 145
+        maxDist: 160
       });
-      lakeLabel.position.set(60, 4.2, 2);
+      lakeLabel.position.set(60, 5.0, 2);
       layers.rivers.add(lakeLabel);
 
-      // Vẽ 6 dòng sông (Nhãn tên sông chỉ hiện khi zoom vừa/gần <= 135 để không rối toàn cảnh)
+      // Vẽ 6 dòng sông (Nhãn tên sông chỉ hiện khi zoom vừa/gần <= 135)
       DATA.song_ngoi.forEach((river) => {
         const vecs = river.points.map(([x, z]) => new THREE.Vector3(x, 3.0, z));
         const curve = river.isCanal
@@ -1581,8 +1793,8 @@
         const tubeGeo = new THREE.TubeGeometry(curve, 64, river.width * 0.55, 6, false);
         const tubeMat = new THREE.MeshStandardMaterial({
           color: river.color,
-          roughness: 0.22,
-          metalness: 0.18
+          roughness: 0.28,
+          metalness: 0.12
         });
         const mesh = new THREE.Mesh(tubeGeo, tubeMat);
         mesh.scale.y = 0.25;
@@ -1596,11 +1808,9 @@
         }
 
         const mid = curve.getPoint(0.5);
-        const rLabel = createAncientPlaqueSprite(river.ten, {
-          fontSize: 19,
-          color: "#d4f5ff",
-          borderColor: river.color,
-          scale: 4.2,
+        const rLabel = createGuohuaLabelSprite(river.ten, {
+          style: "parchment_tag",
+          scale: 3.8,
           minDist: 12,
           maxDist: 135
         });
@@ -1608,22 +1818,20 @@
         layers.rivers.add(rLabel);
       });
 
-      // Bến Long Môn Độ & Tam Hiệp Ghềnh (hiện khi zoom <= 130)
+      // Bến Long Môn Độ & Tam Hiệp Ghềnh
       DATA.diem_dac_biet.slice(1).forEach((d) => {
         const marker = new THREE.Mesh(
           new THREE.OctahedronGeometry(1.3, 0),
-          new THREE.MeshStandardMaterial({ color: 0x48cae4, flatShading: true })
+          new THREE.MeshStandardMaterial({ color: 0xb52b36, flatShading: true })
         );
         marker.position.set(d.x, 3.8, d.z);
         marker.userData = { type: "diem_dac_biet", data: d };
         layers.rivers.add(marker);
         interactiveObjects.push(marker);
 
-        const lbl = createAncientPlaqueSprite(d.ten, {
-          fontSize: 18,
-          color: "#caf0f8",
-          borderColor: "#48cae4",
-          scale: 3.8,
+        const lbl = createGuohuaLabelSprite(d.ten, {
+          style: "parchment_tag",
+          scale: 3.6,
           minDist: 8,
           maxDist: 125
         });
@@ -1635,8 +1843,8 @@
       const wallPts = [
         [-27, -72], [-18, -73], [-9, -74], [0, -74], [9, -74], [18, -72], [27, -70]
       ];
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0x9c8c7e, roughness: 0.8, flatShading: true });
-      const roofMat = new THREE.MeshStandardMaterial({ color: 0xb83346, flatShading: true });
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x6e6059, roughness: 0.85, flatShading: true });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0xb52b36, flatShading: true });
       for (let i = 0; i < wallPts.length - 1; i++) {
         const [x1, z1] = wallPts[i];
         const [x2, z2] = wallPts[i + 1];
@@ -1646,7 +1854,6 @@
         seg.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
         layers.passes.add(seg);
 
-        // Địch Lầu / Phong Hỏa Đài trên Trường Thành
         const tower = new THREE.Mesh(new THREE.BoxGeometry(2.3, 4.0, 2.3), wallMat);
         tower.position.set(x1, 6.8, z1);
         const tRoof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.3, 4), roofMat);
@@ -1657,32 +1864,29 @@
     }
 
     /* =========================================================================
-       PHẦN 6: KIẾN TRÚC CỔ TRANG 3D CHO THIÊN ĐÔ, 3 PHỦ, 4 QUAN ẢI, 23 TRẤN, 31 HUYỆN
-       - Phân tầng hiển thị nhãn (LOD):
-         + Toàn cảnh (camDist <= 420): Chỉ hiện 9 Châu, Kinh Thành Thiên Đô, 3 Phủ, 4 Quan Ải.
-         + Tầm trung (camDist <= 145): Hiện thêm 23 Trấn.
-         + Tầm gần (camDist <= 95): Hiện thêm 31 Huyện, 4 Thổ Ty & 6 Khu Nội Thành Thiên Đô.
+       PHẦN 6: KIẾN TRÚC & THẺ BÀI CỔ HỌA CHO THIÊN ĐÔ, 3 PHỦ, 4 QUAN ẢI, 23 TRẤN, 31 HUYỆN
+       - Kinh đô & 3 Phủ: Thẻ Ấn Chương Đỏ Chu Sa + Chấm tâm ◎ (style: "red_seal" theo Mẫu 2).
+       - 4 Quan ải: Thẻ Phù Chú Trắng viền đen + Ấn triện đỏ (style: "pass_talisman" theo Mẫu 3).
+       - 23 Trấn: Thẻ Mộc Bài Đen viền vàng (style: "dark_stele" theo Mẫu 1).
+       - 31 Huyện & 4 Thổ Ty: Thẻ Giấy Tuyên viền chu sa (style: "parchment_tag" theo Mẫu 2).
        ========================================================================= */
     function buildChinesePalace(wallColor, roofColor, scale = 1) {
       const g = new THREE.Group();
-      // Đài đá bạch ngọc
       const terrace = new THREE.Mesh(
         new THREE.BoxGeometry(4.4 * scale, 0.8 * scale, 3.6 * scale),
-        new THREE.MeshStandardMaterial({ color: 0xeee5d8, flatShading: true })
+        new THREE.MeshStandardMaterial({ color: 0xf2e9dc, flatShading: true })
       );
       terrace.position.y = 0.4 * scale;
 
-      // Thân điện son đỏ
       const hall = new THREE.Mesh(
         new THREE.BoxGeometry(3.6 * scale, 2.0 * scale, 2.8 * scale),
         new THREE.MeshStandardMaterial({ color: wallColor, flatShading: true })
       );
       hall.position.y = 1.8 * scale;
 
-      // Mái trùng diêm 2 tầng cong vàng kim
       const lowerRoof = new THREE.Mesh(
         new THREE.ConeGeometry(3.4 * scale, 1.2 * scale, 4),
-        new THREE.MeshStandardMaterial({ color: roofColor, metalness: 0.35, roughness: 0.35, flatShading: true })
+        new THREE.MeshStandardMaterial({ color: roofColor, metalness: 0.3, roughness: 0.4, flatShading: true })
       );
       lowerRoof.rotation.y = Math.PI / 4;
       lowerRoof.position.y = 3.2 * scale;
@@ -1695,7 +1899,7 @@
 
       const upperRoof = new THREE.Mesh(
         new THREE.ConeGeometry(2.4 * scale, 1.3 * scale, 4),
-        new THREE.MeshStandardMaterial({ color: roofColor, metalness: 0.4, roughness: 0.3, flatShading: true })
+        new THREE.MeshStandardMaterial({ color: roofColor, metalness: 0.35, roughness: 0.35, flatShading: true })
       );
       upperRoof.rotation.y = Math.PI / 4;
       upperRoof.position.y = 4.9 * scale;
@@ -1705,24 +1909,22 @@
     }
 
     function buildSettlements() {
-      // 1. KINH THÀNH THIÊN ĐÔ & 3 PHỦ ĐẶC BIỆT
+      // 1. KINH THÀNH THIÊN ĐÔ & 3 PHỦ ĐẶC BIỆT (Thẻ Ấn Chương Chu Sa Đỏ theo Mẫu 2)
       DATA.phu_va_kinh_do.forEach((phu) => {
         const group = new THREE.Group();
         group.position.set(phu.x, 2.4, phu.z);
 
         if (phu.id === "thien-do-phu") {
-          // Vòng hào quang Hoàng Thành
           const aura = new THREE.Mesh(
             new THREE.RingGeometry(8.8, 9.6, 32),
-            new THREE.MeshBasicMaterial({ color: 0xffd700, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+            new THREE.MeshBasicMaterial({ color: 0xb52b36, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
           );
           aura.rotation.x = -Math.PI / 2;
           aura.position.y = 0.15;
           group.add(aura);
 
-          // Tường thành Thiên Đô & 4 Giác Lầu ở 4 góc
-          const wallMat = new THREE.MeshStandardMaterial({ color: 0x6e323c, flatShading: true });
-          const roofGold = new THREE.MeshStandardMaterial({ color: 0xffd15c, flatShading: true });
+          const wallMat = new THREE.MeshStandardMaterial({ color: 0x5c2c28, flatShading: true });
+          const roofGold = new THREE.MeshStandardMaterial({ color: 0xd99b26, flatShading: true });
           const outerWall = new THREE.Mesh(new THREE.BoxGeometry(13.5, 1.6, 13.5), wallMat);
           outerWall.position.y = 0.8;
           group.add(outerWall);
@@ -1736,14 +1938,14 @@
             group.add(cornerTower, cornerRoof);
           });
 
-          // Chính điện Thừa Thiên Cung
-          const mainPalace = buildChinesePalace(0xb8293d, 0xffd700, 1.25);
+          // Quần thể Hoàng Cung mái cam-vàng son (như Lạc Dương ở Mẫu 1)
+          const mainPalace = buildChinesePalace(0xb52b36, 0xe09f2d, 1.28);
           mainPalace.group.position.set(0, 1.4, -1.2);
           group.add(mainPalace.group);
 
-          // 6 Khu nội thành (Nhãn chỉ hiện khi zoom gần <= 85 để không rối)
+          // 6 Khu nội thành (Hiện khi zoom gần <= 82)
           phu.khu_noi_thanh.forEach((khu) => {
-            const subPavilion = buildChinesePalace(khu.color, 0xf5d399, 0.48);
+            const subPavilion = buildChinesePalace(khu.color, 0x3b2b28, 0.48);
             subPavilion.group.position.set(khu.dx, 1.5, khu.dz);
             const uData = {
               type: "khu_noi_thanh",
@@ -1762,11 +1964,8 @@
             });
             group.add(subPavilion.group);
 
-            const subLbl = createAncientPlaqueSprite(khu.ten, {
-              fontSize: 18,
-              color: "#fff8e7",
-              bgColor: "rgba(48, 14, 22, 0.92)",
-              borderColor: khu.color,
+            const subLbl = createGuohuaLabelSprite(khu.ten, {
+              style: "dark_stele",
               scale: 3.3,
               minDist: 5,
               maxDist: 82
@@ -1782,8 +1981,7 @@
             interactiveObjects.push(m);
           });
         } else {
-          // 2 Đô Hộ Phủ & Kinh đô phụ Thanh Lạc
-          const pal = buildChinesePalace(0xa82b3c, 0xffcf56, 0.95);
+          const pal = buildChinesePalace(0x9e2a2b, 0x2e2422, 0.95);
           group.add(pal.group);
           pal.meshes.forEach((m) => {
             m.userData = { type: "phu", data: phu };
@@ -1791,23 +1989,20 @@
           });
         }
 
-        const lbl = createAncientPlaqueSprite("★ " + phu.ten, {
-          fontSize: 22,
-          color: "#ffe49e",
-          bgColor: "rgba(72, 18, 28, 0.94)",
-          borderColor: "#ffd700",
-          scale: 5.8,
+        const lbl = createGuohuaLabelSprite(phu.ten, {
+          style: "red_seal",
+          scale: 6.2,
           minDist: 12,
-          maxDist: 360,
+          maxDist: 380,
           isMajor: true
         });
-        lbl.position.set(0, 8.6, 0);
+        lbl.position.set(0, 9.2, 0);
         group.add(lbl);
 
         layers.prefectures.add(group);
       });
 
-      // 2. BỐN QUAN ẢI LỚN (Thành lầu cổng vòm cổ trang)
+      // 2. BỐN QUAN ẢI LỚN (Thẻ Phù Chú Trắng viền đen + Ấn đỏ theo Mẫu 3: Lạc Hà Quan / Tỏa Thiên Quan)
       DATA.quan_ai.forEach((ai) => {
         const g = new THREE.Group();
         const chau = DATA.chau.find((c) => c.id === ai.chau_id);
@@ -1815,9 +2010,9 @@
         g.position.set(ai.x, h, ai.z);
         g.rotation.y = ai.rotationY || 0;
 
-        const matWall = new THREE.MeshStandardMaterial({ color: 0x8c464e, flatShading: true });
-        const matTower = new THREE.MeshStandardMaterial({ color: 0xc93b4b, flatShading: true });
-        const matRoof = new THREE.MeshStandardMaterial({ color: 0xf5c469, flatShading: true });
+        const matWall = new THREE.MeshStandardMaterial({ color: 0x6e5a53, flatShading: true });
+        const matTower = new THREE.MeshStandardMaterial({ color: 0xb52b36, flatShading: true });
+        const matRoof = new THREE.MeshStandardMaterial({ color: 0x2b211e, flatShading: true });
 
         const leftBase = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.8, 2.4), matWall);
         leftBase.position.set(-2.4, 1.9, 0);
@@ -1836,106 +2031,97 @@
           interactiveObjects.push(m);
         });
 
-        const lbl = createAncientPlaqueSprite("⛩ " + ai.ten, {
-          fontSize: 21,
-          color: "#ffd6c9",
-          bgColor: "rgba(82, 20, 28, 0.92)",
-          borderColor: "#ff7b7b",
-          scale: 5.0,
+        const lbl = createGuohuaLabelSprite(ai.ten, {
+          style: "pass_talisman",
+          scale: 5.2,
           minDist: 10,
-          maxDist: 280,
+          maxDist: 300,
           isMajor: true
         });
-        lbl.position.set(0, 7.6, 0);
+        lbl.position.set(0, 7.8, 0);
         g.add(lbl);
 
         layers.passes.add(g);
       });
 
-      // 3. 23 TRẤN (Lầu các 2 tầng mái ngói lưu ly xanh ngọc, nhãn chỉ hiện khi zoom <= 145)
+      // 3. 23 TRẤN (Lầu các mái ngói xám đen cổ họa + Thẻ Mộc Bài Đen viền vàng theo Mẫu 1, hiện khi zoom <= 145)
       DATA.tran.forEach((tr) => {
         const g = new THREE.Group();
         const chau = DATA.chau.find((c) => c.id === tr.chau_id);
         const h = chau ? chau.baseHeight + 0.7 : 2.5;
         g.position.set(tr.x, h, tr.z);
 
-        const pal = buildChinesePalace(0x3b7ea1, 0x8ad8eb, 0.62);
+        const pal = buildChinesePalace(0xc49a6c, 0x2e2927, 0.62);
         g.add(pal.group);
         pal.meshes.forEach((m) => {
           m.userData = { type: "tran", data: tr };
           interactiveObjects.push(m);
         });
 
-        const lbl = createAncientPlaqueSprite(tr.ten, {
-          fontSize: 19,
-          color: "#e3f8ff",
-          borderColor: "#72cbe0",
+        const lbl = createGuohuaLabelSprite(tr.ten, {
+          style: "dark_stele",
           scale: 4.1,
           minDist: 8,
           maxDist: 145
         });
-        lbl.position.set(0, 4.6, 0);
+        lbl.position.set(0, 4.7, 0);
         g.add(lbl);
 
         layers.towns.add(g);
       });
 
-      // 4. 31 HUYỆN (Ấn thạch ngọc bích nhỏ, nhãn chỉ hiện khi zoom gần <= 95 để không rối)
+      // 4. 31 HUYỆN (Ấn chấm tròn Chu Sa + Thẻ Giấy Cổ viền đỏ theo Mẫu 2, chỉ hiện khi zoom gần <= 95)
       DATA.huyen.forEach((hu) => {
         const g = new THREE.Group();
         const chau = DATA.chau.find((c) => c.id === hu.chau_id);
         const h = chau ? chau.baseHeight + 0.5 : 2.2;
         g.position.set(hu.x, h, hu.z);
 
-        const base = new THREE.Mesh(
-          new THREE.BoxGeometry(1.6, 1.1, 1.6),
-          new THREE.MeshStandardMaterial({ color: 0xe6ccb2, flatShading: true })
+        // Chấm tròn đồng tâm chu sa trên mặt đất như Mẫu 2
+        const outerDot = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.35, 1.35, 0.45, 16),
+          new THREE.MeshStandardMaterial({ color: 0xf7ebd4, flatShading: true })
         );
-        base.position.y = 0.55;
-        const roof = new THREE.Mesh(
-          new THREE.ConeGeometry(1.4, 0.9, 4),
-          new THREE.MeshStandardMaterial({ color: 0xd49b6a, flatShading: true })
+        outerDot.position.y = 0.25;
+        const innerDot = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.75, 0.75, 0.6, 16),
+          new THREE.MeshStandardMaterial({ color: 0xb52b36, flatShading: true })
         );
-        roof.rotation.y = Math.PI / 4;
-        roof.position.y = 1.5;
+        innerDot.position.y = 0.35;
 
-        base.userData = { type: "huyen", data: hu };
-        roof.userData = { type: "huyen", data: hu };
-        g.add(base, roof);
-        interactiveObjects.push(base, roof);
+        outerDot.userData = { type: "huyen", data: hu };
+        innerDot.userData = { type: "huyen", data: hu };
+        g.add(outerDot, innerDot);
+        interactiveObjects.push(outerDot, innerDot);
 
-        const lbl = createAncientPlaqueSprite(hu.ten.replace("Huyện ", ""), {
-          fontSize: 17,
-          color: "#fff6e5",
-          borderColor: "#d9b98b",
+        const lbl = createGuohuaLabelSprite(hu.ten.replace("Huyện ", ""), {
+          style: "parchment_tag",
           scale: 3.3,
           minDist: 5,
           maxDist: 95
         });
-        lbl.position.set(0, 2.8, 0);
+        lbl.position.set(0, 2.5, 0);
         g.add(lbl);
 
         layers.counties.add(g);
       });
 
-      // 5. 4 THỔ TY Ở VÂN LĨNH CHÂU (Hiện nhãn khi zoom <= 105)
+      // 5. 4 THỔ TY Ở VÂN LĨNH CHÂU (Hiện khi zoom <= 105)
       DATA.tho_ty.forEach((tt) => {
         const g = new THREE.Group();
         g.position.set(tt.x, 5.2, tt.z);
 
         const mesh = new THREE.Mesh(
           new THREE.OctahedronGeometry(1.25, 0),
-          new THREE.MeshStandardMaterial({ color: 0xf48c06, flatShading: true })
+          new THREE.MeshStandardMaterial({ color: 0xd97724, flatShading: true })
         );
         mesh.position.y = 1.0;
         mesh.userData = { type: "tho_ty", data: tt };
         g.add(mesh);
         interactiveObjects.push(mesh);
 
-        const lbl = createAncientPlaqueSprite(tt.ten, {
-          fontSize: 17,
-          color: "#ffe5b4",
-          borderColor: "#f48c06",
+        const lbl = createGuohuaLabelSprite(tt.ten, {
+          style: "parchment_tag",
           scale: 3.5,
           minDist: 5,
           maxDist: 105
@@ -1954,7 +2140,7 @@
       function addCurveWithArrows(ptsArray, colorHex, targetGroup, routeData) {
         const vecs = ptsArray.map(([x, z]) => new THREE.Vector3(x, 5.8, z));
         const curve = new THREE.CatmullRomCurve3(vecs);
-        const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.38, 6, false);
+        const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.36, 6, false);
         const tubeMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.88 });
         const tube = new THREE.Mesh(tubeGeo, tubeMat);
         tube.userData = { type: "tuyen", data: routeData };
@@ -1963,7 +2149,7 @@
 
         const arrowCount = 4;
         for (let i = 0; i < arrowCount; i++) {
-          const coneGeo = new THREE.ConeGeometry(1.05, 2.5, 8);
+          const coneGeo = new THREE.ConeGeometry(1.0, 2.4, 8);
           coneGeo.rotateX(Math.PI / 2);
           const coneMat = new THREE.MeshBasicMaterial({ color: colorHex });
           const arrow = new THREE.Mesh(coneGeo, coneMat);
@@ -1994,7 +2180,6 @@
     const infoContent = document.getElementById("info-content");
     const tooltip = document.getElementById("hover-tooltip");
 
-    // Thu gọn / mở rộng bảng Bộ Lọc Sa Bàn bên trái
     const leftPanel = document.getElementById("left-layer-panel");
     const layerArrow = document.getElementById("layer-arrow");
     document.getElementById("btn-toggle-layers").addEventListener("click", () => {
@@ -2189,7 +2374,7 @@
       winterBanner.classList.toggle("visible", isWinter);
 
       if (huyenThuyMesh) {
-        huyenThuyMesh.material.color.set(isWinter ? "#e6fbff" : "#56b9d8");
+        huyenThuyMesh.material.color.set(isWinter ? "#e6fbff" : "#5c9ead");
         huyenThuyMesh.userData.data.ten = isWinter
           ? "Huyền Thủy (ĐÃ ĐÓNG BĂNG - Kỵ binh vượt được)"
           : "Huyền Thủy";
@@ -2205,10 +2390,10 @@
       provinceTileMeshes.forEach(({ mesh, chau }) => {
         if (currentViewMode === "admin") {
           mesh.material.vertexColors = false;
-          mesh.material.color.set(chau.borderColor).multiplyScalar(0.8);
+          mesh.material.color.set(chau.color);
         } else if (currentViewMode === "military") {
           mesh.material.vertexColors = false;
-          mesh.material.color.set(0x4a222d);
+          mesh.material.color.set(0x523438);
         } else {
           mesh.material.vertexColors = true;
           mesh.material.color.copy(seasonTint);
@@ -2290,7 +2475,7 @@
       mCtx.clearRect(0, 0, w, h);
 
       // Biển Đông bên phải minimap
-      mCtx.fillStyle = "#194a63";
+      mCtx.fillStyle = "#265c66";
       mCtx.fillRect(w * 0.78, 0, w * 0.22, h);
 
       const scale = 0.34;
@@ -2310,7 +2495,7 @@
 
       const tx = cx + controls.target.x * scale;
       const tz = cy + controls.target.z * scale;
-      mCtx.strokeStyle = "#ff5252";
+      mCtx.strokeStyle = "#b52b36";
       mCtx.lineWidth = 2;
       mCtx.beginPath();
       mCtx.arc(tx, tz, 6.5, 0, Math.PI * 2);
@@ -2354,8 +2539,8 @@
       }
     });
 
-    // Khởi tạo toàn bộ sa bàn (Mặc định ẩn bảng thông tin phải cho thoáng, click vào đâu mới mở)
-    document.getElementById("ui-nation-title").textContent = `❖ SA BÀN SƠN HÀ · ${DATA.ten_quoc_gia.toUpperCase()} ❖`;
+    // Khởi tạo toàn bộ đồ bản
+    document.getElementById("ui-nation-title").textContent = `❖ SƠN HÀ DƯ ĐỒ · ${DATA.ten_quoc_gia.toUpperCase()} ❖`;
     buildTerrainAndBorders();
     buildRiversAndGreatWall();
     buildSettlements();
