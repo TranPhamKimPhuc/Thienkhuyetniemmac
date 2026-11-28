@@ -406,15 +406,59 @@ export default function NganKhoSection({
     getSecondsLeftInCurrentMonth(loggedInUser?.username)
   )
 
-  // Trạng thái Xu Thuế đầu tháng & Cơ chế nhân hệ số khi trễ/thiếu (x1 -> x2 -> x3)
+  // Trạng thái Xu Thuế đầu tháng & Cơ chế tự x2 nếu kỳ trước chưa đóng (khi đã đóng phạt thì lần sau đóng bình thường x1)
   const [taxRecord, setTaxRecord] = useState(() => {
     try {
       const raw = localStorage.getItem(`hsqlq_tax_record_${loggedInUser?.username}`)
-      return raw
-        ? JSON.parse(raw)
-        : { status: 'unpaid', paidAt: null, paidMonthKey: '', isOverdue: false, overdueCount: 0 }
+      if (!raw) {
+        return {
+          status: 'unpaid',
+          paidAt: null,
+          paidMonthKey: '',
+          isOverdue: false,
+          overdueCount: 0,
+          recordedMonth: currentMonthKey,
+        }
+      }
+      const parsed = JSON.parse(raw)
+      // Nếu đã chuyển sang tháng / kỳ mới
+      if (parsed.recordedMonth && parsed.recordedMonth !== currentMonthKey) {
+        // Nếu kỳ trước CHƯA đóng thuế -> kỳ này tự x2 lên (overdueCount = 1)
+        if (parsed.status !== 'paid' || parsed.paidMonthKey !== parsed.recordedMonth) {
+          const updated = {
+            status: 'unpaid',
+            paidAt: null,
+            paidMonthKey: '',
+            isOverdue: true,
+            overdueCount: 1,
+            recordedMonth: currentMonthKey,
+          }
+          localStorage.setItem(`hsqlq_tax_record_${loggedInUser?.username}`, JSON.stringify(updated))
+          return updated
+        } else {
+          // Nếu kỳ trước ĐÃ đóng (kể cả đã nộp phạt x2) -> kỳ này bình thường không x2 (overdueCount = 0)
+          const updated = {
+            status: 'unpaid',
+            paidAt: null,
+            paidMonthKey: '',
+            isOverdue: false,
+            overdueCount: 0,
+            recordedMonth: currentMonthKey,
+          }
+          localStorage.setItem(`hsqlq_tax_record_${loggedInUser?.username}`, JSON.stringify(updated))
+          return updated
+        }
+      }
+      return parsed
     } catch {
-      return { status: 'unpaid', paidAt: null, paidMonthKey: '', isOverdue: false, overdueCount: 0 }
+      return {
+        status: 'unpaid',
+        paidAt: null,
+        paidMonthKey: '',
+        isOverdue: false,
+        overdueCount: 0,
+        recordedMonth: currentMonthKey,
+      }
     }
   })
 
@@ -917,6 +961,7 @@ export default function NganKhoSection({
         overdueCount: 0,
         lastPaidAmount: taxToPay,
         lastMultiplier: taxMultiplier,
+        recordedMonth: currentMonthKey,
       }
       setTaxRecord(newRecord)
       localStorage.setItem(`hsqlq_tax_record_${loggedInUser?.username}`, JSON.stringify(newRecord))
@@ -2099,10 +2144,8 @@ export default function NganKhoSection({
                     <p className="ngankho-tax-dest-note">
                       Thuế gốc: <strong>{finRule.taxAmount.toLocaleString()} lượng/tháng</strong>.{' '}
                       {overdueCount === 0
-                        ? 'Bạn đang trong hạn đóng thuế đầu tháng (Hệ số x1).'
-                        : overdueCount < 3
-                        ? 'Bạn đã trễ/thiếu kỳ trước nên tháng này thuế tự động NHÂN ĐÔI (x2).'
-                        : 'Bạn đã trễ/thiếu lần 3 nên thuế tự động NHÂN BA (x3).'}
+                        ? 'Bạn đang trong hạn đóng thuế đầu tháng (Hệ số x1 bình thường).'
+                        : 'Kỳ trước chưa đóng thuế nên kỳ này tự động PHẠT NHÂN ĐÔI (x2). Sau khi hoàn tất đóng phạt kỳ này, kỳ sau sẽ đóng thuế bình thường không nhân x2.'}
                     </p>
                   </div>
 

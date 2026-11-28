@@ -616,39 +616,15 @@ export default function TreasuryManageSection({
   const suggestedAdminReserveShare = Math.round(activeTaxPool / 3)
   const suggestedEmperorShare = activeTaxPool - suggestedAdminReserveShare
 
-  // Thu xu thuế từ tất cả tài khoản thành viên và tự động chia về Hoàng Đế + Kho Dự Trữ Admin
-  const handleApproveTaxDistribution = async (collectFromMembers = false) => {
+  // Phân bổ thuế: Chia cho Hoàng Đế (2/3) & Kho Dự Trữ Admin (1/3) - Không thu trực tiếp từ tài khoản của dân
+  const handleApproveTaxDistribution = async () => {
     if (submitting) return
     setSubmitting(true)
     setFeedbackMsg(null)
 
     try {
-      let totalCollectedNow = activeTaxPool
-
-      if (collectFromMembers && taxPayingMembers.length > 0) {
-        let sumCollected = 0
-        for (const member of taxPayingMembers) {
-          const meta = getRoleMeta(member.role, member)
-          const taxDue = Number(meta.taxAmount) || 0
-          const curSilver = Number(member.silver_balance) || 0
-          const actualDeduct = Math.min(curSilver, taxDue)
-          if (actualDeduct > 0) {
-            const nextSilver = curSilver - actualDeduct
-            sumCollected += actualDeduct
-            await supabaseFetch('profiles', {
-              method: 'PATCH',
-              query: `id=eq.${encodeURIComponent(member.id)}`,
-              body: { silver_balance: nextSilver },
-            })
-          }
-        }
-        if (sumCollected > 0) {
-          totalCollectedNow = sumCollected
-        }
-      }
-
-      const reservePart = Math.round(totalCollectedNow / 3)
-      const emperorPart = totalCollectedNow - reservePart
+      const reservePart = Math.round(activeTaxPool / 3)
+      const emperorPart = activeTaxPool - reservePart
 
       // Cộng phần chia cho Hoàng Đế nếu có tài khoản Hoàng Đế trên hệ thống
       if (emperorProfile?.id) {
@@ -677,22 +653,22 @@ export default function TreasuryManageSection({
           role_title: 'Vua (Hoàng Đế)',
           category: 'trao-doi-tien-bac',
           category_label: 'Trao đổi tiền bạc',
-          action_detail: `[Phân Bổ Xu Thuế Đầu Tháng] Tổng xu thuế nhận về: ${totalCollectedNow.toLocaleString()} lượng ➔ Chia cho Hoàng Đế (2/3 chi tiêu & cung phi): +${emperorPart.toLocaleString()} lượng · Dự trữ trong Kho Admin (1/3 Quốc Khố): +${reservePart.toLocaleString()} lượng.`,
-          amount_change: `+${totalCollectedNow.toLocaleString()} Lượng`,
+          action_detail: `[Phân Bổ Xu Thuế Đầu Tháng] Phân bổ thuế kỳ này ${activeTaxPool.toLocaleString()} lượng ➔ Chia cho Hoàng Đế (2/3): +${emperorPart.toLocaleString()} lượng · Lưu Kho Dự Trữ Admin (1/3): +${reservePart.toLocaleString()} lượng.`,
+          amount_change: `+${emperorPart.toLocaleString()} Lượng (Vua)`,
         },
       }).catch(() => null)
 
       await recordAdminActivity({
         user: currentAdmin,
         actionType: 'Duyệt tiền ngân khố',
-        actionDetail: `Phê chuẩn nhận & phân bổ Phí Xu Thuế (${totalCollectedNow.toLocaleString()} lượng): Chia cho Hoàng Đế +${emperorPart.toLocaleString()} lượng (2/3) và nhập Kho Dự Trữ Admin +${reservePart.toLocaleString()} lượng (1/3).`,
+        actionDetail: `Phê chuẩn chia ${activeTaxPool.toLocaleString()} lượng xu thuế: Chia Hoàng Đế +${emperorPart.toLocaleString()} lượng & Dự trữ Admin +${reservePart.toLocaleString()} lượng.`,
       })
       onActivityLogged?.()
       await loadTreasuryData()
 
       setFeedbackMsg({
         type: 'success',
-        text: `Đã phê chuẩn phân bổ ${totalCollectedNow.toLocaleString()} lượng Xu Thuế: Chia cho Hoàng Đế +${emperorPart.toLocaleString()} lượng (2/3) và lưu vào Kho Dự Trữ Admin +${reservePart.toLocaleString()} lượng (1/3)!`,
+        text: `Đã phê chuẩn phân bổ ${activeTaxPool.toLocaleString()} lượng Xu Thuế: Chia cho Hoàng Đế +${emperorPart.toLocaleString()} lượng (2/3) và lưu vào Kho Dự Trữ Admin +${reservePart.toLocaleString()} lượng (1/3)!`,
       })
     } catch (err) {
       setFeedbackMsg({ type: 'error', text: `Lỗi phân bổ xu thuế: ${err.message}` })
@@ -738,70 +714,46 @@ export default function TreasuryManageSection({
     }
   }
 
-  // Thu thuế từ thành viên và chuyển toàn bộ vào Quỹ Thuế Dân
-  const handleCollectTaxDirectlyToVault = async (collectFromMembers = true) => {
+  // Gửi toàn bộ số thuế kỳ này vào Quỹ Thuế Dân - Không thu trực tiếp từ tài khoản của dân
+  const handleDepositTaxToVault = async () => {
     if (submitting) return
     setSubmitting(true)
     setFeedbackMsg(null)
 
     try {
-      let totalCollectedNow = activeTaxPool
-
-      if (collectFromMembers && taxPayingMembers.length > 0) {
-        let sumCollected = 0
-        for (const member of taxPayingMembers) {
-          const meta = getRoleMeta(member.role, member)
-          const taxDue = Number(meta.taxAmount) || 0
-          const curSilver = Number(member.silver_balance) || 0
-          const actualDeduct = Math.min(curSilver, taxDue)
-          if (actualDeduct > 0) {
-            const nextSilver = curSilver - actualDeduct
-            sumCollected += actualDeduct
-            await supabaseFetch('profiles', {
-              method: 'PATCH',
-              query: `id=eq.${encodeURIComponent(member.id)}`,
-              body: { silver_balance: nextSilver },
-            })
-          }
-        }
-        if (sumCollected > 0) {
-          totalCollectedNow = sumCollected
-        }
-      }
-
       const curVault = await fetchTaxVaultBalance()
-      const nextVault = curVault + totalCollectedNow
+      const nextVault = curVault + activeTaxPool
       await saveTaxVaultBalance(nextVault)
       setTaxVaultBalance(nextVault)
 
       await supabaseFetch('user_activity_logs', {
         method: 'POST',
         body: {
-          username: 'Quốc Khố Triều Đình',
-          display_name: 'Quỹ Thuế Dân Triều Đình',
+          username: currentAdmin?.username || 'Đài Quản Trị',
+          display_name: currentAdmin?.name || 'Quản Trị Viên',
           role_id: 'quan-tri-vien',
           role_title: 'Hộ Bộ Quốc Khố',
           category: 'trao-doi-tien-bac',
           category_label: 'Trao đổi tiền bạc',
-          action_detail: `[Thu Thuế Dân Đầu Tháng] Tổng xu thuế thu được: ${totalCollectedNow.toLocaleString()} lượng ➔ Chuyển toàn bộ vào Quỹ Thuế Dân tích lũy. Số dư Quỹ Thuế Dân mới: ${nextVault.toLocaleString()} lượng.`,
-          amount_change: `+${totalCollectedNow.toLocaleString()} Lượng (Thuế Dân)`,
+          action_detail: `[Nạp Quỹ Thuế Dân] Chuyển toàn bộ +${activeTaxPool.toLocaleString()} lượng xu thuế kỳ này vào Quỹ Thuế Dân. Số dư Quỹ Thuế Dân mới: ${nextVault.toLocaleString()} lượng.`,
+          amount_change: `+${activeTaxPool.toLocaleString()} Lượng (Thuế Dân)`,
         },
       }).catch(() => null)
 
       await recordAdminActivity({
         user: currentAdmin,
         actionType: 'Duyệt tiền ngân khố',
-        actionDetail: `Phê chuẩn thu ${totalCollectedNow.toLocaleString()} lượng Xu Thuế từ thần dân và nạp toàn bộ vào Quỹ Thuế Dân. Số dư mới: ${nextVault.toLocaleString()} lượng.`,
+        actionDetail: `Chuyển toàn bộ +${activeTaxPool.toLocaleString()} lượng xu thuế kỳ này vào Quỹ Thuế Dân. Số dư mới: ${nextVault.toLocaleString()} lượng.`,
       })
       onActivityLogged?.()
       await loadTreasuryData()
 
       setFeedbackMsg({
         type: 'success',
-        text: `Đã thu ${totalCollectedNow.toLocaleString()} lượng và chuyển thẳng vào Quỹ Thuế Dân! Số dư Quỹ Thuế Dân hiện có: ${nextVault.toLocaleString()} lượng.`,
+        text: `Đã nạp toàn bộ ${activeTaxPool.toLocaleString()} lượng thuế vào Quỹ Thuế Dân! Số dư Quỹ Thuế Dân hiện có: ${nextVault.toLocaleString()} lượng.`,
       })
     } catch (err) {
-      setFeedbackMsg({ type: 'error', text: `Lỗi thu thuế vào Quỹ: ${err.message}` })
+      setFeedbackMsg({ type: 'error', text: `Lỗi nạp thuế vào Quỹ: ${err.message}` })
     } finally {
       setSubmitting(false)
     }
@@ -1086,6 +1038,54 @@ export default function TreasuryManageSection({
       setFeedbackMsg({ type: 'error', text: `Không thể đồng bộ Bảng Phong Thần I: ${err.message}` })
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const getMemberTaxStatus = (username, baseTax) => {
+    const curMonth = getCurrentMonthKey()
+    // 1. Tìm log nộp thuế của user trong tháng này
+    const paidLog = userTreasuryLogs.find(
+      (l) =>
+        l.username === username &&
+        l.created_at &&
+        l.created_at.startsWith(curMonth) &&
+        l.action_detail &&
+        /đóng.*xu thuế|đóng.*tô thuế|hoàn tất đóng.*thuế/i.test(l.action_detail)
+    )
+
+    if (paidLog) {
+      const isX2 = /hệ số x2|phạt/i.test(paidLog.action_detail)
+      const amtMatch = paidLog.action_detail.match(/(\d+[\d.,]*)\s*lượng/i)
+      const amtStr = amtMatch ? `${amtMatch[1]} lượng` : ''
+      return {
+        isPaid: true,
+        pillClass: 'treasury-tax-pill--paid',
+        label: isX2 ? '✓ Đã Đóng Phạt (x2)' : '✓ Đã Đóng Đủ',
+        subText: `${amtStr ? amtStr + ' · ' : ''}${new Date(paidLog.created_at).toLocaleDateString('vi-VN', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+        })}`,
+      }
+    }
+
+    // 2. Nếu chưa đóng: kiểm tra xem có cảnh báo phạt trễ x2 không
+    const penaltyLog = userTreasuryLogs.find(
+      (l) =>
+        l.username === username &&
+        l.action_detail &&
+        /chế tài trễ|phạt x2|hệ số x2/i.test(l.action_detail)
+    )
+    const isPenalized = Boolean(penaltyLog)
+
+    return {
+      isPaid: false,
+      pillClass: isPenalized ? 'treasury-tax-pill--overdue' : 'treasury-tax-pill--unpaid',
+      label: isPenalized ? '⚠️ Chưa Đóng (Phạt x2)' : '✕ Chưa Đóng',
+      subText: isPenalized
+        ? `Định mức nộp phạt: ${(baseTax * 2).toLocaleString()} lượng`
+        : 'Kỳ sau tự x2 nếu trễ',
     }
   }
 
@@ -1388,35 +1388,35 @@ export default function TreasuryManageSection({
                   />
                 </label>
 
-                <div className="accgrant-form-actions" style={{ gap: '12px', flexWrap: 'wrap' }}>
+                <div className="accgrant-form-actions" style={{ gap: '14px', flexWrap: 'wrap' }}>
                   <button
                     type="button"
                     className="accgrant-mini-btn"
-                    style={{ height: '42px', padding: '0 18px', background: 'rgba(92, 45, 54, 0.85)', borderColor: '#ffd9aa', color: '#ffe6a3' }}
-                    onClick={() => handleCollectTaxDirectlyToVault(true)}
+                    style={{
+                      height: '44px',
+                      padding: '0 20px',
+                      background: 'rgba(92, 45, 54, 0.85)',
+                      borderColor: '#ffd9aa',
+                      color: '#ffe6a3',
+                      fontWeight: 'bold',
+                    }}
+                    onClick={handleDepositTaxToVault}
                     disabled={submitting}
-                    title="Thu thuế trực tiếp từ các tài khoản thành viên và nạp toàn bộ vào Quỹ Thuế Dân"
+                    title="Gửi toàn bộ số thuế kỳ này vào Quỹ Thuế Dân Triều Đình (không thu trực tiếp từ tài khoản của dân)"
                   >
-                    ✦ Thu Xu Thuế & Chuyển Hết Vào Quỹ Thuế Dân
-                  </button>
-                  <button
-                    type="button"
-                    className="accgrant-mini-btn"
-                    style={{ height: '42px', padding: '0 18px' }}
-                    onClick={() => handleApproveTaxDistribution(true)}
-                    disabled={submitting}
-                  >
-                    ✦ Thu Trực Tiếp & Đề Xuất Chia (2/3 Vua - 1/3 Admin)
+                    ✦ Gửi Thuế Vào Kho (+{activeTaxPool.toLocaleString()} Lượng)
                   </button>
                   <button
                     type="button"
                     className="accgrant-submit-btn"
-                    onClick={() => handleApproveTaxDistribution(false)}
+                    style={{ height: '44px', padding: '0 24px' }}
+                    onClick={handleApproveTaxDistribution}
                     disabled={submitting}
+                    title="Chia thuế cho Vua và Kho Dự Trữ Admin (không thu trực tiếp từ tài khoản của dân)"
                   >
                     {submitting
                       ? 'Đang phân bổ xu thuế...'
-                      : `✦ Phê Chuẩn Đề Xuất: Chia Hoàng Đế +${suggestedEmperorShare.toLocaleString()} & Dự Trữ Admin +${suggestedAdminReserveShare.toLocaleString()} Lượng`}
+                      : `✦ Chia Thuế Cho Vua (+${suggestedEmperorShare.toLocaleString()}) & Dự Trữ Admin (+${suggestedAdminReserveShare.toLocaleString()} Lượng)`}
                   </button>
                 </div>
               </div>
@@ -1431,11 +1431,13 @@ export default function TreasuryManageSection({
                       <th>Thân Phận</th>
                       <th>Số Dư Hiện Tại</th>
                       <th>Mức Xu Thuế Đầu Tháng</th>
+                      <th>Trạng Thái Nộp Thuế Kỳ Này</th>
                     </tr>
                   </thead>
                   <tbody>
                     {taxPayingMembers.map((m) => {
                       const meta = getRoleMeta(m.role, m)
+                      const taxStat = getMemberTaxStatus(m.username, meta.taxAmount)
                       return (
                         <tr key={m.id}>
                           <td><strong>@{m.username}</strong></td>
@@ -1446,6 +1448,16 @@ export default function TreasuryManageSection({
                             <span className="treasury-highlight-gold">
                               {(Number(meta.taxAmount) || 0).toLocaleString()} lượng
                             </span>
+                          </td>
+                          <td>
+                            <div className="treasury-tax-badge">
+                              <span className={`treasury-tax-pill ${taxStat.pillClass}`}>
+                                {taxStat.label}
+                              </span>
+                              {taxStat.subText && (
+                                <span className="treasury-tax-subtext">{taxStat.subText}</span>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       )
