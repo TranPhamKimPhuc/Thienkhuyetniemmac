@@ -666,6 +666,77 @@ export default function TreasuryManageSection({
     return getMemberTaxStatus(m.username, meta.taxAmount).isPaid
   }).length
 
+  // Tổng số xu thuế đã được bấm gửi vào Quỹ Thuế Dân trong kỳ này
+  const curMonthKey = getCurrentMonthKey()
+  const alreadyDepositedTaxTotal = userTreasuryLogs
+    .filter(
+      (l) =>
+        l.created_at &&
+        l.created_at.startsWith(curMonthKey) &&
+        l.action_detail &&
+        l.action_detail.includes('[Gửi Thuế Vào Quỹ Thuế Dân]')
+    )
+    .reduce((sum, l) => {
+      const match = l.action_detail.match(/(\d+[\d.,]*)\s*lượng/i)
+      if (match) {
+        const clean = match[1].replace(/[.,]/g, '')
+        const val = parseInt(clean, 10)
+        return sum + (!Number.isNaN(val) ? val : 0)
+      }
+      return sum
+    }, 0)
+
+  const pendingTaxToDeposit = Math.max(0, actuallyCollectedTaxTotal - alreadyDepositedTaxTotal)
+
+  // Nút gửi toàn bộ xu thuế thực thu kỳ này vào Quỹ Thuế Dân Triều Đình
+  const handleDepositAllCollectedTaxToVault = async () => {
+    const amountToDeposit = pendingTaxToDeposit > 0 ? pendingTaxToDeposit : actuallyCollectedTaxTotal
+    if (amountToDeposit <= 0 || submitting) return
+    setSubmitting(true)
+    setFeedbackMsg(null)
+
+    try {
+      const curVault = await fetchTaxVaultBalance()
+      const nextVault = curVault + amountToDeposit
+      await saveTaxVaultBalance(nextVault)
+      setTaxVaultBalance(nextVault)
+
+      // Ghi log vào user_activity_logs
+      await supabaseFetch('user_activity_logs', {
+        method: 'POST',
+        body: {
+          username: currentAdmin?.username || 'Đài Quản Trị',
+          display_name: currentAdmin?.name || 'Quản Trị Viên',
+          role_id: 'quan-tri-vien',
+          role_title: 'Hộ Bộ Quốc Khố',
+          category: 'trao-doi-tien-bac',
+          category_label: 'Trao đổi tiền bạc',
+          action_detail: `[Gửi Thuế Vào Quỹ Thuế Dân] Đã chuyển toàn bộ +${amountToDeposit.toLocaleString()} lượng xu thuế thu được kỳ này vào Quỹ Thuế Dân. Số dư Quỹ Thuế Dân mới: ${nextVault.toLocaleString()} lượng.`,
+          amount_change: `+${amountToDeposit.toLocaleString()} Lượng (Thuế Dân)`,
+        },
+      }).catch(() => null)
+
+      // Ghi log vào admin_activity_logs
+      await recordAdminActivity({
+        user: currentAdmin,
+        actionType: 'Duyệt tiền ngân khố',
+        actionDetail: `Chuyển toàn bộ +${amountToDeposit.toLocaleString()} lượng xu thuế kỳ này vào Quỹ Thuế Dân. Số dư mới: ${nextVault.toLocaleString()} lượng.`,
+      })
+
+      onActivityLogged?.()
+      await loadTreasuryData()
+
+      setFeedbackMsg({
+        type: 'success',
+        text: `Đã gửi toàn bộ ${amountToDeposit.toLocaleString()} lượng xu thuế vào Quỹ Thuế Dân thành công! (Số dư Quỹ Thuế Dân hiện có: ${nextVault.toLocaleString()} lượng)`,
+      })
+    } catch (err) {
+      setFeedbackMsg({ type: 'error', text: `Lỗi khi chuyển thuế vào Quỹ Thuế Dân: ${err.message}` })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   // =========================================================
   // MỤC: DUYỆT ĐƠN RÚT THUẾ DÂN CỦA HOÀNG ĐẾ
   // =========================================================
@@ -1205,6 +1276,51 @@ export default function TreasuryManageSection({
                   <span className="treasury-stat-note">
                     Tổng hợp từ {paidMembersCount} / {taxPayingMembers.length} thần dân đã thực sự hoàn tất nộp thuế kỳ này (Chỉ ghi nhận số thuế dân thật sự đã đóng, không hiển thị số thuế bắt buộc đóng).
                   </span>
+
+                  {/* SAU KHI CÓ BẠC THÌ SẼ CÓ NÚT GỬI TOÀN BỘ VÀO THUẾ DÂN */}
+                  {actuallyCollectedTaxTotal > 0 && (
+                    <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+                      {pendingTaxToDeposit > 0 ? (
+                        <button
+                          type="button"
+                          className="accgrant-submit-btn"
+                          style={{
+                            height: '42px',
+                            padding: '0 22px',
+                            fontWeight: 'bold',
+                            fontSize: '13.5px',
+                            background: 'linear-gradient(135deg, #a33b47 0%, #751a24 100%)',
+                            borderColor: '#ffd9aa',
+                            boxShadow: '0 4px 14px rgba(163, 59, 71, 0.45)',
+                            cursor: submitting ? 'wait' : 'pointer',
+                          }}
+                          onClick={handleDepositAllCollectedTaxToVault}
+                          disabled={submitting}
+                        >
+                          {submitting
+                            ? 'Đang gửi vào Quỹ Thuế Dân...'
+                            : `✦ Gửi Toàn Bộ Vào Thuế Dân (+${pendingTaxToDeposit.toLocaleString()} Lượng)`}
+                        </button>
+                      ) : (
+                        <div
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            padding: '8px 16px',
+                            borderRadius: '6px',
+                            background: 'rgba(45, 120, 65, 0.25)',
+                            border: '1px solid #7bc68e',
+                            color: '#9fe5b0',
+                            fontSize: '13px',
+                            fontWeight: 'bold',
+                          }}
+                        >
+                          <span>✓ Đã gửi toàn bộ {alreadyDepositedTaxTotal.toLocaleString()} lượng thuế kỳ này vào Quỹ Thuế Dân</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
