@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Đồ Bản Chiến Lược & Quốc Khố 3D — Đại Quốc</title>
+  <style>
+    :root {
+      --bg-panel: rgba(24, 16, 18, 0.88);
+      --border-gold: rgba(235, 198, 138, 0.55);
+      --text-main: #fff8ee;
+      --text-gold: #ffd98e;
+      --text-muted: #d4b8a8;
+      --accent-red: #c93b4b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #121820;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color: var(--text-main);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Thanh tiêu đề trên cùng */
+    .top-bar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 20px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 30px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 96vw;
+    }
+
+    .nation-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-gold);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .top-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(235, 198, 138, 0.3);
+    }
+
+    .btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px;
+      border-radius: 20px;
+      border: 1px solid rgba(235, 198, 138, 0.25);
+    }
+
+    .group-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 6px;
+      font-weight: 600;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: rgba(235, 198, 138, 0.2);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, #c93b4b 0%, #87212d 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(201, 59, 75, 0.55);
+    }
+
+    .action-btn {
+      background: rgba(235, 198, 138, 0.16);
+      border: 1px solid var(--border-gold);
+      color: var(--text-gold);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: rgba(235, 198, 138, 0.32);
+      color: #fff;
+    }
+
+    /* Cảnh báo mùa đông đóng băng */
+    .season-banner {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: linear-gradient(90deg, rgba(20, 65, 95, 0.92), rgba(32, 96, 136, 0.92));
+      border: 1px solid #8ce0ff;
+      color: #e6f9ff;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .season-banner.visible {
+      display: inline-flex;
+    }
+
+    /* Bảng điều khiển lớp bật/tắt bên trái */
+    .left-panel {
+      position: fixed;
+      top: 76px;
+      left: 14px;
+      z-index: 10;
+      width: 225px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      max-height: calc(100vh - 210px);
+      overflow-y: auto;
+    }
+
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(235, 198, 138, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .layer-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .layer-item input {
+      accent-color: #c93b4b;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Bảng thông tin chi tiết bên phải khi Click */
+    .right-panel {
+      position: fixed;
+      top: 76px;
+      right: 14px;
+      z-index: 10;
+      width: 320px;
+      max-width: calc(100vw - 28px);
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .right-panel.hidden {
+      transform: translateX(350px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border-gold);
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--text-gold);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .info-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 10px;
+      background: rgba(201, 59, 75, 0.35);
+      border: 1px solid #ff8a98;
+      color: #ffd6dc;
+      margin-bottom: 6px;
+    }
+
+    .info-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-gold);
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 6px 10px;
+      font-size: 12.8px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(235, 198, 138, 0.22);
+    }
+
+    .info-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .info-val {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .info-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #f4e8dc;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--text-gold);
+      margin-bottom: 12px;
+    }
+
+    .stats-box {
+      background: rgba(235, 198, 138, 0.08);
+      border: 1px dashed rgba(235, 198, 138, 0.4);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
+    .stats-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-gold);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stats-sample-tag {
+      font-size: 10px;
+      color: #ffb366;
+      font-style: italic;
+      font-weight: normal;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .stat-card strong {
+      font-size: 13px;
+      color: #fff;
+    }
+
+    .sub-list-box {
+      margin-top: 10px;
+    }
+
+    .sub-list-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-gold);
+      margin-bottom: 6px;
+    }
+
+    .sub-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .sub-chip {
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(235, 198, 138, 0.3);
+      cursor: pointer;
+    }
+
+    .sub-chip:hover {
+      background: rgba(201, 59, 75, 0.45);
+      border-color: #ffd98e;
+    }
+
+    /* Chú giải (Legend) góc dưới trái */
+    .legend-panel {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 10;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      font-size: 11.5px;
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 6px 14px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-icon {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border-radius: 2px;
+    }
+
+    /* Minimap 2D góc dưới phải */
+    .minimap-panel {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 10;
+      width: 156px;
+      height: 156px;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .minimap-head {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-gold);
+      text-align: center;
+      letter-spacing: 0.08em;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    #minimap-canvas {
+      width: 100%;
+      flex: 1;
+      border-radius: 6px;
+      background: #0e141b;
+      cursor: pointer;
+    }
+
+    /* Tooltip khi Hover */
+    #hover-tooltip {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      background: rgba(16, 10, 12, 0.94);
+      border: 1px solid #ffd98e;
+      color: #fff8ee;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+      display: none;
+      white-space: nowrap;
+    }
+
+    /* Responsive trên điện thoại */
+    @media (max-width: 768px) {
+      .top-bar {
+        top: 6px;
+        padding: 6px 10px;
+        gap: 6px;
+        border-radius: 14px;
+      }
+      .nation-title {
+        font-size: 13px;
+      }
+      .top-divider {
+        display: none;
+      }
+      .left-panel {
+        top: auto;
+        bottom: 140px;
+        left: 8px;
+        width: 175px;
+        max-height: 200px;
+        padding: 8px 10px;
+      }
+      .legend-panel {
+        bottom: 8px;
+        left: 8px;
+        padding: 6px 8px;
+        font-size: 10px;
+        gap: 4px 8px;
+      }
+      .minimap-panel {
+        width: 118px;
+        height: 118px;
+        bottom: 8px;
+        right: 8px;
+      }
+      .right-panel {
+        top: auto;
+        bottom: 8px;
+        right: 8px;
+        left: 8px;
+        width: auto;
+        max-height: 58vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Thanh điều khiển trên cùng -->
+  <header class="top-bar">
+    <div class="nation-title" id="ui-nation-title">ĐỒ BẢN 3D · ĐẠI QUỐC</div>
+    <div class="top-divider"></div>
+
+    <div class="btn-group" id="mode-group">
+      <span class="group-label">Chế độ:</span>
+      <button class="pill-btn active" data-mode="terrain">Địa hình</button>
+      <button class="pill-btn" data-mode="admin">Hành chính</button>
+      <button class="pill-btn" data-mode="military">Quân sự</button>
+    </div>
+
+    <div class="btn-group" id="season-group">
+      <span class="group-label">Mùa:</span>
+      <button class="pill-btn active" data-season="xuan">Xuân</button>
+      <button class="pill-btn" data-season="ha">Hạ</button>
+      <button class="pill-btn" data-season="thu">Thu</button>
+      <button class="pill-btn" data-season="dong">Đông ❄</button>
+    </div>
+
+    <button class="action-btn" id="btn-reset-cam">⟲ Về góc nhìn ban đầu</button>
+  </header>
+
+  <!-- Thông báo mùa Đông đóng băng -->
+  <div class="season-banner" id="winter-banner">
+    <span>❄️ <strong>MÙA ĐÔNG:</strong> Sông Huyền Thủy đóng băng hoàn toàn — <strong>Kỵ binh có thể vượt sông!</strong></span>
+  </div>
+
+  <!-- Bảng bật/tắt lớp bên trái -->
+  <aside class="left-panel">
+    <div class="panel-title">
+      <span>Lớp Hiển Thị</span>
+      <span style="font-size:10px;color:#d4b8a8">9 Châu · 31 Huyện · 23 Trấn</span>
+    </div>
+    <div class="layer-list">
+      <label class="layer-item"><input type="checkbox" data-layer="terrain" checked /> Địa hình & Núi rừng</label>
+      <label class="layer-item"><input type="checkbox" data-layer="borders" checked /> Ranh giới 9 Châu</label>
+      <label class="layer-item"><input type="checkbox" data-layer="rivers" checked /> Sông ngòi & Minh Hồ</label>
+      <label class="layer-item"><input type="checkbox" data-layer="passes" checked /> Quan ải & Trường Thành</label>
+      <label class="layer-item"><input type="checkbox" data-layer="prefectures" checked /> Kinh đô & 3 Phủ</label>
+      <label class="layer-item"><input type="checkbox" data-layer="towns" checked /> 23 Trấn (Quân & Thương)</label>
+      <label class="layer-item"><input type="checkbox" data-layer="counties" checked /> 31 Huyện & 4 Thổ Ty</label>
+      <label class="layer-item">
+        <input type="checkbox" data-layer="route_food" checked />
+        <span class="swatch" style="background:#ffd147"></span> Tuyến Lương (Vàng)
+      </label>
+      <label class="layer-item">
+        <input type="checkbox" data-layer="route_money" checked />
+        <span class="swatch" style="background:#2ecc71"></span> Tuyến Tiền (Xanh lục)
+      </label>
+      <label class="layer-item">
+        <input type="checkbox" data-layer="route_horse" checked />
+        <span class="swatch" style="background:#ff4d4d"></span> Tuyến Ngựa (Đỏ)
+      </label>
+    </div>
+  </aside>
+
+  <!-- Bảng thông tin chi tiết bên phải -->
+  <aside class="right-panel" id="info-panel">
+    <button class="close-btn" id="btn-close-info" title="Đóng">✕</button>
+    <div id="info-content"></div>
+  </aside>
+
+  <!-- Chú giải (Legend) -->
+  <div class="legend-panel">
+    <div class="legend-item"><span class="legend-icon" style="background:#ffd700;border:1px solid #fff"></span> Kinh thành / Phủ (3)</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#ff5252;border:1px solid #fff"></span> Quan ải lớn (4)</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#4da6ff;border-radius:3px"></span> Trấn (23)</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#fff;border-radius:50%"></span> Huyện (31) / Thổ Ty (4)</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#ffd147;height:4px"></span> Tuyến Lương</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#2ecc71;height:4px"></span> Tuyến Tiền</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#ff4d4d;height:4px"></span> Tuyến Ngựa</div>
+    <div class="legend-item"><span class="legend-icon" style="background:#8a7f78;height:6px"></span> Trường Thành</div>
+  </div>
+
+  <!-- Minimap 2D -->
+  <div class="minimap-panel">
+    <div class="minimap-head">La Bàn Đồ Bản (Bắc ↑)</div>
+    <canvas id="minimap-canvas" width="140" height="126"></canvas>
+  </div>
+
+  <!-- Tooltip Hover -->
+  <div id="hover-tooltip"></div>
+
+  <!-- Three.js & OrbitControls từ CDN cdnjs / jsdelivr -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    /* =========================================================================
+       PHẦN 1: DỮ LIỆU QUỐC GIA & QUỐC KHỐ (const DATA)
+       - Tách biệt hoàn toàn để dễ chỉnh sửa hoặc kết nối API Backend Quản Lý Quốc Khố.
+       - Hệ tọa độ bản đồ:
+         + Trục X: Tây (-) -> Đông (+)
+         + Trục Z: Bắc (-) -> Nam (+)
+         + Mỗi Châu là 1 ô vuông kích thước 60 x 60 đơn vị, xếp hình chữ thập.
+       ========================================================================= */
+    const DATA = {
+      ten_quoc_gia: "Đại Quốc",
+      ghi_chu_so_lieu: "Số liệu dân số, thuế nộp, quân số, mức bất mãn dưới đây là SỐ LIỆU MẪU để nối với Backend Quốc Khố.",
+
+      // 1. DANH SÁCH 9 CHÂU (Hình chữ thập, Hoàng Kỳ ở trung tâm 0,0)
+      chau: [
+        {
+          id: "hoang-ky",
+          ten: "Hoàng Kỳ Châu",
+          huong: "Trung tâm",
+          gridX: 0,
+          gridZ: 0,
+          color: "#d8df9c",
+          borderColor: "#ffd700",
+          baseHeight: 2.2,
+          nguoi_dung_dau: "Thứ sử Hoàng Kỳ & Phủ Doãn Thiên Đô",
+          dia_hinh: "Đồng bằng trù phú bao quanh bởi núi và sông lớn",
+          vai_tro: "Trung tâm chính trị, hoàng cung, Thái Phủ Quốc Khố và Kho Lương Quốc Gia",
+          mo_ta: "Trái tim của Đại Quốc, nơi đặt Kinh thành Thiên Đô và Kinh đô phụ Thanh Lạc. Địa thế long mạch hội tụ, có Long Môn Quan và Thiết Bích Trấn che chắn."
+        },
+        {
+          id: "huyen-soc",
+          ten: "Huyền Sóc Châu",
+          huong: "Bắc (Sát trung tâm)",
+          gridX: 0,
+          gridZ: -1,
+          color: "#6e848c",
+          borderColor: "#70b5ff",
+          baseHeight: 4.5,
+          nguoi_dung_dau: "Thứ sử kiêm Đô đốc Huyền Sóc",
+          dia_hinh: "Đồi núi hiểm trở, có Trường Thành chạy dọc sống đồi",
+          vai_tro: "Biên ải trọng yếu, tuyến đầu phòng thủ phương Bắc",
+          mo_ta: "Lá chắn thép phương Bắc của Đại Quốc. Trường Thành uốn lượn trên sống núi hiểm trở cùng Thiên Hùng Quan và hệ thống tháp phong hỏa canh phòng ngày đêm."
+        },
+        {
+          id: "mac-tuyet",
+          ten: "Mạc Tuyết Châu",
+          huong: "Cực Bắc",
+          gridX: 0,
+          gridZ: -2,
+          color: "#a8cf9a",
+          borderColor: "#ffffff",
+          baseHeight: 5.5,
+          nguoi_dung_dau: "Thứ sử kiêm Đại Đô hộ Định Bắc",
+          dia_hinh: "Thảo nguyên rộng phía trước, núi tuyết quanh năm phía sau",
+          vai_tro: "Nguồn cung chiến mã lớn nhất cả nước, cai quản các bộ lạc du mục",
+          mo_ta: "Vùng thảo nguyên lạnh giá nối liền dãy Tuyết Lĩnh trắng xóa quanh năm. Nơi đặt Định Bắc Đô Hộ Phủ và chợ ngựa chiến Tuấn Mã Trấn."
+        },
+        {
+          id: "chu-giang",
+          ten: "Chu Giang Châu",
+          huong: "Nam (Sát trung tâm)",
+          gridX: 0,
+          gridZ: 1,
+          color: "#5ec462",
+          borderColor: "#37eb9a",
+          baseHeight: 1.6,
+          nguoi_dung_dau: "Thứ sử Chu Giang",
+          dia_hinh: "Châu thổ bằng phẳng, kênh rạch chằng chịt",
+          vai_tro: "Vựa lúa lớn nhất — Kho lương của cả nước, đầu mối Thông Tế Vận Hà",
+          mo_ta: "Đồng bằng châu thổ màu mỡ được bồi đắp bởi Thanh Long Giang. Lương thực từ đây theo Thông Tế Vận Hà nuôi sống Kinh đô và tiền tuyến phương Bắc."
+        },
+        {
+          id: "van-linh",
+          ten: "Vân Lĩnh Châu",
+          huong: "Cực Nam",
+          gridX: 0,
+          gridZ: 2,
+          color: "#276636",
+          borderColor: "#2ecc71",
+          baseHeight: 4.8,
+          nguoi_dung_dau: "Thứ sử kiêm Đô đốc Vân Lĩnh (cùng 4 Thổ Ty tự trị)",
+          dia_hinh: "Rừng rậm nhiệt đới, núi cao nhiều mây mù và chướng khí",
+          vai_tro: "Khai thác mỏ bạc đúc tiền (Bạch Ngân Trấn), trà và dược liệu quý",
+          mo_ta: "Vùng rừng mây đại ngàn hiểm trở có sông Độc Thủy chảy qua. Nơi đặt mỏ bạc lớn nhất quốc gia và 4 lãnh địa Thổ Ty dân tộc tự trị."
+        },
+        {
+          id: "tu-ho",
+          ten: "Tú Hồ Châu",
+          huong: "Đông (Sát trung tâm)",
+          gridX: 1,
+          gridZ: 0,
+          color: "#7ccca0",
+          borderColor: "#80ffdb",
+          baseHeight: 1.8,
+          nguoi_dung_dau: "Thứ sử Tú Hồ",
+          dia_hinh: "Đồng bằng trù phú, có hồ Minh Hồ rộng lớn, nhiều thành thị",
+          vai_tro: "Trung tâm tơ lụa, thương mại, văn nhân; đóng góp thuế thương mại khổng lồ",
+          mo_ta: "Vùng đất giàu có bậc nhất xoay quanh hồ Minh Hồ thơ mộng. Nhiều bậc văn nhân, phường dệt gấm lụa sầm uất nhưng lực lượng quân đồn trú ít."
+        },
+        {
+          id: "thanh-hai",
+          ten: "Thanh Hải Châu",
+          huong: "Cực Đông (Ven biển)",
+          gridX: 2,
+          gridZ: 0,
+          color: "#7cb5a6",
+          borderColor: "#00d2ff",
+          baseHeight: 1.3,
+          nguoi_dung_dau: "Thứ sử kiêm Đô đốc Thủy sư Thanh Hải",
+          dia_hinh: "Bờ biển dài, đảo ngoài khơi, ruộng muối trắng và đầm lầy ven biển",
+          vai_tro: "Thuế muối, thương cảng hải ngoại, phòng thủ hải tặc",
+          mo_ta: "Cửa ngõ ra biển Đông với cảng Vạn Phàm sầm uất và những cánh đồng muối trắng xóa tại Bạch Diêm Trấn. Ngoài khơi có Kình Đảo Trấn và Vọng Hải Quan trấn giữ."
+        },
+        {
+          id: "kim-ha",
+          ten: "Kim Hà Châu",
+          huong: "Tây (Sát trung tâm)",
+          gridX: -1,
+          gridZ: 0,
+          color: "#c89b55",
+          borderColor: "#ffae42",
+          baseHeight: 3.4,
+          nguoi_dung_dau: "Thứ sử kiêm Đô đốc Kim Hà",
+          dia_hinh: "Hành lang hẹp kẹp giữa núi cao (phía Bắc) và sa mạc (phía Nam)",
+          vai_tro: "Yết hầu giao thương và quân sự nối Trung tâm với Tây Vực",
+          mo_ta: "Hành lang chiến lược hiểm yếu với hẻm núi Nhất Tuyến Trấn độc đạo và Bạch Ngọc Quan trấn giữ cửa ngõ phía Tây."
+        },
+        {
+          id: "luu-sa",
+          ten: "Lưu Sa Châu",
+          huong: "Cực Tây",
+          gridX: -2,
+          gridZ: 0,
+          color: "#e6c373",
+          borderColor: "#ffd166",
+          baseHeight: 2.8,
+          nguoi_dung_dau: "Thứ sử kiêm Đại Đô hộ Định Tây",
+          dia_hinh: "Sa mạc cát mênh mông, ốc đảo xanh rải rác và núi đá",
+          vai_tro: "Giao thương Tây Vực, kiểm soát các tiểu quốc và ngoại tộc phương Tây",
+          mo_ta: "Biển cát vàng mênh mông được nuôi dưỡng bởi dòng Ẩn Hà ngầm dưới cát. Nơi hội tụ thương đoàn Tây Vực tại Hồ Thương Trấn và Định Tây Đô Hộ Phủ."
+        }
+      ],
+
+      // 2. KINH ĐÔ & 3 PHỦ ĐẶC BIỆT (ĐÚNG 3 PHỦ: Thiên Đô Phủ, Định Bắc Đô Hộ Phủ, Định Tây Đô Hộ Phủ)
+      phu_va_kinh_do: [
+        {
+          id: "thien-do-phu",
+          ten: "Kinh Thành Thiên Đô (Thiên Đô Phủ)",
+          cap: "Phủ đặc biệt (Kinh sư)",
+          chau_id: "hoang-ky",
+          nguoi_dung_dau: "Phủ Doãn Thiên Đô Phủ",
+          x: 0,
+          z: 0,
+          vai_tro: "Đầu não Hoàng triều, nơi đặt Thừa Thiên Cung & Thái Phủ Quốc Khố",
+          mo_ta: "Đô thành nguy nga bậc nhất Đại Quốc, chia làm 6 khu vực trọng yếu: Thừa Thiên Cung, Đài Các (Lục Bộ, Phủ Thừa Tướng, Thái Phủ Quốc Khố), Đông Thị, Tây Thị, Quốc Tử Giám và Ám Ngục.",
+          khu_noi_thanh: [
+            { ten: "Thừa Thiên Cung", dx: 0, dz: -4.2, color: "#ffd700", mo_ta: "Hoàng cung, Thái Miếu và Hậu cung của Hoàng Đế." },
+            { ten: "Đài Các (Thái Phủ Quốc Khố)", dx: 0, dz: 0.5, color: "#ff6b6b", mo_ta: "Nơi đặt Lục Bộ, Phủ Thừa Tướng và Thái Phủ Quốc Khố — điểm hội tụ của Tuyến Tiền toàn quốc." },
+            { ten: "Đông Thị", dx: 4.5, dz: 1.5, color: "#4ecdc4", mo_ta: "Chợ lớn phía Đông kinh thành, buôn bán hàng xa xỉ và gấm lụa." },
+            { ten: "Tây Thị", dx: -4.5, dz: 1.5, color: "#45b7d1", mo_ta: "Chợ lớn phía Tây kinh thành, tụ họp thương nhân bốn phương và hàng hóa Tây Vực." },
+            { ten: "Quốc Tử Giám", dx: 3.8, dz: -2.5, color: "#a3e635", mo_ta: "Trường học tối cao của quốc gia, đào tạo hiền tài và nho sĩ." },
+            { ten: "Ám Ngục", dx: -3.8, dz: -2.5, color: "#9ca3af", mo_ta: "Nhà lao triều đình giam giữ trọng phạm quốc gia." }
+          ]
+        },
+        {
+          id: "thanh-lac",
+          ten: "Kinh Đô Phụ Thanh Lạc",
+          cap: "Biệt đô (Thuộc Hoàng Kỳ Châu)",
+          chau_id: "hoang-ky",
+          nguoi_dung_dau: "Lưu thủ Thanh Lạc",
+          x: -11,
+          z: 8,
+          vai_tro: "Kho Lương Quốc Gia & Long Lăng (Lăng tẩm Hoàng gia)",
+          mo_ta: "Kinh đô phụ của Đại Quốc, nơi đặt Kho Lương Quốc Gia tích trữ lương thảo từ Chu Giang chuyển lên và khu Long Lăng linh thiêng."
+        },
+        {
+          id: "dinh-bac-do-ho-phu",
+          ten: "Định Bắc Đô Hộ Phủ",
+          cap: "Phủ đặc biệt (Đô Hộ Phủ)",
+          chau_id: "mac-tuyet",
+          nguoi_dung_dau: "Đại Đô hộ Định Bắc",
+          x: 0,
+          z: -118,
+          vai_tro: "Cai quản các bộ lạc du mục thảo nguyên phương Bắc",
+          mo_ta: "Phủ quân sự tối cao vùng cực Bắc, giữ yên bờ cõi thảo nguyên và giám sát nguồn cung ngựa chiến cho triều đình."
+        },
+        {
+          id: "dinh-tay-do-ho-phu",
+          ten: "Định Tây Đô Hộ Phủ",
+          cap: "Phủ đặc biệt (Đô Hộ Phủ)",
+          chau_id: "luu-sa",
+          nguoi_dung_dau: "Đại Đô hộ Định Tây",
+          x: -120,
+          z: -2,
+          vai_tro: "Cai quản các tiểu quốc ốc đảo và ngoại tộc Tây Vực",
+          mo_ta: "Thành lũy uy nghiêm giữa sa mạc Lưu Sa, bảo hộ con đường giao thương Tây Vực và trấn áp các thế lực ngoại tộc."
+        }
+      ],
+
+      // 3. BỐN QUAN ẢI LỚN (ĐÚNG 4 QUAN ẢI)
+      quan_ai: [
+        {
+          id: "long-mon-quan",
+          ten: "Long Môn Quan",
+          chau_id: "hoang-ky",
+          nguoi_dung_dau: "Thủ tướng Long Môn Quan",
+          x: 24,
+          z: -4,
+          rotationY: 0,
+          vai_tro: "Cửa ải hiểm yếu phía Đông Hoàng Kỳ, sát bến Long Môn Độ trên Hoàng Giang",
+          mo_ta: "Cửa ải khống chế thủy bộ phía Đông kinh kỳ. Ngay dưới chân ải là bến Long Môn Độ nơi dòng Hoàng Giang cuộn chảy."
+        },
+        {
+          id: "thien-hung-quan",
+          ten: "Thiên Hùng Quan",
+          chau_id: "huyen-soc",
+          nguoi_dung_dau: "Trấn thủ Thiên Hùng Quan",
+          x: 0,
+          z: -74,
+          rotationY: Math.PI / 2,
+          vai_tro: "Đệ nhất hùng quan phương Bắc trên dải Trường Thành",
+          mo_ta: "Cửa ải trọng yếu nhất trên Trường Thành, chặn đứng kỵ binh thảo nguyên và là trạm trung chuyển của Tuyến Ngựa chiến về kinh."
+        },
+        {
+          id: "vong-hai-quan",
+          ten: "Vọng Hải Quan",
+          chau_id: "thanh-hai",
+          nguoi_dung_dau: "Đô úy Vọng Hải Quan",
+          x: 142,
+          z: -10,
+          rotationY: 0,
+          vai_tro: "Pháo đài phòng thủ bờ biển Đông, canh giữ cửa biển Thanh Hải",
+          mo_ta: "Quan ải sừng sững bên vách đá bờ biển Đông, kiểm soát tàu thuyền ra vào và ngăn chặn hải tặc từ Kình Đảo."
+        },
+        {
+          id: "bach-ngoc-quan",
+          ten: "Bạch Ngọc Quan",
+          chau_id: "kim-ha",
+          nguoi_dung_dau: "Trấn thủ Bạch Ngọc Quan",
+          x: -85,
+          z: 0,
+          rotationY: 0,
+          vai_tro: "Cửa ải yết hầu nối hành lang Kim Hà với sa mạc Lưu Sa",
+          mo_ta: "Cửa ải xây bằng đá trắng giữa hẻm núi và cát vàng, kiểm soát toàn bộ thương đoàn và quân cơ đi qua Tây Vực."
+        }
+      ],
+
+      // 4. DANH SÁCH 23 TRẤN (Trấn tướng cai quản - vừa có quân vừa có thương nhân)
+      tran: [
+        // Hoàng Kỳ Châu (2)
+        { id: "long-mon-tran", ten: "Long Môn Trấn", chau_id: "hoang-ky", x: 20, z: 4, vai_tro: "Trấn quân sự & bến thương thuyền giữ phía Đông kinh kỳ", dan_so: 42000, thue_nop: 8500, quan_so: 6000, muc_bat_man: 8 },
+        { id: "thiet-bich-tran", ten: "Thiết Bích Trấn", chau_id: "hoang-ky", x: -4, z: -23, vai_tro: "Trấn giữ dãy núi phía Bắc Hoàng Kỳ Châu", dan_so: 31000, thue_nop: 5200, quan_so: 7500, muc_bat_man: 10 },
+
+        // Huyền Sóc Châu (3)
+        { id: "thien-hung-tran", ten: "Thiên Hùng Trấn", chau_id: "huyen-soc", x: -6, z: -68, vai_tro: "Hậu cứ quân nhu sát Thiên Hùng Quan", dan_so: 28000, thue_nop: 3400, quan_so: 12000, muc_bat_man: 14 },
+        { id: "an-binh-tran", ten: "An Bình Trấn", chau_id: "huyen-soc", x: -18, z: -56, vai_tro: "Nơi hòa thân, giao thương biên mậu với bộ lạc phương Bắc", dan_so: 35000, thue_nop: 6800, quan_so: 5000, muc_bat_man: 12 },
+        { id: "liet-hoa-tran", ten: "Liệt Hỏa Trấn", chau_id: "huyen-soc", x: 18, z: -70, vai_tro: "Hệ thống tháp phong hỏa cảnh báo sớm biên cương", dan_so: 19000, thue_nop: 2100, quan_so: 8500, muc_bat_man: 15 },
+
+        // Mạc Tuyết Châu (2)
+        { id: "tuan-ma-tran", ten: "Tuấn Mã Trấn", chau_id: "mac-tuyet", x: -12, z: -106, vai_tro: "Chợ ngựa chiến lớn nhất — Điểm đầu của Tuyến Ngựa", dan_so: 26000, thue_nop: 7400, quan_so: 6500, muc_bat_man: 11 },
+        { id: "tuyet-linh-tran", ten: "Tuyết Lĩnh Trấn", chau_id: "mac-tuyet", x: 14, z: -132, vai_tro: "Trấn giữ đèo tuyết hiểm yếu nơi thượng nguồn Huyền Thủy", dan_so: 14000, thue_nop: 1500, quan_so: 5500, muc_bat_man: 18 },
+
+        // Chu Giang Châu (2)
+        { id: "thuy-van-tran", ten: "Thủy Vân Trấn", chau_id: "chu-giang", x: 14, z: 58, vai_tro: "Cảng sông sầm uất trên Thanh Long Giang", dan_so: 54000, thue_nop: 11200, quan_so: 3500, muc_bat_man: 7 },
+        { id: "thong-te-tran", ten: "Thông Tế Trấn", chau_id: "chu-giang", x: 2, z: 46, vai_tro: "Đầu mối kênh đào Thông Tế Vận Hà — Điểm xuất phát Tuyến Lương", dan_so: 62000, thue_nop: 13500, quan_so: 4500, muc_bat_man: 6 },
+
+        // Vân Lĩnh Châu (3)
+        { id: "bach-ngan-tran", ten: "Bạch Ngân Trấn", chau_id: "van-linh", x: -16, z: 112, vai_tro: "Mỏ bạc & xưởng đúc tiền quốc gia — Nguồn chính của Tuyến Tiền", dan_so: 38000, thue_nop: 24000, quan_so: 7000, muc_bat_man: 22 },
+        { id: "me-lam-tran", ten: "Mê Lâm Trấn", chau_id: "van-linh", x: 4, z: 128, vai_tro: "Trấn rừng sâu nơi thượng nguồn sông Độc Thủy nhiều chướng khí", dan_so: 18000, thue_nop: 2800, quan_so: 4200, muc_bat_man: 25 },
+        { id: "thuy-tra-tran", ten: "Thúy Trà Trấn", chau_id: "van-linh", x: 18, z: 106, vai_tro: "Trung tâm trà thượng hạng và dược liệu quý hiếm", dan_so: 33000, thue_nop: 9600, quan_so: 2800, muc_bat_man: 9 },
+
+        // Thanh Hải Châu (3)
+        { id: "van-pham-tran", ten: "Vạn Phàm Trấn", chau_id: "thanh-hai", x: 136, z: 10, vai_tro: "Thương cảng biển lớn nhất, thu thuế hải thương", dan_so: 68000, thue_nop: 19500, quan_so: 6000, muc_bat_man: 8 },
+        { id: "bach-diem-tran", ten: "Bạch Diêm Trấn", chau_id: "thanh-hai", x: 124, z: -16, vai_tro: "Ruộng muối trắng bạt ngàn, thu thuế muối (Tuyến Tiền)", dan_so: 49000, thue_nop: 21000, quan_so: 4000, muc_bat_man: 13 },
+        { id: "kinh-dao-tran", ten: "Kình Đảo Trấn", chau_id: "thanh-hai", x: 164, z: 4, vai_tro: "Đảo ngoài khơi biển Đông, điểm nóng hải tặc & thủy quân", dan_so: 15000, thue_nop: 1800, quan_so: 5200, muc_bat_man: 32 },
+
+        // Tú Hồ Châu (2)
+        { id: "cam-tu-tran", ten: "Cẩm Tú Trấn", chau_id: "tu-ho", x: 54, z: -12, vai_tro: "Kinh đô dệt gấm và tơ lụa thượng hạng (Tuyến Tiền)", dan_so: 72000, thue_nop: 22500, quan_so: 2200, muc_bat_man: 5 },
+        { id: "minh-nguyet-tran", ten: "Minh Nguyệt Trấn", chau_id: "tu-ho", x: 68, z: 14, vai_tro: "Thành văn nhân, thư viện và lâu đài bên hồ Minh Hồ", dan_so: 65000, thue_nop: 16800, quan_so: 1800, muc_bat_man: 4 },
+
+        // Kim Hà Châu (3)
+        { id: "bach-ngoc-tran", ten: "Bạch Ngọc Trấn", chau_id: "kim-ha", x: -76, z: 4, vai_tro: "Trấn thương mại và quân sự sát Bạch Ngọc Quan", dan_so: 29000, thue_nop: 6400, quan_so: 6800, muc_bat_man: 12 },
+        { id: "phat-quang-tran", ten: "Phật Quang Trấn", chau_id: "kim-ha", x: -58, z: -14, vai_tro: "Quần thể hang động Phật giáo tạc vào vách núi đá", dan_so: 24000, thue_nop: 4100, quan_so: 2500, muc_bat_man: 6 },
+        { id: "nhat-tuyen-tran", ten: "Nhất Tuyến Trấn", chau_id: "kim-ha", x: -46, z: 2, vai_tro: "Hẻm núi hiểm độc nhất hành lang Kim Hà — chỉ có một lối đi", dan_so: 16000, thue_nop: 2200, quan_so: 8000, muc_bat_man: 14 },
+
+        // Lưu Sa Châu (3)
+        { id: "thanh-tuyen-tran", ten: "Thanh Tuyền Trấn", chau_id: "luu-sa", x: -106, z: 10, vai_tro: "Ốc đảo xanh & trạm cấp nước ngọt trên sa mạc", dan_so: 21000, thue_nop: 3900, quan_so: 3500, muc_bat_man: 10 },
+        { id: "ho-thuong-tran", ten: "Hồ Thương Trấn", chau_id: "luu-sa", x: -116, z: -14, vai_tro: "Chợ giao thương Tây Vực sầm uất (ngọc bích, thảm, hương liệu)", dan_so: 34000, thue_nop: 11500, quan_so: 4200, muc_bat_man: 15 },
+        { id: "tu-sa-tran", ten: "Tử Sa Trấn", chau_id: "luu-sa", x: -138, z: 14, vai_tro: "Tiền đồn giữa sa mạc chết, bão cát dữ dội", dan_so: 9500, thue_nop: 900, quan_so: 4800, muc_bat_man: 28 }
+      ],
+
+      // 5. DANH SÁCH 31 HUYỆN (Tri huyện cai quản) & 4 THỔ TY (ở Vân Lĩnh Châu)
+      huyen: [
+        // Hoàng Kỳ Châu (4)
+        { id: "thai-an", ten: "Huyện Thái An", chau_id: "hoang-ky", x: 11, z: -10, dan_so: 85000, thue_nop: 9200, quan_so: 1500, muc_bat_man: 5 },
+        { id: "ngoc-ha", ten: "Huyện Ngọc Hà", chau_id: "hoang-ky", x: -14, z: -8, dan_so: 78000, thue_nop: 8400, quan_so: 1400, muc_bat_man: 6 },
+        { id: "tu-cam", ten: "Huyện Tử Cẩm", chau_id: "hoang-ky", x: 12, z: 14, dan_so: 92000, thue_nop: 10500, quan_so: 1600, muc_bat_man: 5 },
+        { id: "binh-duong", ten: "Huyện Bình Dương", chau_id: "hoang-ky", x: -4, z: 18, dan_so: 88000, thue_nop: 9600, quan_so: 1500, muc_bat_man: 7 },
+
+        // Huyền Sóc Châu (3)
+        { id: "han-son", ten: "Huyện Hàn Sơn", chau_id: "huyen-soc", x: -14, z: -42, dan_so: 41000, thue_nop: 3800, quan_so: 2200, muc_bat_man: 12 },
+        { id: "thiet-linh", ten: "Huyện Thiết Lĩnh", chau_id: "huyen-soc", x: 14, z: -48, dan_so: 38000, thue_nop: 3500, quan_so: 2500, muc_bat_man: 13 },
+        { id: "yen-ha", ten: "Huyện Yên Hà", chau_id: "huyen-soc", x: 6, z: -58, dan_so: 44000, thue_nop: 4100, quan_so: 2000, muc_bat_man: 11 },
+
+        // Mạc Tuyết Châu (2)
+        { id: "tuan-ma-huyen", ten: "Huyện Tuấn Mã", chau_id: "mac-tuyet", x: -18, z: -96, dan_so: 29000, thue_nop: 3100, quan_so: 1800, muc_bat_man: 14 },
+        { id: "tuyet-nguyen", ten: "Huyện Tuyết Nguyên", chau_id: "mac-tuyet", x: 16, z: -108, dan_so: 22000, thue_nop: 2100, quan_so: 1600, muc_bat_man: 16 },
+
+        // Chu Giang Châu (5)
+        { id: "van-thuy", ten: "Huyện Vạn Thủy", chau_id: "chu-giang", x: -16, z: 42, dan_so: 95000, thue_nop: 11800, quan_so: 1200, muc_bat_man: 6 },
+        { id: "hoa-luong", ten: "Huyện Hòa Lương", chau_id: "chu-giang", x: -8, z: 58, dan_so: 110000, thue_nop: 14200, quan_so: 1300, muc_bat_man: 5 },
+        { id: "giang-khau", ten: "Huyện Giang Khẩu", chau_id: "chu-giang", x: 18, z: 44, dan_so: 89000, thue_nop: 10600, quan_so: 1400, muc_bat_man: 7 },
+        { id: "bich-dao", ten: "Huyện Bích Đào", chau_id: "chu-giang", x: -14, z: 74, dan_so: 84000, thue_nop: 9800, quan_so: 1100, muc_bat_man: 6 },
+        { id: "lac-ha", ten: "Huyện Lạc Hà", chau_id: "chu-giang", x: 10, z: 74, dan_so: 91000, thue_nop: 10900, quan_so: 1200, muc_bat_man: 6 },
+
+        // Vân Lĩnh Châu (3)
+        { id: "thanh-khe", ten: "Huyện Thanh Khê", chau_id: "van-linh", x: -12, z: 98, dan_so: 46000, thue_nop: 4900, quan_so: 1500, muc_bat_man: 15 },
+        { id: "moc-son", ten: "Huyện Mộc Sơn", chau_id: "van-linh", x: 10, z: 96, dan_so: 42000, thue_nop: 4500, quan_so: 1400, muc_bat_man: 16 },
+        { id: "bach-van", ten: "Huyện Bạch Vân", chau_id: "van-linh", x: 0, z: 114, dan_so: 37000, thue_nop: 3900, quan_so: 1600, muc_bat_man: 18 },
+
+        // Thanh Hải Châu (4)
+        { id: "hai-an", ten: "Huyện Hải An", chau_id: "thanh-hai", x: 104, z: -10, dan_so: 64000, thue_nop: 7800, quan_so: 1500, muc_bat_man: 8 },
+        { id: "diem-thanh", ten: "Huyện Diêm Thành", chau_id: "thanh-hai", x: 112, z: -20, dan_so: 58000, thue_nop: 8900, quan_so: 1400, muc_bat_man: 10 },
+        { id: "ngu-cang", ten: "Huyện Ngư Cảng", chau_id: "thanh-hai", x: 132, z: 22, dan_so: 61000, thue_nop: 7400, quan_so: 1600, muc_bat_man: 9 },
+        { id: "dong-lang", ten: "Huyện Đông Lăng", chau_id: "thanh-hai", x: 106, z: 16, dan_so: 53000, thue_nop: 6200, quan_so: 1300, muc_bat_man: 7 },
+
+        // Tú Hồ Châu (6)
+        { id: "minh-ho-huyen", ten: "Huyện Minh Hồ", chau_id: "tu-ho", x: 52, z: 12, dan_so: 98000, thue_nop: 14500, quan_so: 1000, muc_bat_man: 4 },
+        { id: "luc-thuy", ten: "Huyện Lục Thủy", chau_id: "tu-ho", x: 42, z: -6, dan_so: 86000, thue_nop: 12200, quan_so: 900, muc_bat_man: 5 },
+        { id: "to-chau", ten: "Huyện Tơ Châu", chau_id: "tu-ho", x: 66, z: -18, dan_so: 94000, thue_nop: 15100, quan_so: 1000, muc_bat_man: 4 },
+        { id: "bich-vien", ten: "Huyện Bích Viên", chau_id: "tu-ho", x: 76, z: -4, dan_so: 82000, thue_nop: 11600, quan_so: 900, muc_bat_man: 5 },
+        { id: "lien-pho", ten: "Huyện Liên Phố", chau_id: "tu-ho", x: 44, z: 20, dan_so: 79000, thue_nop: 10800, quan_so: 850, muc_bat_man: 5 },
+        { id: "thuy-truc", ten: "Huyện Thúy Trúc", chau_id: "tu-ho", x: 78, z: 20, dan_so: 77000, thue_nop: 10400, quan_so: 850, muc_bat_man: 6 },
+
+        // Kim Hà Châu (2)
+        { id: "kim-xuyen", ten: "Huyện Kim Xuyên", chau_id: "kim-ha", x: -42, z: -10, dan_so: 36000, thue_nop: 4200, quan_so: 1900, muc_bat_man: 11 },
+        { id: "ha-quan", ten: "Huyện Hà Quan", chau_id: "kim-ha", x: -68, z: 12, dan_so: 32000, thue_nop: 3700, quan_so: 2100, muc_bat_man: 13 },
+
+        // Lưu Sa Châu (2)
+        { id: "oc-luc", ten: "Huyện Ốc Lục", chau_id: "luu-sa", x: -98, z: -10, dan_so: 25000, thue_nop: 3200, quan_so: 1700, muc_bat_man: 14 },
+        { id: "thuong-khau", ten: "Huyện Thương Khẩu", chau_id: "luu-sa", x: -126, z: 6, dan_so: 23000, thue_nop: 3500, quan_so: 1800, muc_bat_man: 17 }
+      ],
+
+      // 4 Thổ Ty dân tộc tự trị ở Vân Lĩnh Châu (hiển thị 4 điểm nhỏ riêng)
+      tho_ty: [
+        { id: "tho-ty-1", ten: "Thổ Ty Đông Lĩnh", chau_id: "van-linh", x: 22, z: 122, dan_so: 16000, thue_nop: 1200, quan_so: 3000, muc_bat_man: 28 },
+        { id: "tho-ty-2", ten: "Thổ Ty Tây Khê", chau_id: "van-linh", x: -22, z: 126, dan_so: 15000, thue_nop: 1100, quan_so: 2800, muc_bat_man: 30 },
+        { id: "tho-ty-3", ten: "Thổ Ty Nam Trại", chau_id: "van-linh", x: -10, z: 138, dan_so: 18000, thue_nop: 1300, quan_so: 3400, muc_bat_man: 34 },
+        { id: "tho-ty-4", ten: "Thổ Ty Vân Động", chau_id: "van-linh", x: 16, z: 138, dan_so: 14000, thue_nop: 1000, quan_so: 2600, muc_bat_man: 29 }
+      ],
+
+      // 6. SÔNG NGÒI & HỒ MINH HỒ
+      song_ngoi: [
+        {
+          id: "hoang-giang",
+          ten: "Hoàng Giang",
+          color: "#d4a838",
+          width: 2.2,
+          mo_ta: "Từ núi phía Tây chảy qua Lưu Sa, Kim Hà, Hoàng Kỳ rồi đổ ra biển Đông (qua Thanh Hải). Nước vàng phù sa, hay lũ và đổi dòng. Có bến Long Môn Độ ngay dưới Long Môn Quan.",
+          points: [
+            [-135, -18], [-105, -6], [-75, -2], [-45, -4], [-18, -5],
+            [0, -6], [24, -5], [55, -14], [95, -12], [148, -6]
+          ]
+        },
+        {
+          id: "thanh-long-giang",
+          ten: "Thanh Long Giang",
+          color: "#2b8cbe",
+          width: 2.8,
+          mo_ta: "Dòng sông lớn nhất Đại Quốc: bắt nguồn từ Vân Lĩnh chảy qua Chu Giang, Tú Hồ, Thanh Hải ra biển Đông. Có đoạn hiểm Tam Hiệp Ghềnh.",
+          points: [
+            [-18, 132], [-10, 102], [-4, 72], [8, 52], [32, 24],
+            [58, 8], [92, 10], [125, 14], [150, 16]
+          ]
+        },
+        {
+          id: "huyen-thuy",
+          ten: "Huyền Thủy",
+          color: "#4eb3d3",
+          winterColor: "#d8f6ff",
+          width: 1.7,
+          mo_ta: "Từ Tuyết Lĩnh (Mạc Tuyết) chảy qua Huyền Sóc rồi hợp vào Hoàng Giang gần Hoàng Kỳ. Mùa Đông đóng băng hoàn toàn, kỵ binh có thể vượt sông!",
+          points: [
+            [14, -134], [8, -108], [4, -82], [-2, -55], [-6, -28], [-4, -6]
+          ]
+        },
+        {
+          id: "an-ha",
+          ten: "Ẩn Hà",
+          color: "#5bc0be",
+          width: 1.2,
+          mo_ta: "Bắt nguồn từ núi đá ở Lưu Sa, chảy qua các ốc đảo rồi chìm mất vào cát vàng mênh mông.",
+          points: [
+            [-142, -16], [-128, -4], [-114, 6], [-104, 11], [-96, 15]
+          ]
+        },
+        {
+          id: "doc-thuy",
+          ten: "Độc Thủy",
+          color: "#6a994e",
+          width: 1.4,
+          mo_ta: "Từ rừng sâu Mê Lâm (Vân Lĩnh) chảy hợp vào Thanh Long Giang. Quanh năm có sương mù và chướng khí độc.",
+          points: [
+            [8, 132], [4, 120], [-1, 108], [-6, 96]
+          ]
+        },
+        {
+          id: "thong-te-van-ha",
+          ten: "Thông Tế Vận Hà (Kênh đào nhân tạo)",
+          color: "#38b6ff",
+          width: 1.8,
+          isCanal: true,
+          mo_ta: "Kênh đào nhân tạo đào thẳng và đều từ Thông Tế Trấn (Chu Giang) đi lên qua Hoàng Kỳ rồi tới tận Huyền Sóc để vận chuyển lương thảo.",
+          points: [
+            [2, 46], [2, 15], [2, -5], [2, -35], [2, -62]
+          ]
+        }
+      ],
+
+      // Điểm địa lý đặc biệt trên sông
+      diem_dac_biet: [
+        { id: "minh-ho", ten: "Hồ Minh Hồ", chau_id: "tu-ho", x: 60, z: 2, loai: "Hồ lớn nhất", mo_ta: "Hồ nước ngọt lớn nhất Đại Quốc nằm giữa Tú Hồ Châu, cảnh sắc tuyệt mỹ, thuyền bè tấp nập." },
+        { id: "long-mon-do", ten: "Bến Long Môn Độ", chau_id: "hoang-ky", x: 24, z: -5, loai: "Bến đò chiến lược", mo_ta: "Bến vượt Hoàng Giang nằm ngay dưới chân Long Môn Quan." },
+        { id: "tam-hiep-ghenh", ten: "Tam Hiệp Ghềnh", chau_id: "chu-giang", x: -6, z: 85, loai: "Ghềnh thác hiểm yếu", mo_ta: "Đoạn ghềnh đá hiểm trở bậc nhất trên dòng Thanh Long Giang giữa Vân Lĩnh và Chu Giang." }
+      ],
+
+      // 7. BA TUYẾN CHIẾN LƯỢC (LƯƠNG - TIỀN - NGỰA)
+      tuyen_chien_luoc: [
+        {
+          id: "route_food",
+          ten: "Tuyến Lương Thảo Quốc Gia",
+          color: "#ffd147",
+          mo_ta: "Vận chuyển lúa gạo từ Chu Giang Châu theo Thông Tế Vận Hà lên Hoàng Kỳ Châu (Kho Lương Thanh Lạc & Thiên Đô) rồi tiếp tế thẳng lên tiền tuyến Huyền Sóc Châu.",
+          waypoints: [
+            [2, 56], [2, 46], [2, 12], [-11, 8], [0, 0], [2, -32], [2, -64]
+          ]
+        },
+        {
+          id: "route_money",
+          ten: "Tuyến Ngân Khố & Thuế Khóa",
+          color: "#2ecc71",
+          mo_ta: "Bạc đúc từ Bạch Ngân Trấn (Vân Lĩnh), thuế muối từ Bạch Diêm Trấn (Thanh Hải) và thuế thương mại từ Tú Hồ Châu cùng đổ về Thái Phủ Quốc Khố tại Kinh thành Thiên Đô.",
+          branches: [
+            [[-16, 112], [-10, 75], [-4, 35], [0, 0]],
+            [[124, -16], [90, -12], [54, -12], [24, -4], [0, 0]],
+            [[68, 14], [54, -12], [0, 0]]
+          ]
+        },
+        {
+          id: "route_horse",
+          ten: "Tuyến Chiến Mã Phương Bắc",
+          color: "#ff4d4d",
+          mo_ta: "Ngựa chiến từ chợ Tuấn Mã Trấn (Mạc Tuyết Châu) vượt qua Thiên Hùng Quan (Huyền Sóc Châu) cung ứng cho cấm quân Hoàng Kỳ Châu.",
+          waypoints: [
+            [-12, -106], [-4, -88], [0, -74], [-4, -45], [0, 0]
+          ]
+        }
+      ]
+    };
+
+    /* =========================================================================
+       PHẦN 2: KHỞI TẠO SCENE THREE.JS, CAMERA & ORBIT CONTROLS
+       ========================================================================= */
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x101721);
+    scene.fog = new THREE.FogExp2(0x101721, 0.0014);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 1200);
+    const INITIAL_CAM_POS = new THREE.Vector3(0, 175, 195);
+    camera.position.copy(INITIAL_CAM_POS);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI / 2.15;
+    controls.minDistance = 22;
+    controls.maxDistance = 420;
+    controls.target.set(0, 0, 0);
+
+    // Ánh sáng
+    const ambientLight = new THREE.AmbientLight(0xfff4e0, 0.68);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffe8c2, 0.92);
+    dirLight.position.set(90, 180, 110);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.left = -200;
+    dirLight.shadow.camera.right = 200;
+    dirLight.shadow.camera.top = 200;
+    dirLight.shadow.camera.bottom = -200;
+    scene.add(dirLight);
+
+    // Các Group quản lý lớp (Layers)
+    const layers = {
+      terrain: new THREE.Group(),
+      borders: new THREE.Group(),
+      rivers: new THREE.Group(),
+      passes: new THREE.Group(),
+      prefectures: new THREE.Group(),
+      towns: new THREE.Group(),
+      counties: new THREE.Group(),
+      route_food: new THREE.Group(),
+      route_money: new THREE.Group(),
+      route_horse: new THREE.Group()
+    };
+    Object.values(layers).forEach((g) => scene.add(g));
+
+    const interactiveObjects = []; // Danh sách mesh cho Raycaster click/hover
+    const labelSprites = [];       // Danh sách sprite chữ để điều khiển LOD theo khoảng cách camera
+    const provinceTileMeshes = []; // Lưu trữ ô địa hình để đổi màu theo Chế độ xem / Mùa
+    const animatedArrows = [];     // Các mũi tên chuyển động trên 3 tuyến chiến lược
+    const riverMeshes = [];        // Lưu mesh sông để làm hiệu ứng chảy & đóng băng mùa Đông
+    let huyenThuyMesh = null;
+
+    const TILE_SIZE = 60; // Mỗi châu rộng 60x60
+
+    /* =========================================================================
+       PHẦN 3: HÀM TẠO NHÃN CHỮ SPRITE 3D (LUÔN HƯỚNG CAMERA)
+       ========================================================================= */
+    function createTextSprite(text, {
+      fontSize = 28,
+      color = "#ffffff",
+      bgColor = "rgba(20, 12, 14, 0.78)",
+      borderColor = "#ffd98e",
+      scale = 10,
+      minDist = 0,
+      maxDist = 500,
+      yOffset = 4
+    } = {}) {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.font = `bold ${fontSize}px "Segoe UI", sans-serif`;
+      const textWidth = ctx.measureText(text).width;
+      const padX = 22;
+      const padY = 14;
+      canvas.width = textWidth + padX * 2;
+      canvas.height = fontSize + padY * 2;
+
+      // Vẽ khung nền bo góc
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 3;
+      const r = 10;
+      ctx.beginPath();
+      ctx.moveTo(r, 2);
+      ctx.lineTo(canvas.width - r, 2);
+      ctx.quadraticCurveTo(canvas.width - 2, 2, canvas.width - 2, r);
+      ctx.lineTo(canvas.width - 2, canvas.height - r);
+      ctx.quadraticCurveTo(canvas.width - 2, canvas.height - 2, canvas.width - r, canvas.height - 2);
+      ctx.lineTo(r, canvas.height - 2);
+      ctx.quadraticCurveTo(2, canvas.height - 2, 2, canvas.height - r);
+      ctx.lineTo(2, r);
+      ctx.quadraticCurveTo(2, 2, r, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Vẽ chữ
+      ctx.font = `bold ${fontSize}px "Segoe UI", sans-serif`;
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 1);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.minFilter = THREE.LinearFilter;
+      const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(material);
+      const aspect = canvas.width / canvas.height;
+      sprite.scale.set(scale * aspect, scale, 1);
+      sprite.position.y = yOffset;
+      sprite.renderOrder = 999;
+
+      labelSprites.push({ sprite, minDist, maxDist });
+      return sprite;
+    }
+
+    /* =========================================================================
+       PHẦN 4: TẠO ĐỊA HÌNH 9 CHÂU, BIỂN ĐÔNG & CHI TIẾT ĐỊA LÝ
+       ========================================================================= */
+    function getElevationAt(chauId, localX, localZ) {
+      const r = Math.hypot(localX, localZ);
+      switch (chauId) {
+        case "hoang-ky":
+          // Đồng bằng trù phú ở giữa, viền núi nhẹ xung quanh
+          return r > 22 ? 2.2 + Math.sin(r * 0.4) * 1.6 : 1.8;
+        case "huyen-soc":
+          // Đồi núi hiểm trở, sống đồi chạy ngang đỡ Trường Thành
+          return 4.2 + Math.cos(localZ * 0.25) * 2.2 + Math.sin(localX * 0.2) * 1.4;
+        case "mac-tuyet":
+          // Thảo nguyên gợn nhẹ phía Nam (localZ > 0), núi tuyết cao vút phía Bắc (localZ < -5)
+          return localZ < -4 ? 6.5 + Math.abs(localZ) * 0.45 + Math.cos(localX * 0.3) * 2.2 : 3.2 + Math.sin(localX * 0.15) * 0.6;
+        case "chu-giang":
+          // Châu thổ phẳng
+          return 1.3 + Math.sin(localX * 0.2) * 0.2;
+        case "van-linh":
+          // Rừng rậm và núi cao nhiều mây
+          return 4.2 + Math.sin(localX * 0.25) * 2.4 + Math.cos(localZ * 0.25) * 2.0;
+        case "tu-ho":
+          // Đồng bằng thấp, lõm nhẹ ở giữa làm Hồ Minh Hồ
+          return r < 11 ? 0.6 : 1.7 + Math.sin(localX * 0.15) * 0.3;
+        case "thanh-hai":
+          // Ven biển thấp dần về phía Đông (localX > 10)
+          return localX > 14 ? 0.4 : 1.4 - localX * 0.03;
+        case "kim-ha":
+          // Hành lang hẹp: núi cao phía Bắc (localZ < -8), đụn cát sa mạc phía Nam (localZ > 8), giữa phẳng
+          if (localZ < -8) return 5.5 + Math.abs(localZ + 8) * 0.35;
+          if (localZ > 8) return 3.5 + Math.sin(localX * 0.3) * 1.2;
+          return 2.4;
+        case "luu-sa":
+          // Sa mạc đụn cát lượn sóng + núi đá rải rác
+          return 2.5 + Math.sin(localX * 0.22 + localZ * 0.18) * 1.3;
+        default:
+          return 1.5;
+      }
+    }
+
+    function buildTerrainAndBorders() {
+      // Mặt biển Đông rộng lớn bao quanh Thanh Hải Châu
+      const seaGeo = new THREE.BoxGeometry(220, 1.2, 340);
+      const seaMat = new THREE.MeshStandardMaterial({
+        color: 0x134e6f,
+        roughness: 0.25,
+        metalness: 0.15
+      });
+      const seaMesh = new THREE.Mesh(seaGeo, seaMat);
+      seaMesh.position.set(175, 0.1, 0);
+      seaMesh.receiveShadow = true;
+      layers.terrain.add(seaMesh);
+
+      // Tạo từng Châu
+      DATA.chau.forEach((chau) => {
+        const cx = chau.gridX * TILE_SIZE;
+        const cz = chau.gridZ * TILE_SIZE;
+
+        // Mesh địa hình chia lưới low-poly
+        const segs = 18;
+        const geo = new THREE.PlaneGeometry(TILE_SIZE - 1.2, TILE_SIZE - 1.2, segs, segs);
+        geo.rotateX(-Math.PI / 2);
+
+        const pos = geo.attributes.position;
+        const colors = [];
+        const baseCol = new THREE.Color(chau.color);
+
+        for (let i = 0; i < pos.count; i++) {
+          const lx = pos.getX(i);
+          const lz = pos.getZ(i);
+          const h = getElevationAt(chau.id, lx, lz);
+          pos.setY(i, h);
+
+          // Phối màu đỉnh tuyết cho Mạc Tuyết Châu hoặc ruộng muối Thanh Hải
+          const c = baseCol.clone();
+          if (chau.id === "mac-tuyet" && h > 8.2) {
+            c.setHex(0xf4faff); // Tuyết trắng quanh năm
+          } else if (chau.id === "thanh-hai" && lx < 10 && lz < -4) {
+            c.setHex(0xf2f5f8); // Ruộng muối trắng
+          } else if (chau.id === "kim-ha" && lz < -8) {
+            c.setHex(0x6e6a66); // Núi đá phía Bắc hành lang Kim Hà
+          } else {
+            c.offsetHSL(0, 0, (h - 2) * 0.025);
+          }
+          colors.push(c.r, c.g, c.b);
+        }
+
+        geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+        geo.computeVertexNormals();
+
+        const mat = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.82,
+          metalness: 0.05,
+          flatShading: true
+        });
+
+        const tileMesh = new THREE.Mesh(geo, mat);
+        tileMesh.position.set(cx, 0, cz);
+        tileMesh.receiveShadow = true;
+        tileMesh.castShadow = true;
+        tileMesh.userData = { type: "chau", data: chau };
+        layers.terrain.add(tileMesh);
+        interactiveObjects.push(tileMesh);
+        provinceTileMeshes.push({ mesh: tileMesh, chau });
+
+        // Đế hộp bên dưới mỗi châu
+        const baseBox = new THREE.Mesh(
+          new THREE.BoxGeometry(TILE_SIZE - 1.4, 2, TILE_SIZE - 1.4),
+          new THREE.MeshStandardMaterial({ color: 0x241c18, roughness: 0.9 })
+        );
+        baseBox.position.set(cx, -0.8, cz);
+        layers.terrain.add(baseBox);
+
+        // Đường viền ranh giới nổi của Châu
+        const borderPts = [
+          new THREE.Vector3(cx - 29, 3.2, cz - 29),
+          new THREE.Vector3(cx + 29, 3.2, cz - 29),
+          new THREE.Vector3(cx + 29, 3.2, cz + 29),
+          new THREE.Vector3(cx - 29, 3.2, cz + 29),
+          new THREE.Vector3(cx - 29, 3.2, cz - 29)
+        ];
+        const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
+        const borderMat = new THREE.LineBasicMaterial({ color: chau.borderColor, linewidth: 2 });
+        const borderLine = new THREE.Line(borderGeo, borderMat);
+        layers.borders.add(borderLine);
+
+        // Nhãn tên Châu lớn
+        const chauLabel = createTextSprite(chau.ten.toUpperCase(), {
+          fontSize: 32,
+          color: chau.borderColor,
+          bgColor: "rgba(14, 8, 10, 0.85)",
+          borderColor: chau.borderColor,
+          scale: 8.5,
+          minDist: 40,
+          maxDist: 480,
+          yOffset: 15
+        });
+        chauLabel.position.set(cx, 15, cz - 18);
+        layers.borders.add(chauLabel);
+
+        // Trang trí hình khối chung (Núi, Cây, Ốc đảo, Mây) không đặt tên riêng
+        addProceduralScenery(chau, cx, cz);
+      });
+
+      // Đảo ngoài khơi Thanh Hải Châu (Kình Đảo)
+      const islandGeo = new THREE.ConeGeometry(8, 5, 7);
+      const islandMat = new THREE.MeshStandardMaterial({ color: 0x4f7756, flatShading: true });
+      const island = new THREE.Mesh(islandGeo, islandMat);
+      island.position.set(164, 1.5, 4);
+      layers.terrain.add(island);
+    }
+
+    // Thêm chi tiết trang trí low-poly (cây rừng, núi tuyết, ốc đảo, mây mù)
+    function addProceduralScenery(chau, cx, cz) {
+      if (chau.id === "van-linh") {
+        // Rừng rậm nhiệt đới & mây mù ở Vân Lĩnh
+        const treeMat = new THREE.MeshStandardMaterial({ color: 0x184d27, flatShading: true });
+        for (let i = 0; i < 18; i++) {
+          const tx = cx + (Math.sin(i * 7.3) * 22);
+          const tz = cz + (Math.cos(i * 11.1) * 22);
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(1.8, 4.5, 5), treeMat);
+          cone.position.set(tx, 6.2, tz);
+          layers.terrain.add(cone);
+        }
+        // Mây trắng lơ lửng
+        const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, flatShading: true });
+        for (let i = 0; i < 5; i++) {
+          const cloud = new THREE.Mesh(new THREE.DodecahedronGeometry(3.5, 0), cloudMat);
+          cloud.scale.set(1.8, 0.5, 1.2);
+          cloud.position.set(cx - 15 + i * 8, 12 + (i % 2) * 2, cz - 10 + (i * 7) % 20);
+          layers.terrain.add(cloud);
+        }
+      } else if (chau.id === "luu-sa") {
+        // Ốc đảo xanh rải rác trên sa mạc Lưu Sa
+        const oasisMat = new THREE.MeshStandardMaterial({ color: 0x2ca568, flatShading: true });
+        [[-106, 10], [-98, -10], [-122, 4]].forEach(([ox, oz]) => {
+          const patch = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.8, 0.5, 8), oasisMat);
+          patch.position.set(ox, 3.1, oz);
+          layers.terrain.add(patch);
+        });
+      }
+    }
+
+    /* =========================================================================
+       PHẦN 5: TẠO SÔNG NGÒI 3D, HỒ MINH HỒ & TRƯỜNG THÀNH
+       ========================================================================= */
+    function buildRiversAndGreatWall() {
+      // Hồ Minh Hồ (ở Tú Hồ Châu)
+      const lakeGeo = new THREE.CylinderGeometry(10.5, 10.5, 0.6, 24);
+      const lakeMat = new THREE.MeshStandardMaterial({
+        color: 0x29a3d8,
+        roughness: 0.2,
+        metalness: 0.2
+      });
+      const lakeMesh = new THREE.Mesh(lakeGeo, lakeMat);
+      lakeMesh.position.set(60, 1.5, 2);
+      lakeMesh.userData = { type: "diem_dac_biet", data: DATA.diem_dac_biet[0] };
+      layers.rivers.add(lakeMesh);
+      interactiveObjects.push(lakeMesh);
+
+      const lakeLabel = createTextSprite("HỒ MINH HỒ", {
+        fontSize: 22,
+        color: "#8ce8ff",
+        borderColor: "#38b6ff",
+        scale: 5.2,
+        minDist: 10,
+        maxDist: 280,
+        yOffset: 4.5
+      });
+      lakeLabel.position.set(60, 4.5, 2);
+      layers.rivers.add(lakeLabel);
+
+      // Vẽ 6 dòng sông
+      DATA.song_ngoi.forEach((river) => {
+        const vecs = river.points.map(([x, z]) => new THREE.Vector3(x, 3.1, z));
+        const curve = river.isCanal
+          ? new THREE.CatmullRomCurve3(vecs, false, "catmullrom", 0.05)
+          : new THREE.CatmullRomCurve3(vecs);
+
+        const tubeGeo = new THREE.TubeGeometry(curve, 64, river.width * 0.55, 6, false);
+        const tubeMat = new THREE.MeshStandardMaterial({
+          color: river.color,
+          roughness: 0.25,
+          metalness: 0.15
+        });
+        const mesh = new THREE.Mesh(tubeGeo, tubeMat);
+        mesh.scale.y = 0.25; // Dẹt thành dải nước
+        mesh.position.y = 1.9;
+        mesh.userData = { type: "song", data: river };
+        layers.rivers.add(mesh);
+        interactiveObjects.push(mesh);
+        riverMeshes.push({ mesh, river, curve });
+
+        if (river.id === "huyen-thuy") {
+          huyenThuyMesh = mesh;
+        }
+
+        // Nhãn tên sông ở điểm giữa
+        const mid = curve.getPoint(0.5);
+        const rLabel = createTextSprite(river.ten, {
+          fontSize: 20,
+          color: "#bfefff",
+          borderColor: river.color,
+          scale: 4.8,
+          minDist: 15,
+          maxDist: 230
+        });
+        rLabel.position.set(mid.x, 4.8, mid.z);
+        layers.rivers.add(rLabel);
+      });
+
+      // Điểm đặc biệt trên sông: Bến Long Môn Độ & Tam Hiệp Ghềnh
+      DATA.diem_dac_biet.slice(1).forEach((d) => {
+        const marker = new THREE.Mesh(
+          new THREE.OctahedronGeometry(1.4, 0),
+          new THREE.MeshStandardMaterial({ color: 0x00e5ff, flatShading: true })
+        );
+        marker.position.set(d.x, 4.0, d.z);
+        marker.userData = { type: "diem_dac_biet", data: d };
+        layers.rivers.add(marker);
+        interactiveObjects.push(marker);
+
+        const lbl = createTextSprite(d.ten, {
+          fontSize: 19,
+          color: "#9ef0ff",
+          borderColor: "#00e5ff",
+          scale: 4.2,
+          minDist: 10,
+          maxDist: 160
+        });
+        lbl.position.set(d.x, 6.6, d.z);
+        layers.rivers.add(lbl);
+      });
+
+      // Trường Thành chạy dọc theo sống đồi Huyền Sóc Châu
+      const wallPts = [
+        [-27, -72], [-18, -73], [-9, -74], [0, -74], [9, -74], [18, -72], [27, -70]
+      ];
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x8d8278, roughness: 0.85, flatShading: true });
+      for (let i = 0; i < wallPts.length - 1; i++) {
+        const [x1, z1] = wallPts[i];
+        const [x2, z2] = wallPts[i + 1];
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const seg = new THREE.Mesh(new THREE.BoxGeometry(len, 2.8, 1.4), wallMat);
+        seg.position.set((x1 + x2) / 2, 6.2, (z1 + z2) / 2);
+        seg.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+        layers.passes.add(seg);
+
+        // Chòi canh Trường Thành
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.0, 2.2), wallMat);
+        tower.position.set(x1, 6.8, z1);
+        layers.passes.add(tower);
+      }
+      const wallLbl = createTextSprite("TRƯỜNG THÀNH HUYỀN SÓC", {
+        fontSize: 20,
+        color: "#e6dcd2",
+        borderColor: "#a89f91",
+        scale: 4.6,
+        minDist: 15,
+        maxDist: 220
+      });
+      wallLbl.position.set(-14, 10.5, -74);
+      layers.passes.add(wallLbl);
+    }
+
+    /* =========================================================================
+       PHẦN 6: TẠO MARKER CHO KINH THÀNH THIÊN ĐÔ, 3 PHỦ, 4 QUAN ẢI, 23 TRẤN, 31 HUYỆN
+       ========================================================================= */
+    function buildSettlements() {
+      // 1. KINH ĐÔ & 3 PHỦ ĐẶC BIỆT
+      DATA.phu_va_kinh_do.forEach((phu) => {
+        const group = new THREE.Group();
+        group.position.set(phu.x, 2.6, phu.z);
+
+        if (phu.id === "thien-do-phu") {
+          // Kinh thành Thiên Đô: Cụm công trình lớn nhất có tường thành bao quanh & 6 khu nội thành
+          const outerWall = new THREE.Mesh(
+            new THREE.BoxGeometry(13, 1.8, 13),
+            new THREE.MeshStandardMaterial({ color: 0x7c3f48, flatShading: true })
+          );
+          outerWall.position.y = 0.9;
+          group.add(outerWall);
+
+          // Điện chính Thừa Thiên Cung ở trung tâm
+          const palaceBase = new THREE.Mesh(
+            new THREE.BoxGeometry(5.2, 2.6, 3.8),
+            new THREE.MeshStandardMaterial({ color: 0xc93b4b, flatShading: true })
+          );
+          palaceBase.position.set(0, 2.4, -1.5);
+          group.add(palaceBase);
+
+          const palaceRoof = new THREE.Mesh(
+            new THREE.ConeGeometry(4.4, 2.4, 4),
+            new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 0.4, roughness: 0.3, flatShading: true })
+          );
+          palaceRoof.rotation.y = Math.PI / 4;
+          palaceRoof.position.set(0, 4.8, -1.5);
+          group.add(palaceRoof);
+
+          // 6 Khu nội thành hiển thị khi zoom gần vào Thiên Đô
+          phu.khu_noi_thanh.forEach((khu) => {
+            const subMesh = new THREE.Mesh(
+              new THREE.BoxGeometry(2.0, 2.2, 2.0),
+              new THREE.MeshStandardMaterial({ color: khu.color, flatShading: true })
+            );
+            subMesh.position.set(khu.dx, 2.0, khu.dz);
+            subMesh.userData = {
+              type: "khu_noi_thanh",
+              data: {
+                ten: khu.ten,
+                cap: "Khu trọng yếu thuộc Kinh thành Thiên Đô",
+                chau_id: "hoang-ky",
+                nguoi_dung_dau: "Phủ Doãn Thiên Đô & Lục Bộ quản hạt",
+                vai_tro: khu.mo_ta,
+                mo_ta: khu.mo_ta
+              }
+            };
+            group.add(subMesh);
+            interactiveObjects.push(subMesh);
+
+            const subLbl = createTextSprite(khu.ten, {
+              fontSize: 18,
+              color: "#ffffff",
+              bgColor: "rgba(30, 10, 15, 0.9)",
+              borderColor: khu.color,
+              scale: 3.4,
+              minDist: 5,
+              maxDist: 95
+            });
+            subLbl.position.set(khu.dx, 4.4, khu.dz);
+            group.add(subLbl);
+          });
+
+          outerWall.userData = { type: "phu", data: phu };
+          palaceBase.userData = { type: "phu", data: phu };
+          interactiveObjects.push(outerWall, palaceBase);
+        } else {
+          // Đô Hộ Phủ & Kinh đô phụ Thanh Lạc: Dinh thự & Cờ hiệu vàng kim
+          const keep = new THREE.Mesh(
+            new THREE.BoxGeometry(4.2, 3.0, 4.2),
+            new THREE.MeshStandardMaterial({ color: 0xb83342, flatShading: true })
+          );
+          keep.position.y = 1.5;
+          const roof = new THREE.Mesh(
+            new THREE.ConeGeometry(3.8, 2.2, 4),
+            new THREE.MeshStandardMaterial({ color: 0xffd700, flatShading: true })
+          );
+          roof.rotation.y = Math.PI / 4;
+          roof.position.y = 4.0;
+          group.add(keep, roof);
+
+          keep.userData = { type: "phu", data: phu };
+          roof.userData = { type: "phu", data: phu };
+          interactiveObjects.push(keep, roof);
+        }
+
+        const lbl = createTextSprite("★ " + phu.ten, {
+          fontSize: 24,
+          color: "#ffd700",
+          bgColor: "rgba(40, 10, 15, 0.92)",
+          borderColor: "#ffd700",
+          scale: 6.2,
+          minDist: 10,
+          maxDist: 380
+        });
+        lbl.position.set(0, 8.2, 0);
+        group.add(lbl);
+
+        layers.prefectures.add(group);
+      });
+
+      // 2. BỐN QUAN ẢI LỚN (Biểu tượng cổng thành đôi to)
+      DATA.quan_ai.forEach((ai) => {
+        const g = new THREE.Group();
+        const chau = DATA.chau.find((c) => c.id === ai.chau_id);
+        const h = chau ? chau.baseHeight + 1.5 : 3.5;
+        g.position.set(ai.x, h, ai.z);
+        g.rotation.y = ai.rotationY || 0;
+
+        const matGate = new THREE.MeshStandardMaterial({ color: 0xd9383a, flatShading: true });
+        const matRoof = new THREE.MeshStandardMaterial({ color: 0xffb703, flatShading: true });
+
+        const leftTower = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.2, 2.2), matGate);
+        leftTower.position.set(-2.2, 2.1, 0);
+        const rightTower = new THREE.Mesh(new THREE.BoxGeometry(2.2, 4.2, 2.2), matGate);
+        rightTower.position.set(2.2, 2.1, 0);
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.4, 2.0), matRoof);
+        bridge.position.set(0, 4.2, 0);
+
+        g.add(leftTower, rightTower, bridge);
+        [leftTower, rightTower, bridge].forEach((m) => {
+          m.userData = { type: "quan_ai", data: ai };
+          interactiveObjects.push(m);
+        });
+
+        const lbl = createTextSprite("⛩ " + ai.ten, {
+          fontSize: 23,
+          color: "#ffb4a2",
+          bgColor: "rgba(50, 12, 14, 0.92)",
+          borderColor: "#ff5252",
+          scale: 5.6,
+          minDist: 10,
+          maxDist: 340
+        });
+        lbl.position.set(0, 7.2, 0);
+        g.add(lbl);
+
+        layers.passes.add(g);
+      });
+
+      // 3. 23 TRẤN (Biểu tượng thành nhỏ màu xanh lam ngọc)
+      DATA.tran.forEach((tr) => {
+        const g = new THREE.Group();
+        const chau = DATA.chau.find((c) => c.id === tr.chau_id);
+        const h = chau ? chau.baseHeight + 0.8 : 2.5;
+        g.position.set(tr.x, h, tr.z);
+
+        const base = new THREE.Mesh(
+          new THREE.BoxGeometry(2.5, 2.2, 2.5),
+          new THREE.MeshStandardMaterial({ color: 0x3a9ad9, flatShading: true })
+        );
+        base.position.y = 1.1;
+        const roof = new THREE.Mesh(
+          new THREE.ConeGeometry(2.1, 1.4, 4),
+          new THREE.MeshStandardMaterial({ color: 0x90e0ef, flatShading: true })
+        );
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 2.8;
+
+        g.add(base, roof);
+        base.userData = { type: "tran", data: tr };
+        roof.userData = { type: "tran", data: tr };
+        interactiveObjects.push(base, roof);
+
+        const lbl = createTextSprite(tr.ten, {
+          fontSize: 20,
+          color: "#d8f3ff",
+          borderColor: "#4da6ff",
+          scale: 4.5,
+          minDist: 8,
+          maxDist: 210
+        });
+        lbl.position.set(0, 4.9, 0);
+        g.add(lbl);
+
+        layers.towns.add(g);
+      });
+
+      // 4. 31 HUYỆN (Chấm trụ tròn nhỏ, hiện tên khi zoom gần)
+      DATA.huyen.forEach((hu) => {
+        const g = new THREE.Group();
+        const chau = DATA.chau.find((c) => c.id === hu.chau_id);
+        const h = chau ? chau.baseHeight + 0.6 : 2.2;
+        g.position.set(hu.x, h, hu.z);
+
+        const dot = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.1, 1.3, 1.4, 10),
+          new THREE.MeshStandardMaterial({ color: 0xfff3d1, flatShading: true })
+        );
+        dot.position.y = 0.7;
+        dot.userData = { type: "huyen", data: hu };
+        g.add(dot);
+        interactiveObjects.push(dot);
+
+        const lbl = createTextSprite(hu.ten.replace("Huyện ", ""), {
+          fontSize: 18,
+          color: "#fff8e7",
+          borderColor: "#cbb89d",
+          scale: 3.6,
+          minDist: 5,
+          maxDist: 145
+        });
+        lbl.position.set(0, 3.0, 0);
+        g.add(lbl);
+
+        layers.counties.add(g);
+      });
+
+      // 5. 4 THỔ TY Ở VÂN LĨNH CHÂU (4 điểm nhỏ riêng hình thoi tím cam)
+      DATA.tho_ty.forEach((tt) => {
+        const g = new THREE.Group();
+        g.position.set(tt.x, 5.5, tt.z);
+
+        const mesh = new THREE.Mesh(
+          new THREE.OctahedronGeometry(1.3, 0),
+          new THREE.MeshStandardMaterial({ color: 0xf77f00, flatShading: true })
+        );
+        mesh.position.y = 1.0;
+        mesh.userData = { type: "tho_ty", data: tt };
+        g.add(mesh);
+        interactiveObjects.push(mesh);
+
+        const lbl = createTextSprite(tt.ten, {
+          fontSize: 18,
+          color: "#ffe5b4",
+          borderColor: "#f77f00",
+          scale: 3.8,
+          minDist: 5,
+          maxDist: 155
+        });
+        lbl.position.set(0, 3.2, 0);
+        g.add(lbl);
+
+        layers.counties.add(g);
+      });
+    }
+
+    /* =========================================================================
+       PHẦN 7: TẠO 3 TUYẾN CHIẾN LƯỢC (LƯƠNG - TIỀN - NGỰA) CÓ MŨI TÊN CHUYỂN ĐỘNG
+       ========================================================================= */
+    function buildStrategicRoutes() {
+      function addCurveWithArrows(ptsArray, colorHex, targetGroup, routeData) {
+        const vecs = ptsArray.map(([x, z]) => new THREE.Vector3(x, 6.2, z));
+        const curve = new THREE.CatmullRomCurve3(vecs);
+        const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.45, 6, false);
+        const tubeMat = new THREE.MeshBasicMaterial({ color: colorHex });
+        const tube = new THREE.Mesh(tubeGeo, tubeMat);
+        tube.userData = { type: "tuyen", data: routeData };
+        targetGroup.add(tube);
+        interactiveObjects.push(tube);
+
+        // Tạo các mũi tên nón chạy dọc theo đường cong
+        const arrowCount = 5;
+        for (let i = 0; i < arrowCount; i++) {
+          const coneGeo = new THREE.ConeGeometry(1.15, 2.8, 8);
+          coneGeo.rotateX(Math.PI / 2);
+          const coneMat = new THREE.MeshBasicMaterial({ color: colorHex });
+          const arrow = new THREE.Mesh(coneGeo, coneMat);
+          targetGroup.add(arrow);
+          animatedArrows.push({
+            mesh: arrow,
+            curve,
+            offset: i / arrowCount,
+            speed: 0.0022
+          });
+        }
+      }
+
+      DATA.tuyen_chien_luoc.forEach((route) => {
+        const grp = layers[route.id];
+        if (route.waypoints) {
+          addCurveWithArrows(route.waypoints, route.color, grp, route);
+        } else if (route.branches) {
+          route.branches.forEach((b) => addCurveWithArrows(b, route.color, grp, route));
+        }
+      });
+    }
+
+    /* =========================================================================
+       PHẦN 8: UI TƯƠNG TÁC, BẢNG THÔNG TIN, CHẾ ĐỘ XEM & CÔNG TẮC MÙA
+       ========================================================================= */
+    const infoPanel = document.getElementById("info-panel");
+    const infoContent = document.getElementById("info-content");
+    const tooltip = document.getElementById("hover-tooltip");
+
+    function getChauName(chauId) {
+      const c = DATA.chau.find((item) => item.id === chauId);
+      return c ? c.ten : "Trực thuộc Trung ương";
+    }
+
+    function showInfoPanel(type, item) {
+      infoPanel.classList.remove("hidden");
+      let badge = "";
+      let leader = item.nguoi_dung_dau || "";
+      let terrain = item.dia_hinh || "";
+      let role = item.vai_tro || "";
+      let chauName = item.chau_id ? getChauName(item.chau_id) : item.ten;
+      let desc = item.mo_ta || "";
+      let statsHtml = "";
+      let subItemsHtml = "";
+
+      if (type === "chau") {
+        badge = `Châu (${item.huong})`;
+        const dsHuyen = DATA.huyen.filter((h) => h.chau_id === item.id);
+        const dsTran = DATA.tran.filter((t) => t.chau_id === item.id);
+        const dsAi = DATA.quan_ai.filter((a) => a.chau_id === item.id);
+
+        subItemsHtml = `
+          <div class="sub-list-box">
+            <div class="sub-list-title">Trấn trực thuộc (${dsTran.length}):</div>
+            <div class="sub-chips">
+              ${dsTran.map((t) => `<span class="sub-chip" onclick="focusOnPoint(${t.x}, ${t.z}, 'tran', '${t.id}')">⚔ ${t.ten}</span>`).join("")}
+            </div>
+          </div>
+          <div class="sub-list-box">
+            <div class="sub-list-title">Huyện trực thuộc (${dsHuyen.length}):</div>
+            <div class="sub-chips">
+              ${dsHuyen.map((h) => `<span class="sub-chip" onclick="focusOnPoint(${h.x}, ${h.z}, 'huyen', '${h.id}')">• ${h.ten}</span>`).join("")}
+            </div>
+          </div>
+          ${dsAi.length ? `
+          <div class="sub-list-box">
+            <div class="sub-list-title">Quan ải trấn giữ:</div>
+            <div class="sub-chips">
+              ${dsAi.map((a) => `<span class="sub-chip" onclick="focusOnPoint(${a.x}, ${a.z}, 'quan_ai', '${a.id}')">⛩ ${a.ten}</span>`).join("")}
+            </div>
+          </div>` : ""}
+        `;
+      } else if (type === "phu") {
+        badge = item.cap;
+        const cObj = DATA.chau.find((c) => c.id === item.chau_id);
+        terrain = cObj ? cObj.dia_hinh : "Đô thành";
+        if (item.khu_noi_thanh) {
+          subItemsHtml = `
+            <div class="sub-list-box">
+              <div class="sub-list-title">6 Khu vực trong Kinh thành Thiên Đô:</div>
+              <div class="sub-chips">
+                ${item.khu_noi_thanh.map((k) => `<span class="sub-chip" onclick="focusOnPoint(${k.dx}, ${k.dz})">🏛 ${k.ten}</span>`).join("")}
+              </div>
+            </div>
+          `;
+        }
+      } else if (type === "quan_ai") {
+        badge = "Quan Ải Trọng Yếu";
+        const cObj = DATA.chau.find((c) => c.id === item.chau_id);
+        terrain = cObj ? cObj.dia_hinh : "Hiểm địa";
+      } else if (type === "tran") {
+        badge = "Cấp Trấn (Quân sự & Thương mại)";
+        leader = `Trấn tướng ${item.ten}`;
+        const cObj = DATA.chau.find((c) => c.id === item.chau_id);
+        terrain = cObj ? cObj.dia_hinh : "";
+        desc = `${item.ten} trực thuộc ${chauName}, do Trấn tướng cai quản, vừa có quân đồn trú vừa là tụ điểm giao thương.`;
+      } else if (type === "huyen") {
+        badge = "Cấp Huyện";
+        leader = `Tri huyện ${item.ten}`;
+        const cObj = DATA.chau.find((c) => c.id === item.chau_id);
+        terrain = cObj ? cObj.dia_hinh : "";
+        role = "Sản xuất nông nghiệp, thu tô thuế và quản lý hộ tịch địa phương";
+        desc = `${item.ten} thuộc ${chauName}, là đơn vị hành chính cơ sở đóng góp nhân lực và thuế khóa cho Quốc Khố.`;
+      } else if (type === "tho_ty") {
+        badge = "Lãnh Địa Thổ Ty Tự Trị";
+        leader = `Thổ Ty ${item.ten}`;
+        terrain = "Rừng mây núi cao Vân Lĩnh";
+        role = "Bộ tộc tự trị vùng biên viễn phía Nam";
+        desc = `${item.ten} thuộc Vân Lĩnh Châu, do thủ lĩnh dân tộc bản địa tự trị, cống nạp dược liệu và lâm sản cho triều đình.`;
+      } else if (type === "song" || type === "diem_dac_biet" || type === "tuyen" || type === "khu_noi_thanh") {
+        badge = item.cap || item.loai || "Thủy Hệ & Tuyến Chiến Lược";
+        leader = item.nguoi_dung_dau || "Bộ Binh & Bộ Hộ điều phối";
+        terrain = "Thủy đạo / Tuyến huyết mạch";
+        role = item.vai_tro || item.mo_ta;
+      }
+
+      if (item.dan_so !== undefined) {
+        statsHtml = `
+          <div class="stats-box">
+            <div class="stats-title">
+              <span>Sổ Bộ Quốc Khố</span>
+              <span class="stats-sample-tag">* Số liệu mẫu</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <span>Dân số (dan_so)</span>
+                <strong>${item.dan_so.toLocaleString("vi-VN")} người</strong>
+              </div>
+              <div class="stat-card">
+                <span>Thuế nộp (thue_nop)</span>
+                <strong style="color:#ffd147">${item.thue_nop.toLocaleString("vi-VN")} lượng</strong>
+              </div>
+              <div class="stat-card">
+                <span>Quân số (quan_so)</span>
+                <strong style="color:#70b5ff">${item.quan_so.toLocaleString("vi-VN")} quân</strong>
+              </div>
+              <div class="stat-card">
+                <span>Bất mãn (muc_bat_man)</span>
+                <strong style="color:${item.muc_bat_man > 20 ? '#ff6b6b' : '#2ecc71'}">${item.muc_bat_man}%</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      infoContent.innerHTML = `
+        <span class="info-badge">${badge}</span>
+        <div class="info-name">${item.ten}</div>
+        <div class="info-grid">
+          <span class="info-label">Thuộc Châu:</span>
+          <span class="info-val">${chauName}</span>
+          ${leader ? `<span class="info-label">Đứng đầu:</span><span class="info-val">${leader}</span>` : ""}
+          ${terrain ? `<span class="info-label">Địa hình:</span><span class="info-val">${terrain}</span>` : ""}
+          ${role ? `<span class="info-label">Vai trò:</span><span class="info-val">${role}</span>` : ""}
+        </div>
+        <div class="info-desc">${desc}</div>
+        ${statsHtml}
+        ${subItemsHtml}
+      `;
+    }
+
+    // Hàm zoom camera tới điểm được chọn
+    window.focusOnPoint = function(x, z, type, id) {
+      controls.target.set(x, 0, z);
+      camera.position.set(x, 45, z + 52);
+      if (type && id) {
+        const list = DATA[type] || [];
+        const found = list.find((it) => it.id === id);
+        if (found) showInfoPanel(type, found);
+      }
+    };
+
+    document.getElementById("btn-close-info").addEventListener("click", () => {
+      infoPanel.classList.add("hidden");
+    });
+
+    document.getElementById("btn-reset-cam").addEventListener("click", () => {
+      controls.target.set(0, 0, 0);
+      camera.position.copy(INITIAL_CAM_POS);
+    });
+
+    // Bật/tắt các lớp hiển thị
+    document.querySelectorAll(".layer-list input[type=checkbox]").forEach((cb) => {
+      cb.addEventListener("change", (e) => {
+        const layerKey = e.target.getAttribute("data-layer");
+        if (layers[layerKey]) {
+          layers[layerKey].visible = e.target.checked;
+        }
+      });
+    });
+
+    // Chuyển đổi Chế độ xem: Địa hình / Hành chính / Quân sự
+    let currentViewMode = "terrain";
+    document.querySelectorAll("#mode-group .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mode-group .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentViewMode = btn.getAttribute("data-mode");
+        applyViewModeAndSeason();
+      });
+    });
+
+    // Công tắc Mùa: Xuân / Hạ / Thu / Đông
+    let currentSeason = "xuan";
+    const winterBanner = document.getElementById("winter-banner");
+    document.querySelectorAll("#season-group .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#season-group .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentSeason = btn.getAttribute("data-season");
+        applyViewModeAndSeason();
+      });
+    });
+
+    function applyViewModeAndSeason() {
+      const isWinter = currentSeason === "dong";
+      winterBanner.classList.toggle("visible", isWinter);
+
+      // Đổi màu sông Huyền Thủy khi mùa Đông đóng băng
+      if (huyenThuyMesh) {
+        huyenThuyMesh.material.color.set(isWinter ? "#e0faff" : "#4eb3d3");
+        huyenThuyMesh.userData.data.ten = isWinter
+          ? "Huyền Thủy (ĐÃ ĐÓNG BĂNG - Kỵ binh vượt được)"
+          : "Huyền Thủy";
+      }
+
+      // Đổi màu địa hình theo chế độ xem & mùa
+      const seasonTint = {
+        xuan: new THREE.Color(0xffffff),
+        ha: new THREE.Color(0xfff5d6),
+        thu: new THREE.Color(0xffdfc2),
+        dong: new THREE.Color(0xdbeeff)
+      }[currentSeason];
+
+      provinceTileMeshes.forEach(({ mesh, chau }) => {
+        if (currentViewMode === "admin") {
+          mesh.material.vertexColors = false;
+          mesh.material.color.set(chau.borderColor).multiplyScalar(0.75);
+        } else if (currentViewMode === "military") {
+          mesh.material.vertexColors = false;
+          mesh.material.color.set(0x283038);
+        } else {
+          mesh.material.vertexColors = true;
+          mesh.material.color.copy(seasonTint);
+        }
+        mesh.material.needsUpdate = true;
+      });
+
+      // Chế độ Quân sự: làm nổi bật Trấn, Quan ải và 3 Tuyến chiến lược
+      const isMil = currentViewMode === "military";
+      layers.counties.visible = !isMil && document.querySelector('input[data-layer="counties"]').checked;
+      layers.towns.scale.setScalar(isMil ? 1.15 : 1.0);
+    }
+
+    /* =========================================================================
+       PHẦN 9: RAYCASTER (CLICK & HOVER TRÊN BẢN ĐỒ 3D)
+       ========================================================================= */
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    window.addEventListener("pointerdown", (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (e.target !== renderer.domElement) {
+        tooltip.style.display = "none";
+        return;
+      }
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+
+      const hits = raycaster.intersectObjects(interactiveObjects, false);
+      const hit = hits.find((h) => h.object.visible && h.object.parent && h.object.parent.visible !== false);
+
+      if (hit && hit.object.userData && hit.object.userData.data) {
+        const d = hit.object.userData.data;
+        tooltip.style.display = "block";
+        tooltip.style.left = e.clientX + 14 + "px";
+        tooltip.style.top = e.clientY + 14 + "px";
+        tooltip.textContent = d.ten;
+        document.body.style.cursor = "pointer";
+      } else {
+        tooltip.style.display = "none";
+        document.body.style.cursor = "default";
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (e.target !== renderer.domElement) return;
+      const moveDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (moveDist > 6) return; // Đang kéo xoay camera chứ không phải click
+
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+
+      const hits = raycaster.intersectObjects(interactiveObjects, false);
+      // Ưu tiên chọn marker công trình trước khi chọn nền Châu
+      const sortedHits = hits.sort((a, b) => {
+        const pa = a.object.userData.type === "chau" ? 1 : 0;
+        const pb = b.object.userData.type === "chau" ? 1 : 0;
+        return pa - pb;
+      });
+      const hit = sortedHits.find((h) => h.object.visible);
+      if (hit && hit.object.userData && hit.object.userData.data) {
+        showInfoPanel(hit.object.userData.type, hit.object.userData.data);
+      }
+    });
+
+    /* =========================================================================
+       PHẦN 10: MINIMAP 2D & VÒNG LẶP ANIMATION
+       ========================================================================= */
+    const minimapCanvas = document.getElementById("minimap-canvas");
+    const mCtx = minimapCanvas.getContext("2d");
+
+    function drawMinimap() {
+      const w = minimapCanvas.width;
+      const h = minimapCanvas.height;
+      mCtx.clearRect(0, 0, w, h);
+
+      // Biển Đông bên phải minimap
+      mCtx.fillStyle = "#123e59";
+      mCtx.fillRect(w * 0.78, 0, w * 0.22, h);
+
+      const scale = 0.36;
+      const cx = w / 2 - 4;
+      const cy = h / 2;
+
+      // Vẽ 9 Châu hình chữ thập
+      DATA.chau.forEach((c) => {
+        const x = cx + c.gridX * TILE_SIZE * scale - (TILE_SIZE * scale) / 2;
+        const y = cy + c.gridZ * TILE_SIZE * scale - (TILE_SIZE * scale) / 2;
+        const s = TILE_SIZE * scale - 2;
+        mCtx.fillStyle = c.color;
+        mCtx.fillRect(x, y, s, s);
+        mCtx.strokeStyle = c.borderColor;
+        mCtx.lineWidth = 1;
+        mCtx.strokeRect(x, y, s, s);
+      });
+
+      // Vẽ tâm nhìn Camera (Target)
+      const tx = cx + controls.target.x * scale;
+      const tz = cy + controls.target.z * scale;
+      mCtx.strokeStyle = "#ff4d4d";
+      mCtx.lineWidth = 2;
+      mCtx.beginPath();
+      mCtx.arc(tx, tz, 7, 0, Math.PI * 2);
+      mCtx.stroke();
+
+      // Vẽ vị trí Camera
+      const camX = cx + camera.position.x * scale;
+      const camZ = cy + camera.position.z * scale;
+      mCtx.fillStyle = "#ffd700";
+      mCtx.beginPath();
+      mCtx.arc(Math.max(4, Math.min(w - 4, camX)), Math.max(4, Math.min(h - 4, camZ)), 3.5, 0, Math.PI * 2);
+      mCtx.fill();
+    }
+
+    // Click lên minimap để di chuyển nhanh camera tới vùng đó
+    minimapCanvas.addEventListener("pointerdown", (e) => {
+      const rect = minimapCanvas.getBoundingClientRect();
+      const mx = ((e.clientX - rect.left) / rect.width) * minimapCanvas.width;
+      const my = ((e.clientY - rect.top) / rect.height) * minimapCanvas.height;
+      const scale = 0.36;
+      const worldX = (mx - (minimapCanvas.width / 2 - 4)) / scale;
+      const worldZ = (my - minimapCanvas.height / 2) / scale;
+      controls.target.set(worldX, 0, worldZ);
+      camera.position.set(worldX, 95, worldZ + 95);
+    });
+
+    // Khởi tạo toàn bộ bản đồ
+    document.getElementById("ui-nation-title").textContent = `ĐỒ BẢN 3D · ${DATA.ten_quoc_gia.toUpperCase()}`;
+    buildTerrainAndBorders();
+    buildRiversAndGreatWall();
+    buildSettlements();
+    buildStrategicRoutes();
+    // Mặc định mở thông tin Hoàng Kỳ Châu khi mới vào
+    showInfoPanel("chau", DATA.chau[0]);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+
+      // Chuyển động mũi tên trên 3 tuyến Lương - Tiền - Ngựa
+      animatedArrows.forEach((item) => {
+        item.offset = (item.offset + item.speed) % 1;
+        const pt = item.curve.getPointAt(item.offset);
+        const tangent = item.curve.getTangentAt(item.offset);
+        item.mesh.position.copy(pt);
+        item.mesh.lookAt(pt.clone().add(tangent));
+      });
+
+      // Ẩn/hiện nhãn chữ theo khoảng cách camera (LOD) để không rối mắt
+      const camDist = camera.position.distanceTo(controls.target);
+      labelSprites.forEach(({ sprite, minDist, maxDist }) => {
+        sprite.visible = camDist >= minDist && camDist <= maxDist;
+      });
+
+      drawMinimap();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
