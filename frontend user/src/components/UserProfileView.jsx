@@ -277,6 +277,7 @@ export default function UserProfileView({ loggedInUser, onLogout }) {
   const isEmperor =
     role.id === 'hoang-de' ||
     initialProfile.role === 'hoang-de' ||
+    (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('hoangde')) ||
     (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('hoang-de')) ||
     (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('admin')) ||
     (initialProfile.rank_title && /thiên tử|hoàng đế|cửu ngũ/i.test(initialProfile.rank_title))
@@ -391,6 +392,7 @@ export default function UserProfileView({ loggedInUser, onLogout }) {
           const freshIsEmperor =
             isEmperor ||
             fresh.role === 'hoang-de' ||
+            (fresh.username && String(fresh.username).toLowerCase().includes('hoangde')) ||
             (fresh.username && String(fresh.username).toLowerCase().includes('hoang-de')) ||
             (fresh.username && String(fresh.username).toLowerCase().includes('admin')) ||
             (fresh.rank_title && /thiên tử|hoàng đế|cửu ngũ/i.test(fresh.rank_title))

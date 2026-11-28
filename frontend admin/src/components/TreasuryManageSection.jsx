@@ -155,9 +155,14 @@ export function isEmperorProfile(p) {
   return (
     role === 'hoang-de' ||
     username === 'hoangde' ||
+    username.includes('hoangde') ||
     username.includes('hoang-de') ||
+    username.includes('vua') ||
     displayName.includes('hoàng đế') ||
+    displayName.includes('hoàng thượng') ||
     displayName === 'hoangde' ||
+    displayName.includes('hoangde') ||
+    displayName.includes('vua') ||
     rank.includes('thiên tử') ||
     rank.includes('hoàng đế') ||
     rank.includes('cửu ngũ')
@@ -571,7 +576,18 @@ export default function TreasuryManageSection({
   // =========================================================
   const emperorProfile =
     profiles.find((p) => isEmperorProfile(p)) ||
+    profiles.find((p) => {
+      return withdrawalPetitions.some((pet) => {
+        try {
+          const parsed = JSON.parse(pet.content)
+          return parsed.emperor_username === p.username
+        } catch {
+          return pet.author_name === p.username || pet.author_name === p.display_name
+        }
+      })
+    }) ||
     profiles.find((p) => p.role === 'hoang-de') ||
+    profiles.find((p) => String(p.username || '').toLowerCase().includes('hoangde')) ||
     profiles.find((p) => String(p.username || '').toLowerCase().includes('hoang-de'))
 
   // Hoàng đế hoàn toàn không phải đóng thuế (Vua miễn thuế toàn triều).
@@ -793,7 +809,22 @@ export default function TreasuryManageSection({
 
   // Admin duyệt đơn rút tiền của Hoàng Đế
   const handleApproveWithdrawalPetition = async (petition) => {
-    if (!emperorProfile) {
+    let targetEmperor = emperorProfile
+    if (!targetEmperor && petition) {
+      try {
+        const parsed = JSON.parse(petition.content)
+        if (parsed.emperor_username) {
+          targetEmperor = profiles.find((p) => p.username === parsed.emperor_username)
+        }
+      } catch {}
+      if (!targetEmperor) {
+        targetEmperor = profiles.find(
+          (p) => p.username === petition.author_name || p.display_name === petition.author_name
+        )
+      }
+    }
+
+    if (!targetEmperor) {
       setFeedbackMsg({
         type: 'error',
         text: 'Chưa có tài khoản Hoàng Đế (Vua) trên hệ thống để chuyển tiền vào!',
@@ -805,14 +836,14 @@ export default function TreasuryManageSection({
     try {
       const res = await approveWithdrawalPetition({
         petition,
-        emperorProfile,
+        emperorProfile: targetEmperor,
         adminUser: currentAdmin,
       })
       onActivityLogged?.()
       await loadTreasuryData()
       setFeedbackMsg({
         type: 'success',
-        text: `Đã phê chuẩn đơn của Hoàng Đế: Chuyển thẳng +${res.grantedAmount.toLocaleString()} lượng vào tài khoản ${emperorProfile.display_name || emperorProfile.username}! (Số dư mới của Hoàng Đế: ${res.nextSilver.toLocaleString()} lượng)`,
+        text: `Đã phê chuẩn đơn của Hoàng Đế: Chuyển thẳng +${res.grantedAmount.toLocaleString()} lượng vào tài khoản ${targetEmperor.display_name || targetEmperor.username}! (Số dư mới của Hoàng Đế: ${res.nextSilver.toLocaleString()} lượng)`,
       })
     } catch (err) {
       setFeedbackMsg({ type: 'error', text: `Lỗi phê chuẩn đơn: ${err.message}` })

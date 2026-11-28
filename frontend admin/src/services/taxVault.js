@@ -156,7 +156,28 @@ export async function approveWithdrawalPetition({
   if (!petition || petition.status !== 'pending') {
     throw new Error('Đơn này không ở trạng thái chờ duyệt.')
   }
-  if (!emperorProfile || !emperorProfile.id) {
+
+  let targetEmp = emperorProfile
+  if (!targetEmp || !targetEmp.id) {
+    let empUname = ''
+    try {
+      const parsed = JSON.parse(petition.content)
+      empUname = parsed.emperor_username
+    } catch {}
+    if (!empUname) empUname = petition.author_name
+
+    if (empUname) {
+      const rows = await supabaseFetch('profiles', {
+        method: 'GET',
+        query: `username=eq.${encodeURIComponent(empUname)}&select=*`,
+      })
+      if (Array.isArray(rows) && rows.length > 0) {
+        targetEmp = rows[0]
+      }
+    }
+  }
+
+  if (!targetEmp || !targetEmp.id) {
     throw new Error('Không tìm thấy tài khoản Hoàng Đế trên hệ thống để chuyển tiền!')
   }
 
@@ -176,12 +197,12 @@ export async function approveWithdrawalPetition({
   }
 
   // 1. Chuyển tiền thẳng vào tài khoản của Hoàng Đế
-  const curSilver = Number(emperorProfile.silver_balance) || 0
+  const curSilver = Number(targetEmp.silver_balance) || 0
   const nextSilver = curSilver + amount
 
   await supabaseFetch('profiles', {
     method: 'PATCH',
-    query: `id=eq.${encodeURIComponent(emperorProfile.id)}`,
+    query: `id=eq.${encodeURIComponent(targetEmp.id)}`,
     body: { silver_balance: nextSilver },
   })
 

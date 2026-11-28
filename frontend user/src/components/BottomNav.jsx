@@ -170,6 +170,7 @@ export default function BottomNav({ activeTab = 'trang-chu', onChangeTab, logged
   const isEmperor =
     loggedInUser?.role?.id === 'hoang-de' ||
     loggedInUser?.profile?.role === 'hoang-de' ||
+    (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('hoangde')) ||
     (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('hoang-de')) ||
     (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('admin')) ||
     (loggedInUser?.profile?.rank_title && /thiên tử|hoàng đế|cửu ngũ/i.test(loggedInUser.profile.rank_title))
