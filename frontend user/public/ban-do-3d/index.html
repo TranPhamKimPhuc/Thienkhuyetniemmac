@@ -2136,6 +2136,26 @@
       camera.position.set(worldX, 95, worldZ + 95);
     });
 
+    // Nhận lệnh điều hướng tứ phương (ĐÔNG, TÂY, NAM, BẮC, TRUNG) từ trang chủ
+    window.addEventListener("message", (event) => {
+      if (!event.data || event.data.type !== "FOCUS_DIRECTION") return;
+      const dir = event.data.direction;
+      const dirMap = {
+        trung: { x: 0, z: 0, chauId: "hoang-ky" },
+        dong: { x: 85, z: 0, chauId: "tu-ho" },
+        tay: { x: -85, z: 0, chauId: "kim-ha" },
+        nam: { x: 0, z: 85, chauId: "chu-giang" },
+        bac: { x: 0, z: -85, chauId: "huyen-soc" }
+      };
+      const target = dirMap[dir];
+      if (target) {
+        controls.target.set(target.x, 0, target.z);
+        camera.position.set(target.x, 95, target.z + 105);
+        const foundChau = DATA.chau.find((c) => c.id === target.chauId);
+        if (foundChau) showInfoPanel("chau", foundChau);
+      }
+    });
+
     // Khởi tạo toàn bộ bản đồ
     document.getElementById("ui-nation-title").textContent = `ĐỒ BẢN 3D · ${DATA.ten_quoc_gia.toUpperCase()}`;
     buildTerrainAndBorders();

@@ -32,8 +32,8 @@ const PAGE_TITLES = {
   'huong-dan:luat-le': { title: 'Luật Lệ Triều Đình', sub: 'Quy củ Hoàng Triều · Gia quy box Roleplay & Góc hình phạt nghiêm minh' },
   'huong-dan:huong-dan-chi-tiet': { title: 'Hướng Dẫn & Cẩm Nang Kinh Tế', sub: 'Hướng dẫn giao dịch Ngân Khố, nộp bằng chứng role & đóng xu thuế đầu tháng' },
   'huong-dan:map': {
-    title: 'Bản Đồ (Map)',
-    sub: 'Bản đồ đang tu tạo, chớ động vào. Nay đang hoàn thành đồ bản, xin chư vị chớ vọng động, chớ tự tiện chạm vào nơi này.',
+    title: 'Đồ Bản Chiến Lược & Quốc Khố 3D',
+    sub: 'Cửu Châu Sơn Hà · 31 Huyện · 23 Trấn · 4 Quan Ải · Thủy Hệ & Tam Đại Tuyến Lương - Tiền - Ngựa',
   },
   'ngan-kho': { title: 'Ngân Khố', sub: 'Quốc Khố Triều Đình · Chuyển tiền, Điền sản, Xu thuế & Bảng Phú Hộ' },
   'ho-so': { title: 'Hồ Sơ', sub: 'Lorem ipsum dolor sit amet consectetur' },
@@ -99,6 +99,17 @@ function App() {
   // chỉ thoát khi thành viên đóng tab hoặc tải lại trang mới (F5 / Reload)
   const [loggedInUser, setLoggedInUser] = useState(null)
   const [hoveredMapDirId, setHoveredMapDirId] = useState(null)
+  const [showMapCards, setShowMapCards] = useState(false)
+
+  const handleFocusMapDirection = (dirId) => {
+    setShowMapCards(false)
+    setTimeout(() => {
+      const iframe = document.getElementById('dai-quoc-3d-map-iframe')
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'FOCUS_DIRECTION', direction: dirId }, '*')
+      }
+    }, 80)
+  }
 
   // Danh sách bài đăng thông báo từ Admin & bài thẻ tre dọc đang mở đọc
   const [announcements, setAnnouncements] = useState([])
@@ -429,54 +440,179 @@ function App() {
                   </div>
                 ) : activeTab === 'huong-dan:map' ? (
                   <div className="guscroll-open-body map-under-construction-wrapper">
+                    {/* Thanh điều hướng nhanh Tứ Phương & Chuyển đổi Thẻ / Bản đồ 3D */}
                     <div
-                      className={`hoso-strips-gallery ${hoveredMapDirId ? 'hoso-strips-gallery--has-focus' : ''}`}
-                      role="list"
-                      aria-label="Tứ Phương Đồ Bản: Đông, Tây, Nam, Bắc"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: '10px',
+                        marginBottom: '14px',
+                        padding: '10px 16px',
+                        background: 'linear-gradient(135deg, rgba(128, 48, 62, 0.85) 0%, rgba(78, 26, 36, 0.92) 100%)',
+                        border: '1px solid rgba(255, 228, 188, 0.55)',
+                        borderRadius: '12px',
+                        backdropFilter: 'blur(10px)',
+                      }}
                     >
-                      {MAP_DIRECTIONS.map((dir) => {
-                        const isFocused = hoveredMapDirId === dir.id
-                        return (
-                          <div
-                            key={dir.id}
-                            className={`hoso-strip-wrapper ${dir.staggerClass} ${isFocused ? 'hoso-strip-wrapper--focused' : ''}`}
-                            style={{ '--center-shift': dir.centerShift }}
-                            onMouseEnter={() => setHoveredMapDirId(dir.id)}
-                            onMouseLeave={() => setHoveredMapDirId(null)}
-                            role="listitem"
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#ffe4a8' }}>
+                          ✦ Tứ Phương Cửu Châu:
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleFocusMapDirection('trung')}
+                          style={{
+                            padding: '5px 12px',
+                            borderRadius: '16px',
+                            border: '1px solid #ffe4a8',
+                            background: 'rgba(255, 228, 168, 0.2)',
+                            color: '#fff',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          ★ Trung Tâm (Hoàng Kỳ)
+                        </button>
+                        {MAP_DIRECTIONS.map((d) => (
+                          <button
+                            key={d.id}
+                            type="button"
+                            onClick={() => handleFocusMapDirection(d.id)}
+                            style={{
+                              padding: '5px 12px',
+                              borderRadius: '16px',
+                              border: '1px solid rgba(255, 228, 188, 0.45)',
+                              background: 'rgba(34, 12, 18, 0.55)',
+                              color: '#fff8ee',
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
                           >
-                            <button
-                              type="button"
-                              className="hoso-strip-btn"
-                              onFocus={() => setHoveredMapDirId(dir.id)}
-                              onBlur={() => setHoveredMapDirId(null)}
-                              aria-label={dir.title}
-                            >
-                              <span className="hoso-card-top-rod" aria-hidden="true">
-                                <span className="hoso-card-rod-cap" />
-                                <span className="hoso-card-rod-bar" />
-                                <span className="hoso-card-rod-cap" />
-                              </span>
+                            Phương {d.title}
+                          </button>
+                        ))}
+                      </div>
 
-                              <img
-                                src={dir.cardImg}
-                                alt={dir.title}
-                                className="hoso-strip-art-img"
-                                draggable="false"
-                              />
-
-                              <span className="hoso-card-bottom-rod" aria-hidden="true">
-                                <span className="hoso-card-rod-cap" />
-                                <span className="hoso-card-rod-bar" />
-                                <span className="hoso-card-rod-cap" />
-                              </span>
-
-                              <span className="hoso-strip-below-name">{dir.title}</span>
-                            </button>
-                          </div>
-                        )
-                      })}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <button
+                          type="button"
+                          onClick={() => setShowMapCards((v) => !v)}
+                          style={{
+                            padding: '6px 14px',
+                            borderRadius: '16px',
+                            border: '1px solid rgba(255, 228, 188, 0.6)',
+                            background: showMapCards ? '#c93b4b' : 'rgba(40, 14, 20, 0.65)',
+                            color: '#fff',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {showMapCards ? '🗺 Xem Bản Đồ 3D' : '🎴 Xem 4 Thẻ ĐÔNG · TÂY · NAM · BẮC'}
+                        </button>
+                        <a
+                          href="/ban-do-3d/index.html"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            padding: '6px 14px',
+                            borderRadius: '16px',
+                            border: '1px solid #ffe4a8',
+                            background: 'linear-gradient(135deg, #c93b4b 0%, #87212d 100%)',
+                            color: '#fff',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            textDecoration: 'none',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                          }}
+                        >
+                          ⛶ Mở Toàn Màn Hình
+                        </a>
+                      </div>
                     </div>
+
+                    {showMapCards ? (
+                      <div
+                        className={`hoso-strips-gallery ${hoveredMapDirId ? 'hoso-strips-gallery--has-focus' : ''}`}
+                        role="list"
+                        aria-label="Tứ Phương Đồ Bản: Đông, Tây, Nam, Bắc"
+                      >
+                        {MAP_DIRECTIONS.map((dir) => {
+                          const isFocused = hoveredMapDirId === dir.id
+                          return (
+                            <div
+                              key={dir.id}
+                              className={`hoso-strip-wrapper ${dir.staggerClass} ${isFocused ? 'hoso-strip-wrapper--focused' : ''}`}
+                              style={{ '--center-shift': dir.centerShift }}
+                              onMouseEnter={() => setHoveredMapDirId(dir.id)}
+                              onMouseLeave={() => setHoveredMapDirId(null)}
+                              role="listitem"
+                            >
+                              <button
+                                type="button"
+                                className="hoso-strip-btn"
+                                onClick={() => handleFocusMapDirection(dir.id)}
+                                onFocus={() => setHoveredMapDirId(dir.id)}
+                                onBlur={() => setHoveredMapDirId(null)}
+                                aria-label={dir.title}
+                              >
+                                <span className="hoso-card-top-rod" aria-hidden="true">
+                                  <span className="hoso-card-rod-cap" />
+                                  <span className="hoso-card-rod-bar" />
+                                  <span className="hoso-card-rod-cap" />
+                                </span>
+
+                                <img
+                                  src={dir.cardImg}
+                                  alt={dir.title}
+                                  className="hoso-strip-art-img"
+                                  draggable="false"
+                                />
+
+                                <span className="hoso-card-bottom-rod" aria-hidden="true">
+                                  <span className="hoso-card-rod-cap" />
+                                  <span className="hoso-card-rod-bar" />
+                                  <span className="hoso-card-rod-cap" />
+                                </span>
+
+                                <span className="hoso-strip-below-name">{dir.title}</span>
+                              </button>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    ) : (
+                      <div
+                        style={{
+                          width: '100%',
+                          height: '76vh',
+                          minHeight: '580px',
+                          borderRadius: '14px',
+                          overflow: 'hidden',
+                          border: '2px solid rgba(255, 228, 182, 0.72)',
+                          boxShadow: '0 18px 48px rgba(10, 3, 6, 0.75)',
+                          background: '#101721',
+                        }}
+                      >
+                        <iframe
+                          id="dai-quoc-3d-map-iframe"
+                          src="/ban-do-3d/index.html"
+                          title="Đồ Bản Chiến Lược & Quốc Khố 3D — Đại Quốc"
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            border: 'none',
+                            display: 'block',
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 ) : (
                   /* Nội dung văn bản Lorem Ipsum nổi trực tiếp trên nền cho các mục khác */
