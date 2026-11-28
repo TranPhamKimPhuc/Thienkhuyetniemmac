@@ -373,6 +373,17 @@ function App() {
 
                     <div className="guscroll-open-columns">
                       <div className="guscroll-open-col">
+                        <span className="guscroll-col-num">I.04b · DANH MÔN XUẤT THÂN LÀM QUAN</span>
+                        <h2 className="guscroll-col-title">Quan Lại Thuộc Thế Gia</h2>
+                        <p className="guscroll-col-text">
+                          Khởi tạo <strong>10.000 lượng</strong> (nếu gia đình có con làm quan, được thêm tài khoản riêng <strong>5.000 lượng</strong>) · Thu nhập tháng <strong>5.000 lượng</strong>, thưởng thêm cho quan lại <strong>2.000 lượng</strong> · Tô thuế <strong>1.500 lượng</strong> · Điền sản: <strong>20 mẫu</strong>, mỗi tuần sinh <strong>200 lượng</strong>.
+                        </p>
+                      </div>
+
+                    </div>
+
+                    <div className="guscroll-open-columns">
+                      <div className="guscroll-open-col">
                         <span className="guscroll-col-num">I.05 · BÁCH TÍNH PHỐ THỊ</span>
                         <h2 className="guscroll-col-title">Dân Buôn & Dân Thường</h2>
                         <p className="guscroll-col-text">

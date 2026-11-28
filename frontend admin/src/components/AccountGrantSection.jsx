@@ -51,6 +51,18 @@ export const USER_ROLE_OPTIONS = [
     weeklyLandYield: 200,
   },
   {
+    id: 'the-gia-quan-lai',
+    label: '03b · Quan Lại Thuộc Thế Gia (Khởi tạo: 10.000 lượng · Tháng: 5.000 + 2.000 thưởng quan · Thuế: 1.500 · Đất: 20 mẫu)',
+    defaultRank: 'Thế Gia Quan Lại · Danh Môn Xuất Thân',
+    defaultResidence: 'Thanh Vân Sơn Trang',
+    initialSilver: 10000,
+    monthlySalary: 5000,
+    officialBonus: 2000,
+    taxAmount: 1500,
+    landAcres: 20,
+    weeklyLandYield: 200,
+  },
+  {
     id: 'nguoi-dan',
     label: '04 · Dân Buôn / Dân Thường (Khởi tạo: 5.000 lượng · Tháng: 2.500 · Thuế: 300 · Đất: 2 mẫu)',
     defaultRank: 'Lương Dân Kinh Kỳ · Phú Thương',

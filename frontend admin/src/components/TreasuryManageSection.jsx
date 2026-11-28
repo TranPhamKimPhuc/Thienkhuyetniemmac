@@ -628,7 +628,8 @@ export default function TreasuryManageSection({
   const getMemberMonthlyGrant = (profile) => {
     const meta = getRoleMeta(profile.role)
     const base = Number(meta.monthlySalary) || 0
-    return base
+    const officialBonus = Number(meta.officialBonus) || 0
+    return base + officialBonus
   }
 
   const isMemberGrantedThisMonth = (username) => {
@@ -1234,6 +1235,9 @@ export default function TreasuryManageSection({
                 </div>
                 <div className="treasury-step-chip">
                   <strong>Thế Gia:</strong> +5.000 lượng / tháng
+                </div>
+                <div className="treasury-step-chip">
+                  <strong>Quan Lại Thế Gia:</strong> +7.000 lượng/tháng (5.000 + 2.000 thưởng quan)
                 </div>
                 <div className="treasury-step-chip">
                   <strong>Dân Thường:</strong> +2.500 lượng/tháng
