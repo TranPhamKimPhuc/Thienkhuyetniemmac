@@ -254,7 +254,7 @@ export default function TreasuryManageSection({
       return {}
     }
   })
-  const [theGiaBonusMap, setTheGiaBonusMap] = useState({}) // { [username]: boolean } thưởng thêm +2.000 lượng cho quan lại thế gia
+  // theGiaBonusMap removed: the-gia no longer gets automatic +2.000 official bonus
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -628,8 +628,7 @@ export default function TreasuryManageSection({
   const getMemberMonthlyGrant = (profile) => {
     const meta = getRoleMeta(profile.role)
     const base = Number(meta.monthlySalary) || 0
-    const extraOfficial = profile.role === 'the-gia' && theGiaBonusMap[profile.username] ? 2000 : 0
-    return base + extraOfficial
+    return base
   }
 
   const isMemberGrantedThisMonth = (username) => {
@@ -1234,7 +1233,7 @@ export default function TreasuryManageSection({
                   <strong>Quan Lại:</strong> +5.000 lượng/tháng
                 </div>
                 <div className="treasury-step-chip">
-                  <strong>Thế Gia:</strong> +5.000 lượng (+2.000 thưởng quan lại)
+                  <strong>Thế Gia:</strong> +5.000 lượng / tháng
                 </div>
                 <div className="treasury-step-chip">
                   <strong>Dân Thường:</strong> +2.500 lượng/tháng
@@ -1319,21 +1318,7 @@ export default function TreasuryManageSection({
                           <td>{p.display_name || p.username}</td>
                           <td>
                             {getShortRoleName(p.role)}
-                            {p.role === 'the-gia' && (
-                              <label className="treasury-inline-bonus-check">
-                                <input
-                                  type="checkbox"
-                                  checked={Boolean(theGiaBonusMap[p.username])}
-                                  onChange={(e) =>
-                                    setTheGiaBonusMap((prev) => ({
-                                      ...prev,
-                                      [p.username]: e.target.checked,
-                                    }))
-                                  }
-                                />
-                                <span>+2.000 thưởng quan</span>
-                              </label>
-                            )}
+
                           </td>
                           <td>{(Number(p.silver_balance) || 0).toLocaleString()} lượng</td>
                           <td>

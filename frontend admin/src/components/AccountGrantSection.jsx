@@ -41,12 +41,11 @@ export const USER_ROLE_OPTIONS = [
   },
   {
     id: 'the-gia',
-    label: '03 · Thế Gia và Quan Lại (Khởi tạo: 10.000 lượng · Tháng: 5.000 + 2.000 thưởng quan · Thuế: 1.500 · Đất: 20 mẫu)',
+    label: '03 · Thế Gia (Khởi tạo: 10.000 lượng · Tháng: 5.000 · Thuế: 1.500 · Đất: 20 mẫu)',
     defaultRank: 'Thế Gia Danh Môn Đích Tử',
     defaultResidence: 'Thanh Vân Sơn Trang',
     initialSilver: 10000,
     monthlySalary: 5000,
-    officialBonus: 2000,
     taxAmount: 1500,
     landAcres: 20,
     weeklyLandYield: 200,
@@ -826,7 +825,7 @@ export default function AccountGrantSection({
                       onChange={(e) => setIsTheGiaChildOfficial(e.target.checked)}
                     />
                     <span style={{ fontSize: '13.5px', color: '#fce2c4' }}>
-                      ✦ <strong>Quy Chế Thế Gia:</strong> Đây là tài khoản riêng cấp thêm cho con Thế Gia làm quan (Khởi tạo: <strong>5.000 lượng</strong> · Thưởng quan lại: <strong>+2.000 lượng/tháng</strong>)
+                      ✦ <strong>Quy Chế Thế Gia:</strong> Cấp thêm tài khoản riêng cho con Thế Gia làm quan (Khởi tạo: <strong>5.000 lượng</strong>)
                     </span>
                   </label>
                 )}

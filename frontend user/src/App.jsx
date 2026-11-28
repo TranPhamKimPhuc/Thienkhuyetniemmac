@@ -366,7 +366,7 @@ function App() {
                         <span className="guscroll-col-num">I.04 · DANH MÔN VỌNG TỘC</span>
                         <h2 className="guscroll-col-title">Thế Gia Và Quan Lại</h2>
                         <p className="guscroll-col-text">
-                          Khởi tạo <strong>10.000 lượng</strong> (nếu gia đình có con làm quan, được thêm tài khoản riêng <strong>5.000 lượng</strong>) · Thu nhập tháng <strong>5.000 lượng</strong>, thưởng thêm cho quan lại <strong>2.000 lượng</strong> · Tô thuế <strong>1.500 lượng</strong> · Điền sản: <strong>20 mẫu</strong>, mỗi tuần sinh <strong>200 lượng</strong>.
+                          Khởi tạo <strong>10.000 lượng</strong> (nếu gia đình có con làm quan, được thêm tài khoản riêng <strong>5.000 lượng</strong>) · Thu nhập tháng <strong>5.000 lượng</strong> · Tô thuế <strong>1.500 lượng</strong> · Điền sản: <strong>20 mẫu</strong>, mỗi tuần sinh <strong>200 lượng</strong>.
                         </p>
                       </div>
                     </div>
