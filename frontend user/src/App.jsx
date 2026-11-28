@@ -31,7 +31,10 @@ const PAGE_TITLES = {
   'mang-xa-hoi': { title: 'Phong Thần', sub: 'Nhị Đại Bảng Phong Thần · Sắc phong danh hiệu & điển tích kinh kỳ' },
   'huong-dan:luat-le': { title: 'Luật Lệ Triều Đình', sub: 'Quy củ Hoàng Triều · Gia quy box Roleplay & Góc hình phạt nghiêm minh' },
   'huong-dan:huong-dan-chi-tiet': { title: 'Hướng Dẫn & Cẩm Nang Kinh Tế', sub: 'Hướng dẫn giao dịch Ngân Khố, nộp bằng chứng role & đóng xu thuế đầu tháng' },
-  'huong-dan:map': { title: 'Bản Đồ (Map)', sub: 'Bản đồ đang tu tạo, chớ động vào.' },
+  'huong-dan:map': {
+    title: 'Bản Đồ (Map)',
+    sub: 'Bản đồ đang tu tạo, chớ động vào. Nay đang hoàn thành đồ bản, xin chư vị chớ vọng động, chớ tự tiện chạm vào nơi này.',
+  },
   'ngan-kho': { title: 'Ngân Khố', sub: 'Quốc Khố Triều Đình · Chuyển tiền, Điền sản, Xu thuế & Bảng Phú Hộ' },
   'ho-so': { title: 'Hồ Sơ', sub: 'Lorem ipsum dolor sit amet consectetur' },
 }
@@ -393,32 +396,7 @@ function App() {
                     </div>
                   </div>
                 ) : activeTab === 'huong-dan:map' ? (
-                  <div className="guscroll-open-body map-under-construction-wrapper">
-                    <div className="intro-lore-card" style={{ maxWidth: '820px', margin: '24px auto', textAlign: 'center' }}>
-                      <div className="intro-lore-ornament-top" aria-hidden="true">
-                        <span className="intro-lore-cloud">✦</span>
-                        <span className="intro-lore-bar" />
-                        <span className="intro-lore-badge">HOÀNG TRIỀU ĐỒ BẢN · ĐANG TU TẠO</span>
-                        <span className="intro-lore-bar" />
-                        <span className="intro-lore-cloud">✦</span>
-                      </div>
-
-                      <div className="intro-lore-body" style={{ padding: '32px 24px' }}>
-                        <h2 style={{ fontFamily: 'Noto Serif, serif', fontSize: '24px', color: '#fffdf9', marginBottom: '16px', letterSpacing: '0.03em', textShadow: '0 2px 10px rgba(0,0,0,0.95)' }}>
-                          Bản đồ đang tu tạo, chớ động vào.
-                        </h2>
-                        <div className="intro-lore-quote-box" style={{ maxWidth: '640px', margin: '0 auto' }}>
-                          <p className="intro-lore-quote-text" style={{ fontSize: '15.5px', lineHeight: 1.8 }}>
-                            ✦ Nay đang hoàn thành đồ bản, xin chư vị chớ vọng động, chớ tự tiện chạm vào nơi này. ✦
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="intro-lore-footer">
-                        <span className="intro-lore-seal">『 KHÂM THIÊN GIÁM ẤN 』</span>
-                      </div>
-                    </div>
-                  </div>
+                  <div className="guscroll-open-body map-under-construction-wrapper" />
                 ) : (
                   /* Nội dung văn bản Lorem Ipsum nổi trực tiếp trên nền cho các mục khác */
                   <div className="guscroll-open-body">
