@@ -234,7 +234,7 @@ export default function AccountGrantSection({
   const [regPassword, setRegPassword] = useState('123456')
   const [regDisplayName, setRegDisplayName] = useState('')
   const [regRole, setRegRole] = useState('hoang-that')
-  const [isTheGiaChildOfficial, setIsTheGiaChildOfficial] = useState(false)
+
   const [regRankTitle, setRegRankTitle] = useState('')
   const [regResidence, setRegResidence] = useState('')
   const [regStatusMsg, setRegStatusMsg] = useState(null)
@@ -341,8 +341,7 @@ export default function AccountGrantSection({
     const roleMeta = USER_ROLE_OPTIONS.find((r) => r.id === regRole) || USER_ROLE_OPTIONS[0]
     const finalRank = regRankTitle.trim() || roleMeta.defaultRank
     const finalResidence = regResidence.trim() || roleMeta.defaultResidence
-    const finalInitialSilver =
-      regRole === 'the-gia' && isTheGiaChildOfficial ? 5000 : (roleMeta.initialSilver ?? 0)
+    const finalInitialSilver = roleMeta.initialSilver ?? 0
 
     setSubmittingReg(true)
     setRegStatusMsg(null)
@@ -816,31 +815,7 @@ export default function AccountGrantSection({
                   </div>
                 )}
 
-                {regRole === 'the-gia' && (
-                  <label
-                    className="accgrant-field"
-                    style={{
-                      gridColumn: '1 / -1',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      background: 'rgba(60, 28, 34, 0.5)',
-                      padding: '10px 14px',
-                      borderRadius: '6px',
-                      border: '1px solid rgba(252, 226, 196, 0.35)',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isTheGiaChildOfficial}
-                      onChange={(e) => setIsTheGiaChildOfficial(e.target.checked)}
-                    />
-                    <span style={{ fontSize: '13.5px', color: '#fce2c4' }}>
-                      ✦ <strong>Quy Chế Thế Gia:</strong> Cấp thêm tài khoản riêng cho con Thế Gia làm quan (Khởi tạo: <strong>5.000 lượng</strong>)
-                    </span>
-                  </label>
-                )}
+
 
                 {regStatusMsg && (
                   <div
