@@ -1,0 +1,744 @@
+/* =========================================================
+   BẢN ĐỒ CỔ TRANH SƠN HÀ · TƯƠNG TIẾN TỬU (TUONG TIEN TUU MAP)
+   Phong cách Tranh Cuộn Thủy Mặc · Giấy Tuyên Thành · Chu Sa
+   ========================================================= */
+
+.tuong-map-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  gap: 14px;
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #fff8eb;
+  user-select: none;
+}
+
+/* =========================================================
+   1. THANH TIÊU ĐỀ & CHỌN CHẾ ĐỘ XEM
+   ========================================================= */
+.tuong-map-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, rgba(82, 28, 38, 0.94) 0%, rgba(52, 18, 25, 0.96) 100%);
+  border: 1.5px solid rgba(255, 218, 150, 0.55);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(22, 6, 10, 0.55), inset 0 0 0 1px rgba(255, 222, 160, 0.16);
+  backdrop-filter: blur(12px);
+}
+
+.tuong-map-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.tuong-map-logo-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tuong-map-seal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(circle, #b83242 0%, #7d1c28 100%);
+  border: 1.5px solid #ffdfa3;
+  border-radius: 8px;
+  color: #fff9ea;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 22px;
+  font-weight: bold;
+  box-shadow: 0 3px 12px rgba(184, 50, 66, 0.5), inset 0 0 8px rgba(255, 220, 160, 0.35);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.tuong-map-title-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tuong-map-title {
+  margin: 0;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: linear-gradient(180deg, #fff9ec 0%, #ffd894 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.tuong-map-subtitle {
+  font-size: 12.5px;
+  color: #f7d6bd;
+  letter-spacing: 0.02em;
+  opacity: 0.92;
+}
+
+/* Tab chế độ: Đại Cục / Chi Tiết / 3D */
+.tuong-map-mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(30, 9, 14, 0.65);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 218, 150, 0.28);
+}
+
+.tuong-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #ebd0ba;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.tuong-mode-tab:hover {
+  color: #fff9ed;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.tuong-mode-tab--active {
+  background: linear-gradient(135deg, #a33241 0%, #6e1c27 100%);
+  border-color: #ffd898;
+  color: #fffdf7;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(163, 50, 65, 0.45), inset 0 0 6px rgba(255, 222, 160, 0.25);
+}
+
+.tuong-tab-symbol {
+  font-size: 14px;
+}
+
+/* Thanh định vị 6 cương vực nhanh */
+.tuong-map-regions-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 218, 150, 0.22);
+  overflow-x: auto;
+}
+
+.tuong-bar-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffdfa3;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.tuong-regions-scroll {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.tuong-reg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 218, 150, 0.32);
+  background: rgba(44, 15, 22, 0.65);
+  color: #ffebd2;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.tuong-reg-pill:hover {
+  background: rgba(140, 42, 54, 0.7);
+  border-color: #ffd898;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.tuong-reg-pill--active {
+  background: linear-gradient(135deg, #b83647 0%, #7e1e2b 100%);
+  border-color: #ffe6b0;
+  color: #fffdf8;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(184, 54, 71, 0.45);
+}
+
+.tuong-reg-badge {
+  font-size: 13px;
+}
+
+/* =========================================================
+   2. KHU VỰC KHUNG BẢN ĐỒ CHÍNH (PARCHMENT STAGE)
+   ========================================================= */
+.tuong-map-stage-frame {
+  position: relative;
+  width: 100%;
+  height: 74vh;
+  min-height: 580px;
+  background: radial-gradient(ellipse at 50% 45%, #7a313e 0%, #4a1922 65%, #2a0b12 100%);
+  border: 2px solid rgba(255, 222, 160, 0.78);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 22px 55px rgba(18, 4, 8, 0.7),
+    inset 0 0 50px rgba(15, 3, 6, 0.8),
+    inset 0 0 0 1px rgba(255, 222, 160, 0.25);
+}
+
+/* 4 góc kim loại cổ phong */
+.tuong-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-color: #fce2c4;
+  border-style: solid;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.tuong-corner--tl { top: 6px; left: 6px; border-width: 2.5px 0 0 2.5px; border-top-left-radius: 4px; }
+.tuong-corner--tr { top: 6px; right: 6px; border-width: 2.5px 2.5px 0 0; border-top-right-radius: 4px; }
+.tuong-corner--bl { bottom: 6px; left: 6px; border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 4px; }
+.tuong-corner--br { bottom: 6px; right: 6px; border-width: 0 2.5px 2.5px 0; border-bottom-right-radius: 4px; }
+
+/* Viewport cuộn tranh da cổ 2D */
+.tuong-parchment-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.tuong-parchment-viewport--dragging {
+  cursor: grabbing;
+}
+
+.tuong-map-pan-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s ease-out;
+  will-change: transform;
+}
+
+.tuong-map-image-wrapper {
+  position: relative;
+  display: inline-block;
+  max-width: 95%;
+  max-height: 95%;
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.65);
+}
+
+.tuong-map-parchment-img {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+  filter: contrast(1.05) brightness(1.02);
+  border-radius: 4px;
+}
+
+/* Lớp phủ điểm mốc Hotspots */
+.tuong-map-hotspots-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+/* Điểm mốc đơn */
+.tuong-map-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  z-index: 15;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.tuong-map-hotspot:hover {
+  transform: translate(-50%, -50%) scale(1.18);
+  z-index: 25;
+}
+
+.tuong-hotspot-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe6ad 0%, #d4953c 100%);
+  border: 1.5px solid #fffdf7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 12px rgba(255, 218, 150, 0.6);
+}
+
+.tuong-map-hotspot--major .tuong-hotspot-pin {
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(circle, #e63946 0%, #9e1d28 100%);
+  border: 2px solid #ffeed1;
+  box-shadow: 0 4px 14px rgba(184, 30, 45, 0.8), 0 0 16px rgba(255, 218, 150, 0.85);
+}
+
+.tuong-map-hotspot--capital .tuong-hotspot-pin {
+  width: 38px;
+  height: 38px;
+  background: radial-gradient(circle, #ffd166 0%, #b83242 100%);
+  border: 2.5px solid #fff8e8;
+  box-shadow: 0 4px 18px rgba(255, 209, 102, 0.95), 0 0 20px rgba(184, 50, 66, 0.8);
+}
+
+.tuong-hotspot-core {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.tuong-map-hotspot--capital .tuong-hotspot-core {
+  font-size: 19px;
+}
+
+/* Vòng sóng phát sáng quanh mốc quan trọng */
+.tuong-hotspot-pulse {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 222, 160, 0.7);
+  animation: tuong-pulse 2.2s infinite ease-out;
+  pointer-events: none;
+}
+
+@keyframes tuong-pulse {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.tuong-hotspot-label {
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(36, 12, 17, 0.88);
+  border: 1px solid rgba(255, 218, 150, 0.55);
+  color: #fff9ea;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.tuong-map-hotspot--selected .tuong-hotspot-pin {
+  border-color: #00ffcc;
+  box-shadow: 0 0 20px #00ffcc;
+}
+
+.tuong-map-hotspot--selected .tuong-hotspot-label {
+  background: #a32435;
+  border-color: #ffe6b3;
+}
+
+/* BÁT QUÁI LA BÀN CHỈ HƯỚNG GÓC TRÁI DƯỚI */
+.tuong-compass-rose {
+  position: absolute;
+  bottom: 60px;
+  left: 20px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 218, 150, 0.45);
+  background: radial-gradient(circle, rgba(68, 22, 30, 0.75) 0%, rgba(30, 8, 12, 0.85) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.tuong-compass-needle {
+  width: 4px;
+  height: 48px;
+  background: linear-gradient(180deg, #d63346 50%, #446e8c 50%);
+  border-radius: 2px;
+  box-shadow: 0 0 6px rgba(214, 51, 70, 0.6);
+}
+
+.tuong-compass-direction {
+  position: absolute;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #ffe0a3;
+  letter-spacing: 0.02em;
+}
+
+.tuong-compass-direction--n { top: 2px; }
+.tuong-compass-direction--s { bottom: 2px; }
+.tuong-compass-direction--w { left: 4px; }
+.tuong-compass-direction--e { right: 4px; }
+
+/* ẤN CHƯƠNG THIÊN KHUYẾT NIỆM MẠC */
+.tuong-watermark-seal {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1.5px solid rgba(184, 50, 66, 0.65);
+  background: rgba(184, 50, 66, 0.12);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.tuong-seal-text {
+  font-family: 'Lora', Georgia, serif;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.18em;
+  color: #e56573;
+}
+
+.tuong-seal-sub {
+  font-size: 10px;
+  color: #eab4bb;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+
+/* NÚT THU PHÓNG NỔI BÊN PHẢI */
+.tuong-floating-controls {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 20;
+}
+
+.tuong-ctrl-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 218, 150, 0.45);
+  background: linear-gradient(135deg, rgba(82, 28, 38, 0.92) 0%, rgba(52, 18, 25, 0.95) 100%);
+  color: #fff9ea;
+  font-size: 18px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: all 0.2s ease;
+}
+
+.tuong-ctrl-btn:hover {
+  background: #a32e3d;
+  border-color: #ffe4a8;
+  transform: scale(1.08);
+}
+
+.tuong-ctrl-btn--reset {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* THANH BỘ LỌC VÀ TÌM KIẾM BÊN DƯỚI CÙNG */
+.tuong-bottom-filter-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, rgba(58, 20, 27, 0.9) 0%, rgba(36, 12, 17, 0.94) 100%);
+  border: 1px solid rgba(255, 218, 150, 0.4);
+  border-radius: 8px;
+  z-index: 20;
+  backdrop-filter: blur(10px);
+}
+
+.tuong-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tuong-filter-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffdfa3;
+  margin-right: 4px;
+}
+
+.tuong-filter-btn {
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 218, 150, 0.25);
+  background: rgba(30, 9, 14, 0.6);
+  color: #e5cbba;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.tuong-filter-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tuong-filter-btn--active {
+  background: #9b2837;
+  border-color: #ffd898;
+  color: #fffef8;
+  font-weight: 700;
+}
+
+.tuong-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tuong-search-input {
+  padding: 5px 28px 5px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 218, 150, 0.35);
+  background: rgba(20, 6, 10, 0.7);
+  color: #fff9ea;
+  font-size: 11.5px;
+  outline: none;
+  width: 190px;
+  transition: width 0.2s ease, border-color 0.2s ease;
+}
+
+.tuong-search-input:focus {
+  width: 240px;
+  border-color: #ffd898;
+}
+
+.tuong-search-clear {
+  position: absolute;
+  right: 6px;
+  background: none;
+  border: none;
+  color: #e0a3ad;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+/* =========================================================
+   3. CUỘN CHIẾU THÔNG TIN ĐỊA DANH (LORE DRAWER)
+   ========================================================= */
+.tuong-lore-drawer {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 320px;
+  max-width: calc(100% - 36px);
+  max-height: calc(100% - 36px);
+  overflow-y: auto;
+  z-index: 30;
+  animation: tuong-slide-in 0.28s ease-out;
+}
+
+@keyframes tuong-slide-in {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.tuong-lore-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(62, 22, 29, 0.96) 0%, rgba(36, 11, 16, 0.98) 100%);
+  border: 1.5px solid rgba(255, 222, 160, 0.75);
+  border-radius: 10px;
+  padding: 16px 18px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75), inset 0 0 15px rgba(255, 218, 150, 0.15);
+}
+
+.tuong-lore-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 218, 150, 0.4);
+  background: rgba(30, 8, 12, 0.6);
+  color: #ffccd4;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tuong-lore-close-btn:hover {
+  background: #a32e3d;
+  color: #fff;
+}
+
+.tuong-lore-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(255, 218, 150, 0.3);
+}
+
+.tuong-lore-badge {
+  font-size: 26px;
+}
+
+.tuong-lore-titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.tuong-lore-title {
+  margin: 0;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffe6b3;
+}
+
+.tuong-lore-subtitle {
+  font-size: 11.5px;
+  color: #f7cfba;
+  margin-top: 2px;
+}
+
+.tuong-lore-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.tuong-lore-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(22, 6, 9, 0.45);
+  padding: 6px 10px;
+  border-radius: 5px;
+  border-left: 2.5px solid #d4495b;
+}
+
+.tuong-lore-field-label {
+  font-size: 11px;
+  color: #ffd898;
+  font-weight: 600;
+}
+
+.tuong-lore-field-val {
+  color: #fffdf8;
+  font-weight: 500;
+}
+
+.tuong-lore-quote {
+  margin: 6px 0;
+  padding: 8px 12px;
+  background: rgba(184, 50, 66, 0.18);
+  border-left: 3px solid #ff6b7e;
+  border-radius: 4px;
+  font-style: italic;
+  font-size: 12px;
+  color: #ffe0e4;
+  line-height: 1.5;
+}
+
+.tuong-lore-desc {
+  color: #f0ded3;
+  margin: 0;
+}
+
+/* =========================================================
+   4. CHẾ ĐỘ SA BÀN 3D
+   ========================================================= */
+.tuong-3d-iframe-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+.tuong-3d-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+/* =========================================================
+   5. CHÚ THÍCH DƯỚI BẢN ĐỒ
+   ========================================================= */
+.tuong-map-footer {
+  padding: 8px 16px;
+  font-size: 12px;
+  color: #e5b2bb;
+  text-align: center;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tuong-map-title-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .tuong-bottom-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tuong-search-input {
+    width: 100%;
+  }
+  .tuong-search-input:focus {
+    width: 100%;
+  }
+}

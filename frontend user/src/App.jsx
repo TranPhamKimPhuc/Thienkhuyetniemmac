@@ -4,6 +4,7 @@ import BottomNav from './components/BottomNav'
 import HoSoSection from './components/HoSoSection'
 import PhongThanSection from './components/PhongThanSection'
 import NganKhoSection from './components/NganKhoSection'
+import TuongTienTuuMapSection from './components/TuongTienTuuMapSection'
 import MusicPlayerDisc from './components/MusicPlayerDisc'
 import {
   BambooSlipModal,
@@ -32,8 +33,8 @@ const PAGE_TITLES = {
   'huong-dan:luat-le': { title: 'Luật Lệ Triều Đình', sub: 'Quy củ Hoàng Triều · Gia quy box Roleplay & Góc hình phạt nghiêm minh' },
   'huong-dan:huong-dan-chi-tiet': { title: 'Hướng Dẫn & Cẩm Nang Kinh Tế', sub: 'Hướng dẫn giao dịch Ngân Khố, nộp bằng chứng role & đóng xu thuế đầu tháng' },
   'huong-dan:map': {
-    title: 'Đồ Bản Chiến Lược & Quốc Khố 3D',
-    sub: 'Cửu Châu Sơn Hà · 31 Huyện · 23 Trấn · 4 Quan Ải · Thủy Hệ & Tam Đại Tuyến Lương - Tiền - Ngựa',
+    title: 'Đồ Bản Sơn Hà · Tương Tiến Tửu',
+    sub: 'Đại Cục Sơn Hà & Vi Mô Phủ Thành · Thiết Kỵ Ly Bắc · Bát Thành Khuất Đô · Lục Châu Trung Bắc · Tỏa Thiên Quan',
   },
   'ngan-kho': { title: 'Ngân Khố', sub: 'Quốc Khố Triều Đình · Chuyển tiền, Điền sản, Xu thuế & Bảng Phú Hộ' },
   'ho-so': { title: 'Hồ Sơ', sub: 'Lorem ipsum dolor sit amet consectetur' },
@@ -421,123 +422,8 @@ function App() {
                     </div>
                   </div>
                 ) : activeTab === 'huong-dan:map' ? (
-                  <div className="guscroll-open-body map-under-construction-wrapper">
-                    {/* Thanh kim bài điều hướng Tứ Phương Cửu Châu cổ phong */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        flexWrap: 'wrap',
-                        gap: '10px',
-                        marginBottom: '12px',
-                        padding: '8px 14px',
-                        background: 'linear-gradient(135deg, rgba(96, 36, 48, 0.88) 0%, rgba(62, 22, 30, 0.92) 100%)',
-                        border: '1px solid rgba(255, 222, 160, 0.55)',
-                        borderRadius: '10px',
-                        boxShadow: '0 8px 24px rgba(24, 6, 10, 0.45), inset 0 0 0 1px rgba(255, 222, 160, 0.14)',
-                        backdropFilter: 'blur(10px)',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                        <span
-                          style={{
-                            fontSize: '12px',
-                            fontWeight: 700,
-                            color: '#ffe5a8',
-                            letterSpacing: '0.06em',
-                            textTransform: 'uppercase',
-                            marginRight: '4px',
-                          }}
-                        >
-                          ❖ TỨ PHƯƠNG CỬU CHÂU:
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleFocusMapDirection('trung')}
-                          style={{
-                            padding: '5px 12px',
-                            borderRadius: '6px',
-                            border: '1px solid rgba(255, 222, 160, 0.75)',
-                            background: 'linear-gradient(135deg, #c93b4b 0%, #8e2331 100%)',
-                            color: '#fff9eb',
-                            fontSize: '11.5px',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            boxShadow: '0 2px 8px rgba(201, 59, 75, 0.35)',
-                          }}
-                        >
-                          ★ TRUNG TÂM · HOÀNG KỲ
-                        </button>
-                        {MAP_DIRECTIONS.map((d) => (
-                          <button
-                            key={d.id}
-                            type="button"
-                            onClick={() => handleFocusMapDirection(d.id)}
-                            style={{
-                              padding: '5px 11px',
-                              borderRadius: '6px',
-                              border: '1px solid rgba(255, 222, 160, 0.38)',
-                              background: 'rgba(42, 14, 20, 0.65)',
-                              color: '#ffe8bd',
-                              fontSize: '11.5px',
-                              fontWeight: 600,
-                              cursor: 'pointer',
-                            }}
-                          >
-                            PHƯƠNG {d.title}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <a
-                          href="/ban-do-3d/index.html"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{
-                            padding: '5px 12px',
-                            borderRadius: '6px',
-                            border: '1px solid #ffe4a8',
-                            background: 'linear-gradient(135deg, #b83242 0%, #7d1d29 100%)',
-                            color: '#fff8ec',
-                            fontSize: '11.5px',
-                            fontWeight: 700,
-                            textDecoration: 'none',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '5px',
-                          }}
-                        >
-                          ⛶ TOÀN MÀN HÌNH
-                        </a>
-                      </div>
-                    </div>
-
-                    <div
-                      style={{
-                        width: '100%',
-                        height: '76vh',
-                        minHeight: '580px',
-                        borderRadius: '12px',
-                        overflow: 'hidden',
-                        border: '1.5px solid rgba(255, 220, 155, 0.72)',
-                        boxShadow: '0 18px 46px rgba(24, 6, 10, 0.65), inset 0 0 0 1px rgba(255, 222, 160, 0.2)',
-                        background: 'radial-gradient(ellipse at 50% 42%, #7a3341 0%, #52202a 55%, #321219 100%)',
-                      }}
-                    >
-                      <iframe
-                        id="dai-quoc-3d-map-iframe"
-                        src="/ban-do-3d/index.html"
-                        title="Sa Bàn Sơn Hà Cổ Phong 3D — Đại Quốc"
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          border: 'none',
-                          display: 'block',
-                        }}
-                      />
-                    </div>
+                  <div className="guscroll-open-body map-under-construction-wrapper" style={{ padding: '4px' }}>
+                    <TuongTienTuuMapSection />
                   </div>
                 ) : (
                   /* Nội dung văn bản Lorem Ipsum nổi trực tiếp trên nền cho các mục khác */
