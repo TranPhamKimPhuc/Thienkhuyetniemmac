@@ -177,7 +177,28 @@ export const TRIGGER_REASON_PRESETS = [
   'Đứng đầu bình chọn tháng của thành viên trên Mạng Xã Hội',
 ]
 
-function getRoleLabel(roleId) {
+export function isEmperorProfile(p) {
+  if (!p) return false
+  const role = String(p.role || '').toLowerCase()
+  const username = String(p.username || '').toLowerCase()
+  const displayName = String(p.display_name || '').toLowerCase()
+  const rank = String(p.rank_title || '').toLowerCase()
+  return (
+    role === 'hoang-de' ||
+    username === 'hoangde' ||
+    username.includes('hoang-de') ||
+    displayName.includes('hoàng đế') ||
+    displayName === 'hoangde' ||
+    rank.includes('thiên tử') ||
+    rank.includes('hoàng đế') ||
+    rank.includes('cửu ngũ')
+  )
+}
+
+function getRoleLabel(roleId, profile = null) {
+  if (profile && isEmperorProfile(profile)) {
+    return '00 · Vua / Hoàng Đế'
+  }
   const found = USER_ROLE_OPTIONS.find((r) => r.id === roleId)
   return found ? found.label.replace(/^\d+\s*·\s*/, '') : roleId
 }
@@ -913,7 +934,7 @@ export default function AccountGrantSection({
                           </td>
                           <td>
                             <span className="accgrant-role-badge">
-                              {u.role === 'hoang-that' ? 'Hoàng Tịch' : 'Hộ Tịch'} · {getRoleLabel(u.role)}
+                              {isEmperorProfile(u) ? 'Hoàng Đế' : u.role === 'hoang-that' ? 'Hoàng Tịch' : 'Hộ Tịch'} · {getRoleLabel(u.role, u)}
                             </span>
                           </td>
                           <td>

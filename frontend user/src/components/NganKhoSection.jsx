@@ -314,6 +314,25 @@ const DEFAULT_CHO_DIEN_ITEMS = [
   },
 ]
 
+export function isEmperorUser(u) {
+  if (!u) return false
+  const role = String(u.role?.id || u.role || u.profile?.role || '').toLowerCase()
+  const username = String(u.username || '').toLowerCase()
+  const displayName = String(u.display_name || '').toLowerCase()
+  const rank = String(u.rank_title || u.profile?.rank_title || '').toLowerCase()
+  return (
+    role === 'hoang-de' ||
+    username === 'hoangde' ||
+    username.includes('hoang-de') ||
+    username.includes('admin') ||
+    displayName.includes('hoàng đế') ||
+    displayName === 'hoangde' ||
+    rank.includes('thiên tử') ||
+    rank.includes('hoàng đế') ||
+    rank.includes('cửu ngũ')
+  )
+}
+
 export default function NganKhoSection({
   loggedInUser,
   activeSubTab = 'transfer',
@@ -323,12 +342,7 @@ export default function NganKhoSection({
 }) {
   const isRegistered = Boolean(loggedInUser && !loggedInUser.role?.isGuest && loggedInUser.username)
   const roleId = loggedInUser?.role?.id || loggedInUser?.profile?.role || 'nguoi-dan'
-  const isEmperor =
-    roleId === 'hoang-de' ||
-    String(loggedInUser?.username || '').toLowerCase().includes('hoang-de') ||
-    String(loggedInUser?.username || '').toLowerCase().includes('admin') ||
-    String(loggedInUser?.profile?.rank_title || '').toLowerCase().includes('thiên tử') ||
-    String(loggedInUser?.profile?.rank_title || '').toLowerCase().includes('hoàng đế')
+  const isEmperor = isEmperorUser(loggedInUser)
 
   const finRule = isEmperor
     ? ROLE_FINANCIAL_RULES['hoang-de']
@@ -621,7 +635,14 @@ export default function NganKhoSection({
 
         // Tính tổng tiền thuế thực tế từ các tài khoản công dân đã nộp/cần nộp
         const realTaxSum = validCitizens
-          .filter((u) => u.role !== 'hoang-de' && u.role !== 'khach-quan')
+          .filter(
+            (u) =>
+              !isEmperorUser(u) &&
+              u.role !== 'hoang-de' &&
+              u.role !== 'khach-quan' &&
+              u.role !== 'quan-tri-vien' &&
+              u.role !== 'kiem-duyet-vien'
+          )
           .reduce((sum, u) => sum + (ROLE_FINANCIAL_RULES[u.role]?.taxAmount || 0), 0)
         setTotalTaxCollected(realTaxSum)
 

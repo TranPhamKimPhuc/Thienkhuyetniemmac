@@ -220,12 +220,20 @@ export default function HoSoSection({ loggedInUser: externalUser, onLoginUser })
     setLoginError('')
 
     try {
+      // Xây dựng điều kiện lọc vai trò tương thích với thẻ thân phận
+      let roleFilter = `role=eq.${encodeURIComponent(selectedRoleForModal.id)}`
+      if (selectedRoleForModal.id === 'hoang-that') {
+        roleFilter = `role=in.(hoang-that,hoang-de)`
+      } else if (selectedRoleForModal.id === 'the-gia') {
+        roleFilter = `role=in.(the-gia,the-gia-quan-lai)`
+      } else if (selectedRoleForModal.id === 'quan-trieu-dinh') {
+        roleFilter = `role=in.(quan-trieu-dinh,the-gia-quan-lai)`
+      }
+
       // Kiểm tra trực tiếp trên bảng profiles của Supabase xem tài khoản có tồn tại và đúng thẻ thân phận không
       const rows = await supabaseFetch('profiles', {
         method: 'GET',
-        query: `username=ilike.${encodeURIComponent(cleanUser)}&role=eq.${encodeURIComponent(
-          selectedRoleForModal.id
-        )}&select=*`,
+        query: `username=ilike.${encodeURIComponent(cleanUser)}&${roleFilter}&select=*`,
       })
 
       if (!Array.isArray(rows) || rows.length === 0) {
@@ -243,8 +251,17 @@ export default function HoSoSection({ loggedInUser: externalUser, onLoginUser })
         return
       }
 
+      const isEmperorAccount =
+        foundUser.role === 'hoang-de' ||
+        String(foundUser.username || '').toLowerCase().includes('hoang-de') ||
+        /thiên tử|hoàng đế|cửu ngũ/i.test(foundUser.rank_title || '')
+
+      const effectiveRole = isEmperorAccount
+        ? { id: 'hoang-de', title: 'Vua (Hoàng Đế)', order: '00', isGuest: false }
+        : selectedRoleForModal
+
       setLoggedInUser({
-        role: selectedRoleForModal,
+        role: effectiveRole,
         username: foundUser.username,
         profile: foundUser,
       })
@@ -253,10 +270,10 @@ export default function HoSoSection({ loggedInUser: externalUser, onLoginUser })
       recordUserActivity({
         username: foundUser.username,
         displayName: foundUser.display_name || foundUser.username,
-        roleId: selectedRoleForModal.id,
-        roleTitle: selectedRoleForModal.title,
+        roleId: effectiveRole.id,
+        roleTitle: effectiveRole.title,
         category: USER_ACTIVITY_CATEGORIES.LOGIN_LOGOUT.id,
-        actionDetail: `Thành viên "${foundUser.display_name || foundUser.username}" (${foundUser.username}) đăng nhập vào hệ thống với thẻ thân phận "${selectedRoleForModal.title}"`,
+        actionDetail: `Thành viên "${foundUser.display_name || foundUser.username}" (${foundUser.username}) đăng nhập vào hệ thống với thẻ thân phận "${effectiveRole.title}"`,
       })
     } catch (err) {
       setLoginError(`Không thể xác thực tài khoản từ hệ thống: ${err.message}`)

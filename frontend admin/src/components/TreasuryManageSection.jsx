@@ -146,7 +146,36 @@ export function AncientItemArtwork({ iconId = 'ngoc-boi', imageUrl = '' }) {
   }
 }
 
-function getRoleMeta(roleId) {
+export function isEmperorProfile(p) {
+  if (!p) return false
+  const role = String(p.role || '').toLowerCase()
+  const username = String(p.username || '').toLowerCase()
+  const displayName = String(p.display_name || '').toLowerCase()
+  const rank = String(p.rank_title || '').toLowerCase()
+  return (
+    role === 'hoang-de' ||
+    username === 'hoangde' ||
+    username.includes('hoang-de') ||
+    displayName.includes('hoàng đế') ||
+    displayName === 'hoangde' ||
+    rank.includes('thiên tử') ||
+    rank.includes('hoàng đế') ||
+    rank.includes('cửu ngũ')
+  )
+}
+
+function getRoleMeta(roleId, profile = null) {
+  if (profile && isEmperorProfile(profile)) {
+    return (
+      USER_ROLE_OPTIONS.find((r) => r.id === 'hoang-de') || {
+        id: 'hoang-de',
+        label: '00 · Vua / Hoàng Đế',
+        initialSilver: 50000,
+        monthlySalary: 0,
+        taxAmount: 0,
+      }
+    )
+  }
   return (
     USER_ROLE_OPTIONS.find((r) => r.id === roleId) || {
       id: roleId,
@@ -158,8 +187,11 @@ function getRoleMeta(roleId) {
   )
 }
 
-function getShortRoleName(roleId) {
-  const meta = getRoleMeta(roleId)
+function getShortRoleName(roleId, profile = null) {
+  if (profile && isEmperorProfile(profile)) {
+    return 'Vua / Hoàng Đế'
+  }
+  const meta = getRoleMeta(roleId, profile)
   return meta.label.replace(/^\d+\s*·\s*/, '').split('(')[0].trim()
 }
 
@@ -538,12 +570,22 @@ export default function TreasuryManageSection({
   // MỤC 02: TÍNH TOÁN & PHÂN BỔ XU THUẾ (CHIA CHO HOÀNG ĐẾ & DỰ TRỮ KHO ADMIN)
   // =========================================================
   const emperorProfile =
+    profiles.find((p) => isEmperorProfile(p)) ||
     profiles.find((p) => p.role === 'hoang-de') ||
     profiles.find((p) => String(p.username || '').toLowerCase().includes('hoang-de'))
 
-  const taxPayingMembers = profiles.filter((p) => p.role !== 'hoang-de' && p.role !== 'khach-quan')
+  // Hoàng đế hoàn toàn không phải đóng thuế (Vua miễn thuế toàn triều).
+  // Các tài khoản quản trị và khách quan cũng không tính vào danh sách nộp thuế.
+  const taxPayingMembers = profiles.filter(
+    (p) =>
+      !isEmperorProfile(p) &&
+      p.role !== 'hoang-de' &&
+      p.role !== 'khach-quan' &&
+      p.role !== 'quan-tri-vien' &&
+      p.role !== 'kiem-duyet-vien'
+  )
   const expectedMonthlyTaxTotal = taxPayingMembers.reduce((sum, p) => {
-    const meta = getRoleMeta(p.role)
+    const meta = getRoleMeta(p.role, p)
     return sum + (Number(meta.taxAmount) || 0)
   }, 0)
 
@@ -570,7 +612,7 @@ export default function TreasuryManageSection({
       if (collectFromMembers && taxPayingMembers.length > 0) {
         let sumCollected = 0
         for (const member of taxPayingMembers) {
-          const meta = getRoleMeta(member.role)
+          const meta = getRoleMeta(member.role, member)
           const taxDue = Number(meta.taxAmount) || 0
           const curSilver = Number(member.silver_balance) || 0
           const actualDeduct = Math.min(curSilver, taxDue)
@@ -692,7 +734,7 @@ export default function TreasuryManageSection({
       if (collectFromMembers && taxPayingMembers.length > 0) {
         let sumCollected = 0
         for (const member of taxPayingMembers) {
-          const meta = getRoleMeta(member.role)
+          const meta = getRoleMeta(member.role, member)
           const taxDue = Number(meta.taxAmount) || 0
           const curSilver = Number(member.silver_balance) || 0
           const actualDeduct = Math.min(curSilver, taxDue)
@@ -805,7 +847,8 @@ export default function TreasuryManageSection({
   // MỤC 04: NƠI CUNG CẤP TIỀN THEO THÁNG (PHÁT BỔNG LỘC THÁNG)
   // =========================================================
   const getMemberMonthlyGrant = (profile) => {
-    const meta = getRoleMeta(profile.role)
+    if (isEmperorProfile(profile)) return 0
+    const meta = getRoleMeta(profile.role, profile)
     const base = Number(meta.monthlySalary) || 0
     const officialBonus = Number(meta.officialBonus) || 0
     return base + officialBonus
@@ -1361,12 +1404,12 @@ export default function TreasuryManageSection({
                   </thead>
                   <tbody>
                     {taxPayingMembers.map((m) => {
-                      const meta = getRoleMeta(m.role)
+                      const meta = getRoleMeta(m.role, m)
                       return (
                         <tr key={m.id}>
                           <td><strong>@{m.username}</strong></td>
                           <td>{m.display_name || m.username}</td>
-                          <td>{getShortRoleName(m.role)}</td>
+                          <td>{getShortRoleName(m.role, m)}</td>
                           <td>{(Number(m.silver_balance) || 0).toLocaleString()} lượng</td>
                           <td>
                             <span className="treasury-highlight-gold">
@@ -1756,12 +1799,11 @@ export default function TreasuryManageSection({
                           <td><strong>@{p.username}</strong></td>
                           <td>{p.display_name || p.username}</td>
                           <td>
-                            {getShortRoleName(p.role)}
-
+                            {getShortRoleName(p.role, p)}
                           </td>
                           <td>{(Number(p.silver_balance) || 0).toLocaleString()} lượng</td>
                           <td>
-                            {p.role === 'hoang-de' ? (
+                            {isEmperorProfile(p) ? (
                               <span style={{ color: '#e5b2b8', fontSize: '12.5px' }}>Hưởng theo thuế dân (Mục 02)</span>
                             ) : (
                               <strong className="treasury-highlight-gold">+{grantAmt.toLocaleString()} lượng</strong>
