@@ -440,7 +440,7 @@ function App() {
                   </div>
                 ) : activeTab === 'huong-dan:map' ? (
                   <div className="guscroll-open-body map-under-construction-wrapper">
-                    {/* Thanh điều hướng nhanh Tứ Phương & Chuyển đổi Thẻ / Bản đồ 3D */}
+                    {/* Thanh kim bài điều hướng Tứ Phương Cửu Châu cổ phong */}
                     <div
                       style={{
                         display: 'flex',
@@ -448,33 +448,44 @@ function App() {
                         justifyContent: 'space-between',
                         flexWrap: 'wrap',
                         gap: '10px',
-                        marginBottom: '14px',
-                        padding: '10px 16px',
-                        background: 'linear-gradient(135deg, rgba(128, 48, 62, 0.85) 0%, rgba(78, 26, 36, 0.92) 100%)',
-                        border: '1px solid rgba(255, 228, 188, 0.55)',
-                        borderRadius: '12px',
+                        marginBottom: '12px',
+                        padding: '8px 14px',
+                        background: 'linear-gradient(135deg, rgba(96, 36, 48, 0.88) 0%, rgba(62, 22, 30, 0.92) 100%)',
+                        border: '1px solid rgba(255, 222, 160, 0.55)',
+                        borderRadius: '10px',
+                        boxShadow: '0 8px 24px rgba(24, 6, 10, 0.45), inset 0 0 0 1px rgba(255, 222, 160, 0.14)',
                         backdropFilter: 'blur(10px)',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#ffe4a8' }}>
-                          ✦ Tứ Phương Cửu Châu:
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span
+                          style={{
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            color: '#ffe5a8',
+                            letterSpacing: '0.06em',
+                            textTransform: 'uppercase',
+                            marginRight: '4px',
+                          }}
+                        >
+                          ❖ TỨ PHƯƠNG CỬU CHÂU:
                         </span>
                         <button
                           type="button"
                           onClick={() => handleFocusMapDirection('trung')}
                           style={{
                             padding: '5px 12px',
-                            borderRadius: '16px',
-                            border: '1px solid #ffe4a8',
-                            background: 'rgba(255, 228, 168, 0.2)',
-                            color: '#fff',
-                            fontSize: '12px',
+                            borderRadius: '6px',
+                            border: '1px solid rgba(255, 222, 160, 0.75)',
+                            background: 'linear-gradient(135deg, #c93b4b 0%, #8e2331 100%)',
+                            color: '#fff9eb',
+                            fontSize: '11.5px',
                             fontWeight: 700,
                             cursor: 'pointer',
+                            boxShadow: '0 2px 8px rgba(201, 59, 75, 0.35)',
                           }}
                         >
-                          ★ Trung Tâm (Hoàng Kỳ)
+                          ★ TRUNG TÂM · HOÀNG KỲ
                         </button>
                         {MAP_DIRECTIONS.map((d) => (
                           <button
@@ -482,17 +493,17 @@ function App() {
                             type="button"
                             onClick={() => handleFocusMapDirection(d.id)}
                             style={{
-                              padding: '5px 12px',
-                              borderRadius: '16px',
-                              border: '1px solid rgba(255, 228, 188, 0.45)',
-                              background: 'rgba(34, 12, 18, 0.55)',
-                              color: '#fff8ee',
-                              fontSize: '12px',
+                              padding: '5px 11px',
+                              borderRadius: '6px',
+                              border: '1px solid rgba(255, 222, 160, 0.38)',
+                              background: 'rgba(42, 14, 20, 0.65)',
+                              color: '#ffe8bd',
+                              fontSize: '11.5px',
                               fontWeight: 600,
                               cursor: 'pointer',
                             }}
                           >
-                            Phương {d.title}
+                            PHƯƠNG {d.title}
                           </button>
                         ))}
                       </div>
@@ -502,29 +513,31 @@ function App() {
                           type="button"
                           onClick={() => setShowMapCards((v) => !v)}
                           style={{
-                            padding: '6px 14px',
-                            borderRadius: '16px',
-                            border: '1px solid rgba(255, 228, 188, 0.6)',
-                            background: showMapCards ? '#c93b4b' : 'rgba(40, 14, 20, 0.65)',
-                            color: '#fff',
-                            fontSize: '12px',
+                            padding: '5px 12px',
+                            borderRadius: '6px',
+                            border: '1px solid rgba(255, 222, 160, 0.55)',
+                            background: showMapCards
+                              ? 'linear-gradient(135deg, #c93b4b 0%, #8e2331 100%)'
+                              : 'rgba(46, 16, 22, 0.72)',
+                            color: '#fff6e5',
+                            fontSize: '11.5px',
                             fontWeight: 700,
                             cursor: 'pointer',
                           }}
                         >
-                          {showMapCards ? '🗺 Xem Bản Đồ 3D' : '🎴 Xem 4 Thẻ ĐÔNG · TÂY · NAM · BẮC'}
+                          {showMapCards ? '❖ XEM SA BÀN 3D' : '❖ THẺ TỨ PHƯƠNG'}
                         </button>
                         <a
                           href="/ban-do-3d/index.html"
                           target="_blank"
                           rel="noopener noreferrer"
                           style={{
-                            padding: '6px 14px',
-                            borderRadius: '16px',
+                            padding: '5px 12px',
+                            borderRadius: '6px',
                             border: '1px solid #ffe4a8',
-                            background: 'linear-gradient(135deg, #c93b4b 0%, #87212d 100%)',
-                            color: '#fff',
-                            fontSize: '12px',
+                            background: 'linear-gradient(135deg, #b83242 0%, #7d1d29 100%)',
+                            color: '#fff8ec',
+                            fontSize: '11.5px',
                             fontWeight: 700,
                             textDecoration: 'none',
                             display: 'inline-flex',
@@ -532,7 +545,7 @@ function App() {
                             gap: '5px',
                           }}
                         >
-                          ⛶ Mở Toàn Màn Hình
+                          ⛶ TOÀN MÀN HÌNH
                         </a>
                       </div>
                     </div>
@@ -593,17 +606,17 @@ function App() {
                           width: '100%',
                           height: '76vh',
                           minHeight: '580px',
-                          borderRadius: '14px',
+                          borderRadius: '12px',
                           overflow: 'hidden',
-                          border: '2px solid rgba(255, 228, 182, 0.72)',
-                          boxShadow: '0 18px 48px rgba(10, 3, 6, 0.75)',
-                          background: '#101721',
+                          border: '1.5px solid rgba(255, 220, 155, 0.72)',
+                          boxShadow: '0 18px 46px rgba(24, 6, 10, 0.65), inset 0 0 0 1px rgba(255, 222, 160, 0.2)',
+                          background: 'radial-gradient(ellipse at 50% 42%, #7a3341 0%, #52202a 55%, #321219 100%)',
                         }}
                       >
                         <iframe
                           id="dai-quoc-3d-map-iframe"
                           src="/ban-do-3d/index.html"
-                          title="Đồ Bản Chiến Lược & Quốc Khố 3D — Đại Quốc"
+                          title="Sa Bàn Sơn Hà Cổ Phong 3D — Đại Quốc"
                           style={{
                             width: '100%',
                             height: '100%',
