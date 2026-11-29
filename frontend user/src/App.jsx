@@ -33,8 +33,8 @@ const PAGE_TITLES = {
   'huong-dan:luat-le': { title: 'Luật Lệ Triều Đình', sub: 'Quy củ Hoàng Triều · Gia quy box Roleplay & Góc hình phạt nghiêm minh' },
   'huong-dan:huong-dan-chi-tiet': { title: 'Hướng Dẫn & Cẩm Nang Kinh Tế', sub: 'Hướng dẫn giao dịch Ngân Khố, nộp bằng chứng role & đóng xu thuế đầu tháng' },
   'huong-dan:map': {
-    title: 'Đồ Bản Sơn Hà · Tương Tiến Tửu',
-    sub: 'Đại Cục Sơn Hà & Vi Mô Phủ Thành · Thiết Kỵ Ly Bắc · Bát Thành Khuất Đô · Lục Châu Trung Bắc · Tỏa Thiên Quan',
+    title: 'Đại Quốc · Thập Nhị Châu Toàn Đồ',
+    sub: 'Sa Bàn 3D Sơn Hà Cổ Phong · 12 Châu Cương Thổ · 38 Huyện · 32 Trấn · 4 Quan Ải · 5 Tuyến Chiến Lược',
   },
   'ngan-kho': { title: 'Ngân Khố', sub: 'Quốc Khố Triều Đình · Chuyển tiền, Điền sản, Xu thuế & Bảng Phú Hộ' },
   'ho-so': { title: 'Hồ Sơ', sub: 'Lorem ipsum dolor sit amet consectetur' },
