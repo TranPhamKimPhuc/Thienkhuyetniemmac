@@ -335,88 +335,200 @@ function App() {
                       <strong>Cẩm Nang Hướng Dẫn & Quy Chế Kinh Tế</strong>: Chi tiết về các hạn ngạch ngân lượng, cấp phát bổng lộc hàng tháng, quyền khai thác hoa lợi điền sản và thực hiện nghĩa vụ tô thuế đầu tháng đối với thần dân.
                     </p>
 
-                    {/* PHẦN I: THÂN PHẬN VÀ THU NHẬP */}
+                    {/* PHẦN I: PHẨM CẤP THÂN PHẬN — BỔNG LỘC & NGHĨA VỤ TRIỀU ĐÌNH */}
                     <div className="guscroll-open-columns">
+                      {/* 1. Hoàng Đế */}
                       <div className="guscroll-open-col">
-                        <span className="guscroll-col-num">I.01 · CỬU NGŨ CHÍ TÔN (VUA)</span>
+                        <span className="guscroll-col-num">I.01 · CỬU NGŨ CHÍ TÔN</span>
                         <h2 className="guscroll-col-title">Hoàng Đế Đương Triều</h2>
-                        <p className="guscroll-col-text">
-                          Khởi tạo <strong>50.000 lượng</strong> · Hoàn toàn không cần đóng tô thuế · Điền sản: <strong>100 mẫu hoàng gia</strong>, mỗi tuần sinh <strong>1.000 lượng</strong> · Toàn quyền thống quản Quốc Khố.
-                        </p>
+                        <div className="guscroll-col-lore">
+                          Thiên tử ngự nơi cửu trùng, nắm giữ ngọc tỷ truyền quốc, thay trời hành đạo, thống lĩnh sơn hà xã tắc.
+                        </div>
+                        <div className="guscroll-col-specs">
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Ngân lượng khởi tạo:</span>
+                            <span className="spec-val"><strong>50.000 lượng</strong></span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Nghĩa vụ tô thuế:</span>
+                            <span className="spec-val"><span className="spec-highlight-free">Hoàn toàn miễn thuế</span> (không phải nộp tô thuế)</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Điền sản hoàng gia:</span>
+                            <span className="spec-val"><strong>100 mẫu</strong> · Mỗi tuần sinh tự nhiên <strong>1.000 lượng</strong></span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Đặc quyền tối thượng:</span>
+                            <span className="spec-val">Toàn quyền thống quản Quốc Khố, ban thưởng phong ấp hoặc thu hồi tài sản triều nghi.</span>
+                          </div>
+                        </div>
                       </div>
 
+                      {/* 2. Hoàng Thất */}
                       <div className="guscroll-open-col">
                         <span className="guscroll-col-num">I.02 · KIM CHI NGỌC DIỆP</span>
                         <h2 className="guscroll-col-title">Thân Thích Hoàng Thất</h2>
-                        <p className="guscroll-col-text">
-                          Khởi tạo <strong>20.000 lượng</strong> · Thu nhập tháng <strong>10.000 lượng</strong> · Thuế nhà nước <strong>3.500 lượng</strong> (đã gồm phí nuôi binh và phí nô gia) · Điền sản: <strong>50 mẫu</strong>, mỗi tuần sinh <strong>500 lượng</strong>.
-                        </p>
+                        <div className="guscroll-col-lore">
+                          Huyết mạch tông thất hoàng gia, cư ngụ chốn hoàng thành uy nghiêm, hưởng lộc trời và nghi chế tôn quý tột bậc.
+                        </div>
+                        <div className="guscroll-col-specs">
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Bổng lộc khởi tạo:</span>
+                            <span className="spec-val"><strong>20.000 lượng</strong></span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Thu nhập hàng tháng:</span>
+                            <span className="spec-val"><strong>10.000 lượng</strong> / tháng</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Tô thuế triều đình:</span>
+                            <span className="spec-val"><strong>3.500 lượng</strong> / kỳ (đã gồm phí nuôi gia binh & nô bộc)</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Điền sản phong ấp:</span>
+                            <span className="spec-val"><strong>50 mẫu</strong> · Mỗi tuần sinh <strong>500 lượng</strong></span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="guscroll-open-columns">
+                      {/* 3. Quan Lại */}
                       <div className="guscroll-open-col">
                         <span className="guscroll-col-num">I.03 · BÁ QUAN VĂN VÕ</span>
-                        <h2 className="guscroll-col-title">Quan Lại (Không Thuộc Thế Gia)</h2>
-                        <p className="guscroll-col-text">
-                          Khởi tạo <strong>10.000 lượng</strong> · Thu nhập tháng <strong>5.000 lượng</strong> · Tô thuế định kỳ <strong>1.500 lượng</strong> · Điền sản: <strong>20 mẫu</strong>, mỗi tuần sinh <strong>200 lượng</strong>.
-                        </p>
+                        <h2 className="guscroll-col-title">Quan Lại (Thanh Xuất Thân)</h2>
+                        <div className="guscroll-col-lore">
+                          Quan viên nhập triều nhờ khoa cử bảng nhãn hoặc quân công tiến cử, túc trực Tam Tỉnh Lục Bộ, hết lòng phò tá xã tắc.
+                        </div>
+                        <div className="guscroll-col-specs">
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Bổng cấp khởi tạo:</span>
+                            <span className="spec-val"><strong>10.000 lượng</strong></span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Nguyệt bổng triều đình:</span>
+                            <span className="spec-val"><strong>5.000 lượng</strong> / tháng</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Nghĩa vụ tô thuế:</span>
+                            <span className="spec-val"><strong>1.500 lượng</strong> / kỳ định mức</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Điền sản ban thưởng:</span>
+                            <span className="spec-val"><strong>20 mẫu</strong> · Mỗi tuần sinh <strong>200 lượng</strong></span>
+                          </div>
+                        </div>
                       </div>
 
+                      {/* 4. Thế Gia Quan Lại */}
                       <div className="guscroll-open-col">
-                        <span className="guscroll-col-num">I.04 · DANH MÔN VỌNG TỘC</span>
-                        <h2 className="guscroll-col-title">Thế Gia Và Quan Lại</h2>
-                        <p className="guscroll-col-text">
-                          Khởi tạo <strong>10.000 lượng</strong> (nếu gia đình có con làm quan, được thêm tài khoản riêng <strong>5.000 lượng</strong>) · Thu nhập tháng <strong>5.000 lượng</strong> · Tô thuế <strong>1.500 lượng</strong> · Điền sản: <strong>20 mẫu</strong>, mỗi tuần sinh <strong>200 lượng</strong>.
-                        </p>
+                        <span className="guscroll-col-num">I.04 · DANH MÔN LÀM QUAN</span>
+                        <h2 className="guscroll-col-title">Thế Gia Quan Lại</h2>
+                        <div className="guscroll-col-lore">
+                          Con cháu đại gia tộc bước chân vào quan lộ, vừa giữ vững gia thế trâm anh thế phiệt, vừa nắm giữ ấn tín chức sắc nơi triều đường.
+                        </div>
+                        <div className="guscroll-col-specs">
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Bổng cấp khởi tạo:</span>
+                            <span className="spec-val"><strong>10.000 lượng</strong> <em>(gia tộc có người làm quan được cấp thêm quỹ riêng <strong>5.000 lượng</strong>)</em></span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Nguyệt bổng quan lại:</span>
+                            <span className="spec-val"><strong>5.000 lượng</strong> + thưởng lộc thế gia quan <strong>2.000 lượng</strong> / tháng</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Nghĩa vụ tô thuế:</span>
+                            <span className="spec-val"><strong>1.500 lượng</strong> / kỳ định mức</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Điền sản thế tộc:</span>
+                            <span className="spec-val"><strong>20 mẫu</strong> · Mỗi tuần sinh <strong>200 lượng</strong></span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="guscroll-open-columns">
+                      {/* 5. Thế Gia */}
                       <div className="guscroll-open-col">
-                        <span className="guscroll-col-num">I.04b · DANH MÔN XUẤT THÂN LÀM QUAN</span>
-                        <h2 className="guscroll-col-title">Quan Lại Thuộc Thế Gia</h2>
-                        <p className="guscroll-col-text">
-                          Khởi tạo <strong>10.000 lượng</strong> (nếu gia đình có con làm quan, được thêm tài khoản riêng <strong>5.000 lượng</strong>) · Thu nhập tháng <strong>5.000 lượng</strong>, thưởng thêm cho quan lại <strong>2.000 lượng</strong> · Tô thuế <strong>1.500 lượng</strong> · Điền sản: <strong>20 mẫu</strong>, mỗi tuần sinh <strong>200 lượng</strong>.
-                        </p>
+                        <span className="guscroll-col-num">I.05 · DANH MÔN VỌNG TỘC</span>
+                        <h2 className="guscroll-col-title">Thế Gia Kinh Kỳ</h2>
+                        <div className="guscroll-col-lore">
+                          Hào môn đại tộc truyền đời, tích tụ gia tài vạn quán, nắm giữ gia phả thi thư và phủ đệ uy nghiêm, danh vọng chấn động kinh kỳ.
+                        </div>
+                        <div className="guscroll-col-specs">
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Gia tài khởi tạo:</span>
+                            <span className="spec-val"><strong>10.000 lượng</strong> <em>(thân tộc có người tại triều được lập thêm quỹ riêng <strong>5.000 lượng</strong>)</em></span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Lợi tức hàng tháng:</span>
+                            <span className="spec-val"><strong>5.000 lượng</strong> / tháng (hoa lợi sản nghiệp gia tộc)</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Nghĩa vụ tô thuế:</span>
+                            <span className="spec-val"><strong>1.500 lượng</strong> / kỳ định mức</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Điền trang thừa kế:</span>
+                            <span className="spec-val"><strong>20 mẫu</strong> · Mỗi tuần sinh <strong>200 lượng</strong></span>
+                          </div>
+                        </div>
                       </div>
 
-                    </div>
-
-                    <div className="guscroll-open-columns">
+                      {/* 6. Dân Buôn Dân Thường */}
                       <div className="guscroll-open-col">
-                        <span className="guscroll-col-num">I.05 · BÁCH TÍNH PHỐ THỊ</span>
+                        <span className="guscroll-col-num">I.06 · BÁCH TÍNH PHỐ THỊ</span>
                         <h2 className="guscroll-col-title">Dân Buôn & Dân Thường</h2>
-                        <p className="guscroll-col-text">
-                          Khởi tạo <strong>5.000 lượng</strong> · Thu nhập tháng <strong>2.500 lượng</strong> · Tô thuế định kỳ <strong>300 lượng</strong> · Điền sản: <strong>2 mẫu</strong>, mỗi tuần sinh <strong>20 lượng</strong>.
-                        </p>
+                        <div className="guscroll-col-lore">
+                          Lương dân bách tính an cư lạc nghiệp, tiểu thương buôn bán giao thương tấp nập tại các khu phố phường Đông Thị, Tây Thị sầm uất.
+                        </div>
+                        <div className="guscroll-col-specs">
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Ngân lượng khởi tạo:</span>
+                            <span className="spec-val"><strong>5.000 lượng</strong></span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Thu nhập hàng tháng:</span>
+                            <span className="spec-val"><strong>2.500 lượng</strong> / tháng (lợi tức buôn bán mậu dịch)</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Nghĩa vụ tô thuế:</span>
+                            <span className="spec-val"><strong>300 lượng</strong> / kỳ định mức</span>
+                          </div>
+                          <div className="guscroll-col-spec-row">
+                            <span className="spec-label">✦ Điền sản canh tác:</span>
+                            <span className="spec-val"><strong>2 mẫu</strong> · Mỗi tuần sinh <strong>20 lượng</strong></span>
+                          </div>
+                        </div>
                       </div>
+                    </div>
 
-                      <div className="guscroll-open-col">
-                        <span className="guscroll-col-num">II · THƯỞNG & PHẠT ROLE</span>
-                        <h2 className="guscroll-col-title">Quy Chế Văn Đàn & Điển Tích</h2>
+                    {/* PHẦN II: THƯỞNG PHẠT ROLEPLAY */}
+                    <div className="guscroll-open-columns">
+                      <div className="guscroll-open-col guscroll-open-col--full">
+                        <span className="guscroll-col-num">PHẦN II · QUY CHẾ VĂN ĐÀN</span>
+                        <h2 className="guscroll-col-title">Thưởng & Phạt Diễn Xuất (Roleplay)</h2>
                         <p className="guscroll-col-text">
-                          <strong>Thưởng:</strong> Bài role đủ 4 yếu tố (tag phù hợp nội dung, thời gian, địa điểm, thân phận, đồng diễn) nhận <strong>+100 lượng</strong>; mỗi 100 từ (đếm theo Word) nhận <strong>+20 lượng</strong>.<br />
-                          <strong>Phạt:</strong> Drop bài hoặc để Admin đóng bài trong 72 tiếng từ khi bắt đầu bị phạt <strong>−350 lượng</strong>. Sau khi hoàn thành, nộp lại bằng chứng để Admin xét duyệt chuyển tiền trong vòng 24 tiếng.
+                          <strong>Thưởng diễn xuất:</strong> Bài role đăng tải đạt đủ 4 tiêu chuẩn điển lệ (gắn thẻ phù hợp, thời gian, địa điểm, thân phận và có sự đồng diễn) nhận ngay <strong>+100 lượng</strong>; cứ mỗi 100 từ văn tự (tính chuẩn xác theo Word) nhận thêm <strong>+20 lượng</strong> hoa hồng.<br />
+                          <strong>Hình phạt đình trệ:</strong> Thần dân bỏ dở bài diễn hoặc để Quan Quản Trị phải đóng bài sau 72 canh giờ (tiếng) kể từ khi khai bút sẽ chịu phạt khấu trừ <strong>−350 lượng</strong>. Sau khi hoàn thành bổ khuyết, trình nộp chứng từ để triều đình phê chuẩn cấp lượng trong vòng 24 canh giờ.
                         </p>
                       </div>
                     </div>
 
+                    {/* PHẦN III: GIAO THƯƠNG & QUỐC PHÁP THUẾ VỤ */}
                     <div className="guscroll-open-columns">
                       <div className="guscroll-open-col">
-                        <span className="guscroll-col-num">III.01 · GIAO THƯƠNG KINH KỲ</span>
-                        <h2 className="guscroll-col-title">Chuyển Tiền & Bảng Phú Hộ</h2>
+                        <span className="guscroll-col-num">PHẦN III.01 · GIAO THƯƠNG KINH KỲ</span>
+                        <h2 className="guscroll-col-title">Chuyển Ngân Lượng & Bảng Phú Hộ</h2>
                         <p className="guscroll-col-text">
-                          <strong>Chuyển tiền:</strong> Chuyển lượng trực tiếp giữa các tài khoản trong Ngân Khố.<br />
-                          <strong>Bảng Phú Hộ:</strong> 4 người có số tiền nhiều nhất trong Quốc Khố sẽ được tự động xếp hạng và vinh danh trên <strong>Bảng Phong Thần I · Phú Giả Địch Quốc</strong>.
+                          <strong>Chuyển lượng:</strong> Thần dân tự do giao dịch, tương trợ, chuyển ngân lượng trực tiếp giữa các tài khoản tại Sảnh Ngân Khố.<br />
+                          <strong>Bảng Phong Thần Phú Hộ:</strong> 4 vị hào kiệt nắm giữ tích lũy bạc nhiều nhất thiên hạ sẽ tự động được triều đình khắc tên biểu dương trên <strong>Bảng Phong Thần I · Phú Giả Địch Quốc</strong>.
                         </p>
                       </div>
 
                       <div className="guscroll-open-col">
-                        <span className="guscroll-col-num">III.02 · QUỐC PHÁP THUẾ VỤ</span>
-                        <h2 className="guscroll-col-title">Xu Thuế Đầu Mỗi Tháng</h2>
+                        <span className="guscroll-col-num">PHẦN III.02 · QUỐC PHÁP THUẾ VỤ</span>
+                        <h2 className="guscroll-col-title">Định Chế Tô Thuế Đầu Tháng</h2>
                         <p className="guscroll-col-text">
-                          Xu thuế bắt buộc nộp vào <strong>đầu mỗi tháng</strong> tại Sảnh Ngân Khố. Nếu nộp <strong>trễ hoặc thiếu</strong> thì tháng sau thuế tự động <strong>nhân đôi (x2)</strong> mức thuế phải trả; nếu trễ đến lần thứ ba sẽ tự động <strong>nhân ba (x3)</strong>.
+                          Tô thuế triều đình bắt buộc hoàn tất vào <strong>đầu mỗi tháng</strong> tại Sảnh Ngân Khố.<br />
+                          Trường hợp nộp <strong>chậm trễ hoặc thiếu hụt</strong>, tháng tiếp theo mức thuế sẽ tự động <strong>tăng gấp đôi (x2)</strong>; nếu tái phạm trễ hạn đến lần thứ ba, triều đình sẽ <strong>tăng gấp ba (x3)</strong> và áp dụng chế tài nghiêm khắc.
                         </p>
                       </div>
                     </div>

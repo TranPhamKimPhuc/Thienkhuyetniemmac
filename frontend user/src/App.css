@@ -996,3 +996,82 @@
     gap: 16px;
   }
 }
+
+/* =========================================================
+   THÔNG SỐ & VĂN PHONG CỔ PHONG CHO CÁC THÂN PHẬN TRIỀU ĐÌNH
+   ========================================================= */
+
+.guscroll-open-col--full {
+  grid-column: 1 / -1;
+}
+
+.guscroll-col-lore {
+  font-size: 13.5px;
+  line-height: 1.6;
+  font-style: italic;
+  color: #ffeed3;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(255, 224, 188, 0.28);
+}
+
+.guscroll-col-specs {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.guscroll-col-spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #fff6f7;
+}
+
+.guscroll-col-spec-row .spec-label {
+  color: #ffd899;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.guscroll-col-spec-row .spec-val {
+  text-align: right;
+  color: #ffffff;
+}
+
+.guscroll-col-spec-row .spec-val strong {
+  color: #fff2b2;
+}
+
+.guscroll-col-spec-row .spec-val em {
+  font-style: normal;
+  font-size: 12px;
+  color: #ffd3b6;
+  display: block;
+}
+
+.spec-highlight-free {
+  display: inline-block;
+  padding: 1px 8px;
+  background: rgba(46, 125, 50, 0.45);
+  border: 1px solid rgba(129, 199, 132, 0.6);
+  border-radius: 4px;
+  color: #a5d6a7;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .guscroll-col-spec-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .guscroll-col-spec-row .spec-val {
+    text-align: left;
+    padding-left: 14px;
+  }
+}
