@@ -75,61 +75,98 @@
   /* Label styles thanh thoát cổ phong */
   .label-chau {
     font-family: 'Noto Serif SC', serif;
-    font-size: 14.5px;
-    font-weight: 900;
-    color: #1a0f08;
-    background: rgba(248, 242, 230, 0.92);
-    padding: 3px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f7e6c4;
+    background: rgba(28, 17, 11, 0.90);
+    padding: 2.5px 8px;
     border-radius: 4px;
-    border: 1.5px solid #8e683e;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    border: 1px solid #d4a359;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.65), inset 0 0 4px rgba(212, 163, 89, 0.25);
     letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s, opacity 0.25s;
+    user-select: none;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .label-chau .chau-badge-num {
+    display: inline-block;
+    background: #d4a359;
+    color: #1a0f08;
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 0 4px;
+    border-radius: 50%;
+    margin-right: 4px;
+    line-height: 14px;
+    vertical-align: middle;
   }
   .label-chau .chau-sub {
-    font-size: 9.5px;
-    font-weight: 600;
-    display: block;
-    color: #7d4427;
-    text-align: center;
+    font-size: 9px;
+    font-weight: 500;
+    display: none;
+    color: #e8caa4;
     font-family: 'Be Vietnam Pro', sans-serif;
     margin-top: 1px;
   }
+  .label-chau:hover .chau-sub,
+  .label-chau.selected .chau-sub,
+  .label-chau.focused .chau-sub {
+    display: block;
+  }
+  .label-chau:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.85), 0 0 10px rgba(212, 163, 89, 0.5);
+    z-index: 25;
+  }
+  .label-chau.selected {
+    background: linear-gradient(135deg, rgba(130, 25, 38, 0.95), rgba(75, 12, 20, 0.95)) !important;
+    border: 1.5px solid #ffdc73 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 16px rgba(255, 220, 115, 0.8), 0 6px 20px rgba(0,0,0,0.85) !important;
+    transform: translate(-50%, -50%) scale(1.16) !important;
+    z-index: 35 !important;
+  }
+  .label-chau.dimmed {
+    opacity: 0.32 !important;
+    filter: grayscale(40%);
+  }
   .label-chau--ngoai {
-    font-size: 12.5px;
-    background: rgba(238, 230, 214, 0.82);
-    border: 1px dashed #7a5c3d;
-    opacity: 0.92;
+    font-size: 11px;
+    background: rgba(35, 25, 18, 0.85);
+    border: 1px dashed #a67c48;
+    color: #dfcaa7;
   }
   .label-kinh-do {
-    background: linear-gradient(135deg, #fce8eb, #f9c6cd);
-    border: 2px solid #b8324f;
-    color: #5a0c1a;
-    font-size: 15.5px;
-    font-weight: 900;
-    box-shadow: 0 4px 16px rgba(184, 50, 79, 0.55);
+    background: linear-gradient(135deg, rgba(70, 15, 25, 0.92), rgba(120, 20, 35, 0.92));
+    border: 1.5px solid #e74c3c;
+    color: #fff2d6;
+    box-shadow: 0 0 14px rgba(231, 76, 60, 0.55), 0 4px 14px rgba(0,0,0,0.7);
   }
   .label-quan-ai {
-    background: #fffdfa;
-    border: 1.5px solid #b02a30;
-    color: #8c1d22;
-    font-size: 11px;
+    background: rgba(30, 15, 15, 0.88);
+    border: 1px solid #c0392b;
+    color: #ff9999;
+    font-size: 10px;
     font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 4px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+    padding: 1px 6px;
+    border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
   }
   .label-quan-ai::before {
     content: "⛩ ";
     color: #c0392b;
   }
   .label-phu {
-    background: #fdf5e6;
-    border: 1.5px solid #336699;
-    color: #1a426e;
-    font-size: 11px;
+    background: rgba(18, 28, 42, 0.88);
+    border: 1px solid #3498db;
+    color: #bfe3fc;
+    font-size: 10px;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 1px 6px;
     border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
   }
   .label-phu::before {
     content: "🚩 ";
@@ -474,7 +511,7 @@
     position: absolute;
     top: 66px;
     right: 14px;
-    width: 320px;
+    width: 330px;
     max-height: calc(100vh - 100px);
     background: var(--panel-bg);
     border: 1.5px solid var(--panel-border);
@@ -486,6 +523,141 @@
     overflow-y: auto;
     display: none;
     animation: fadeInRight 0.25s ease;
+  }
+  #info-modal.modal--compare {
+    width: min(420px, calc(100vw - 28px));
+  }
+  .relation-tagline {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+  .relation-hero-badge {
+    display: inline-block;
+    padding: 5px 11px;
+    background: linear-gradient(135deg, rgba(160, 40, 50, 0.45), rgba(80, 20, 25, 0.65));
+    border: 1px solid #e74c3c;
+    border-radius: 4px;
+    color: #ffe680;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    box-shadow: 0 0 10px rgba(231, 76, 60, 0.3);
+  }
+  .relation-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .relation-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    background: rgba(212, 163, 89, 0.18);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    color: #fae5b6;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .relation-chip-remove {
+    cursor: pointer;
+    color: #ff8888;
+    font-weight: bold;
+    font-size: 12px;
+    padding-left: 2px;
+  }
+  .relation-chip-remove:hover { color: #ff3333; }
+  .relation-section-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(212, 163, 89, 0.22);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .relation-card-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .relation-card-desc {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #eeddc8;
+  }
+  .btn-compare-action {
+    display: inline-block;
+    width: 100%;
+    padding: 8px 12px;
+    background: linear-gradient(135deg, rgba(160, 100, 30, 0.35), rgba(90, 50, 15, 0.45));
+    border: 1px solid var(--gold);
+    color: #ffe6a3;
+    font-size: 11.5px;
+    font-weight: 700;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    margin-top: 12px;
+  }
+  .btn-compare-action:hover {
+    background: var(--gold);
+    color: #1a0f08;
+  }
+  .btn-clear-chips {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #baa38b;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    cursor: pointer;
+  }
+  .btn-clear-chips:hover { color: #fff; border-color: #fff; }
+
+  /* FLOATING HINT BAR ABOVE BOTTOM BAR */
+  #compare-floating-bar {
+    position: absolute;
+    bottom: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20, 12, 8, 0.94);
+    border: 1px solid var(--gold);
+    border-radius: 20px;
+    padding: 5px 14px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 12;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.65);
+    backdrop-filter: blur(8px);
+    font-size: 11.5px;
+  }
+  .compare-bar-btn {
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+  }
+  .compare-bar-btn--primary {
+    background: var(--gold);
+    color: #1a0f08;
+  }
+  .compare-bar-btn--clear {
+    background: rgba(255, 255, 255, 0.1);
+    color: #eedcc0;
   }
   @keyframes fadeInRight {
     from { opacity: 0; transform: translateX(25px); }
@@ -669,6 +841,13 @@
       <button class="btn-mode active" id="btn-mode-2d" onclick="setDimensionMode('2D')">Tranh (2D)</button>
       <button class="btn-mode" id="btn-mode-3d" onclick="setDimensionMode('3D')">Bản Đồ 3D</button>
     </div>
+
+    <!-- Multi-Châu Compare Mode -->
+    <div class="btn-group">
+      <button class="btn-mode" id="btn-compare-mode" onclick="toggleCompareMode()" title="Bật/Tắt chế độ chọn nhiều châu để xem liên hệ">
+        🔗 Đối Chiếu Châu <span class="btn-badge" id="compare-badge" style="display:none;">0/3</span>
+      </button>
+    </div>
   </div>
 
   <div class="top-right">
@@ -744,34 +923,45 @@
   </div>
 </aside>
 
+<!-- FLOATING HINT BAR FOR MULTI-SELECT -->
+<div id="compare-floating-bar">
+  <span style="color:#d4a359; font-weight:700;">🔗 Đối Chiếu:</span>
+  <span id="compare-bar-text" style="color:#f7e6c4;">Chưa chọn châu nào</span>
+  <div id="compare-bar-chips" style="display:flex; gap:4px;"></div>
+  <button class="compare-bar-btn compare-bar-btn--primary" id="btn-compare-view" onclick="showRelationModal()">Xem Mối Liên Hệ</button>
+  <button class="compare-bar-btn compare-bar-btn--clear" onclick="clearSelectedChaus()">✕ Xóa</button>
+</div>
+
 <!-- BOTTOM QUICK JUMP -->
 <nav id="bottom-bar" aria-label="Nhảy nhanh đến các châu"></nav>
 
 <!-- RIGHT DETAIL MODAL -->
 <section id="info-modal">
   <button class="modal-close" onclick="closeInfoModal()" aria-label="Đóng">✕</button>
-  <span class="modal-badge" id="modal-badge">TRUNG TÂM</span>
-  <h2 class="modal-title" id="modal-title">Hoàng Kỳ Châu</h2>
-  <div class="modal-ruler" id="modal-ruler">Thứ sử / Đô đốc</div>
+  <div id="modal-body-container">
+    <span class="modal-badge" id="modal-badge">TRUNG TÂM</span>
+    <h2 class="modal-title" id="modal-title">Hoàng Kỳ Châu</h2>
+    <div class="modal-ruler" id="modal-ruler">Thứ sử / Đô đốc</div>
 
-  <div class="info-section">
-    <div class="info-section-title">Địa Thế & Cương Vực</div>
-    <p class="info-text" id="modal-terrain"></p>
-  </div>
+    <div class="info-section">
+      <div class="info-section-title">Địa Thế & Cương Vực</div>
+      <p class="info-text" id="modal-terrain"></p>
+    </div>
 
-  <div class="info-section">
-    <div class="info-section-title">Vai Trò Chiến Lược</div>
-    <p class="info-text" id="modal-role"></p>
-  </div>
+    <div class="info-section">
+      <div class="info-section-title">Vai Trò Chiến Lược</div>
+      <p class="info-text" id="modal-role"></p>
+    </div>
 
-  <div class="info-section">
-    <div class="info-section-title">Hành Chính & Điểm Mốc</div>
-    <p class="info-text" id="modal-admin"></p>
-  </div>
+    <div class="info-section">
+      <div class="info-section-title">Hành Chính & Điểm Mốc</div>
+      <p class="info-text" id="modal-admin"></p>
+    </div>
 
-  <div class="info-section">
-    <div class="info-section-title">Chỉ Số Quốc Khố & Binh Lực (Mẫu)</div>
-    <div class="stats-grid" id="modal-stats"></div>
+    <div class="info-section">
+      <div class="info-section-title">Chỉ Số Quốc Khố & Binh Lực (Mẫu)</div>
+      <div class="stats-grid" id="modal-stats"></div>
+    </div>
   </div>
 </section>
 
@@ -1303,6 +1493,9 @@ let scene, camera, renderer, controls;
 let terrainMesh, routesGroup;
 let textureCanvas, textureCtx, proceduralTexture;
 let heightCanvas, heightCtx, heightTexture;
+let relationArcsGroup;
+let isCompareMode = false;
+let selectedChaus = [];
 
 let currentDimension = '2D';
 let currentViewMode = 'dia_hinh';
@@ -1428,11 +1621,11 @@ function renderParchmentBase() {
   const ctx = textureCtx;
   const w = TEX_SIZE, h = TEX_SIZE;
 
-  const grad = ctx.createRadialGradient(w/2, h/2, 100, w/2, h/2, w * 0.7);
-  grad.addColorStop(0, '#f4ebd8');
-  grad.addColorStop(0.5, '#eddcc0');
-  grad.addColorStop(0.85, '#dfc8a5');
-  grad.addColorStop(1, '#caa778');
+  const grad = ctx.createRadialGradient(w/2, h/2, 80, w/2, h/2, w * 0.75);
+  grad.addColorStop(0, '#d6b885');      // Hoàng chỉ cổ / lụa hoàng đằng trầm ấm
+  grad.addColorStop(0.45, '#c29c62');   // Giấy mộc bản cổ
+  grad.addColorStop(0.8, '#a27844');    // Màu trà sẫm ố phong sương
+  grad.addColorStop(1, '#6f471c');      // Mép giấy cháy nâu cổ kính
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
@@ -1456,7 +1649,7 @@ function renderParchmentBase() {
   }
   ctx.putImageData(imgData, 0, 0);
 
-  ctx.strokeStyle = 'rgba(120, 80, 40, 0.06)';
+  ctx.strokeStyle = 'rgba(80, 45, 20, 0.12)';
   ctx.lineWidth = 1;
   for (let i = 0; i < 60; i++) {
     ctx.beginPath();
@@ -1485,14 +1678,14 @@ function renderCoastlineAndSea() {
   ctx.closePath();
 
   const seaGrad = ctx.createLinearGradient(w * 0.7, 0, w, h);
-  seaGrad.addColorStop(0, 'rgba(195, 215, 225, 0.45)');
-  seaGrad.addColorStop(0.5, 'rgba(170, 195, 210, 0.55)');
-  seaGrad.addColorStop(1, 'rgba(145, 175, 195, 0.65)');
+  seaGrad.addColorStop(0, 'rgba(80, 120, 140, 0.75)');
+  seaGrad.addColorStop(0.5, 'rgba(55, 95, 115, 0.85)');
+  seaGrad.addColorStop(1, 'rgba(35, 68, 85, 0.92)');
   ctx.fillStyle = seaGrad;
   ctx.fill();
 
-  ctx.strokeStyle = 'rgba(60, 90, 110, 0.7)';
-  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = 'rgba(25, 48, 60, 0.9)';
+  ctx.lineWidth = 4;
   ctx.stroke();
 
   ctx.strokeStyle = 'rgba(180, 150, 100, 0.4)';
@@ -1574,7 +1767,10 @@ function renderChauBorders() {
     ctx.setLineDash([]);
 
     if (currentViewMode === 'hanh_chinh') {
-      ctx.fillStyle = c.mau + '28';
+      ctx.fillStyle = c.mau + '38';
+      ctx.fill();
+    } else {
+      ctx.fillStyle = c.mau + '16';
       ctx.fill();
     }
     ctx.restore();
@@ -1903,10 +2099,10 @@ function initThreeScene() {
   controls.maxPolarAngle = Math.PI / 2 - 0.05;
   controls.target.set(0, 0, 0);
 
-  const ambientLight = new THREE.AmbientLight(0xfff5e6, 1.15);
+  const ambientLight = new THREE.AmbientLight(0xffecd0, 0.72);
   scene.add(ambientLight);
 
-  const sunLight = new THREE.DirectionalLight(0xffecc7, 0.85);
+  const sunLight = new THREE.DirectionalLight(0xfff0d0, 0.48);
   sunLight.position.set(300, 750, 350);
   scene.add(sunLight);
 
@@ -1919,8 +2115,8 @@ function initThreeScene() {
     map: proceduralTexture,
     displacementMap: heightTexture,
     displacementScale: 0,
-    roughness: 0.9,
-    metalness: 0.02,
+    roughness: 0.95,
+    metalness: 0.0,
     side: THREE.DoubleSide
   });
 
@@ -1929,6 +2125,9 @@ function initThreeScene() {
 
   routesGroup = new THREE.Group();
   scene.add(routesGroup);
+
+  relationArcsGroup = new THREE.Group();
+  scene.add(relationArcsGroup);
 
   initStrategicRoutes3D();
   createHtmlLabels();
@@ -2022,7 +2221,9 @@ function createHtmlLabels() {
 
     div.className = 'map-label label-chau' + (isKinhDo ? ' label-kinh-do' : '') + (isNgoai ? ' label-chau--ngoai' : '');
     div.innerHTML = c.name + ' Châu <span class="chau-sub">' + c.subtitle + '</span>';
-    div.onclick = function() { jumpToChau(c); };
+    div.onclick = (function(chau) { return function() {
+      if (isCompareMode) { toggleChauSelection(chau); } else { jumpToChau(chau); }
+    }; })(c);
 
     labelsOverlay.appendChild(div);
     htmlLabels.push({ element: div, worldPos: new THREE.Vector3(posWorld.x, 8, posWorld.z), type: 'chau', chauId: c.id });
@@ -2556,8 +2757,307 @@ function openThoTyModal(tt, c) {
   modal.style.display = 'block';
 }
 
+
 function closeInfoModal() {
-  document.getElementById('info-modal').style.display = 'none';
+  var modal = document.getElementById('info-modal');
+  modal.style.display = 'none';
+  if (modal.dataset.mode === 'compare') {
+    modal.dataset.mode = '';
+    modal.classList.remove('modal--compare');
+    var container = document.getElementById('modal-body-container');
+    if (container) container.innerHTML = '<span class="modal-badge" id="modal-badge">TRUNG TÂM</span>' +
+      '<h2 class="modal-title" id="modal-title">Hoàng Kỳ Châu</h2>' +
+      '<div class="modal-ruler" id="modal-ruler">Thứ sử / Đô đốc</div>' +
+      '<div class="info-section"><div class="info-section-title">Địa Thế & Cương Vực</div><p class="info-text" id="modal-terrain"></p></div>' +
+      '<div class="info-section"><div class="info-section-title">Vai Trò Chiến Lược</div><p class="info-text" id="modal-role"></p></div>' +
+      '<div class="info-section"><div class="info-section-title">Hành Chính & Điểm Mốc</div><p class="info-text" id="modal-admin"></p></div>' +
+      '<div class="info-section"><div class="info-section-title">Chỉ Số Quốc Khố & Binh Lực (Mẫu)</div><div class="stats-grid" id="modal-stats"></div></div>';
+  }
+}
+
+/* =========================================================
+   CHẾ ĐỘ ĐỐI CHIẾU NHIỀU CHÂU
+   ========================================================= */
+
+function toggleCompareMode() {
+  isCompareMode = !isCompareMode;
+  var btn = document.getElementById('btn-compare-mode');
+  var bar = document.getElementById('compare-floating-bar');
+  if (isCompareMode) {
+    btn.classList.add('active');
+    bar.style.display = 'flex';
+    document.getElementById('compare-bar-text').textContent = 'Bấm lên các Châu để chọn (tối đa 3)';
+    clearSelectedChaus();
+  } else {
+    btn.classList.remove('active');
+    clearSelectedChaus();
+    bar.style.display = 'none';
+  }
+  updateChauLabelStates();
+}
+
+function toggleChauSelection(c) {
+  var idx = selectedChaus.indexOf(c.id);
+  if (idx >= 0) {
+    selectedChaus.splice(idx, 1);
+  } else {
+    if (selectedChaus.length >= 3) {
+      var noteDiv = document.getElementById('season-note');
+      if (noteDiv) {
+        noteDiv.textContent = '⚠ Tối đa 3 châu — hãy bỏ chọn một châu trước';
+        noteDiv.style.display = 'block';
+        setTimeout(function() { noteDiv.style.display = 'none'; }, 2500);
+      }
+      return;
+    }
+    selectedChaus.push(c.id);
+  }
+  updateChauLabelStates();
+  updateCompareBarUI();
+}
+
+function updateChauLabelStates() {
+  htmlLabels.forEach(function(item) {
+    if (item.type !== 'chau') return;
+    var el = item.element;
+    var selIdx = selectedChaus.indexOf(item.chauId);
+    var isSelected = selIdx >= 0;
+    el.classList.remove('selected', 'dimmed');
+    var oldBadge = el.querySelector('.chau-badge-num');
+    if (oldBadge) oldBadge.remove();
+    if (isCompareMode) {
+      if (isSelected) {
+        el.classList.add('selected');
+        var badge = document.createElement('span');
+        badge.className = 'chau-badge-num';
+        badge.textContent = selIdx + 1;
+        el.insertBefore(badge, el.firstChild);
+      } else if (selectedChaus.length > 0) {
+        el.classList.add('dimmed');
+      }
+    }
+  });
+  var compareBadge = document.getElementById('compare-badge');
+  if (compareBadge) {
+    if (selectedChaus.length > 0) {
+      compareBadge.style.display = 'inline';
+      compareBadge.textContent = selectedChaus.length + '/3';
+    } else {
+      compareBadge.style.display = 'none';
+    }
+  }
+}
+
+function updateCompareBarUI() {
+  var textEl = document.getElementById('compare-bar-text');
+  var chipsEl = document.getElementById('compare-bar-chips');
+  var viewBtn = document.getElementById('btn-compare-view');
+  if (!textEl || !chipsEl || !viewBtn) return;
+  chipsEl.innerHTML = '';
+  if (selectedChaus.length === 0) {
+    textEl.textContent = 'Bấm lên các Châu để chọn (tối đa 3)';
+    viewBtn.style.display = 'none';
+    textEl.style.display = 'inline';
+  } else {
+    textEl.style.display = 'none';
+    selectedChaus.forEach(function(id, idx) {
+      var c = DATA.chau.find(function(ch) { return ch.id === id; });
+      if (!c) return;
+      var chip = document.createElement('div');
+      chip.className = 'relation-chip';
+      chip.innerHTML = '<span>' + (idx+1) + '. ' + c.name + '</span>' +
+        '<span class="relation-chip-remove" onclick="removeChauFromSelection(\'' + id + '\')">✕</span>';
+      chipsEl.appendChild(chip);
+    });
+    viewBtn.style.display = selectedChaus.length >= 2 ? 'inline-block' : 'none';
+  }
+}
+
+function removeChauFromSelection(id) {
+  var idx = selectedChaus.indexOf(id);
+  if (idx >= 0) selectedChaus.splice(idx, 1);
+  updateChauLabelStates();
+  updateCompareBarUI();
+}
+
+function clearSelectedChaus() {
+  selectedChaus = [];
+  updateChauLabelStates();
+  updateCompareBarUI();
+  var modal = document.getElementById('info-modal');
+  if (modal && modal.dataset.mode === 'compare') {
+    modal.style.display = 'none';
+    modal.dataset.mode = '';
+    modal.classList.remove('modal--compare');
+    var container = document.getElementById('modal-body-container');
+    if (container) container.innerHTML = '<span class="modal-badge" id="modal-badge">TRUNG TÂM</span>' +
+      '<h2 class="modal-title" id="modal-title">Hoàng Kỳ Châu</h2>' +
+      '<div class="modal-ruler" id="modal-ruler">Thứ sử / Đô đốc</div>' +
+      '<div class="info-section"><div class="info-section-title">Địa Thế & Cương Vực</div><p class="info-text" id="modal-terrain"></p></div>' +
+      '<div class="info-section"><div class="info-section-title">Vai Trò Chiến Lược</div><p class="info-text" id="modal-role"></p></div>' +
+      '<div class="info-section"><div class="info-section-title">Hành Chính & Điểm Mốc</div><p class="info-text" id="modal-admin"></p></div>' +
+      '<div class="info-section"><div class="info-section-title">Chỉ Số Quốc Khố & Binh Lực (Mẫu)</div><div class="stats-grid" id="modal-stats"></div></div>';
+  }
+  if (relationArcsGroup) {
+    while (relationArcsGroup.children.length > 0) {
+      relationArcsGroup.remove(relationArcsGroup.children[0]);
+    }
+  }
+}
+
+function showRelationModal() {
+  if (selectedChaus.length < 2) return;
+  var chaus = selectedChaus.map(function(id) {
+    return DATA.chau.find(function(c) { return c.id === id; });
+  }).filter(Boolean);
+  var analysis = chaus.length === 2 ? getBilateralAnalysis(chaus[0], chaus[1]) : getTrilateralAnalysis(chaus[0], chaus[1], chaus[2]);
+  renderRelationModal(analysis);
+  var avgRow = 0, avgCol = 0;
+  chaus.forEach(function(c) { avgRow += c.row; avgCol += c.col; });
+  avgRow /= chaus.length; avgCol /= chaus.length;
+  var centerWorld = gridToWorld(avgRow, avgCol);
+  var targetLook = new THREE.Vector3(centerWorld.x, 0, centerWorld.z);
+  var targetCam = currentDimension === '2D'
+    ? new THREE.Vector3(centerWorld.x, 650, centerWorld.z + 30)
+    : new THREE.Vector3(centerWorld.x, 450, centerWorld.z + 500);
+  setCameraSmooth(targetCam, targetLook);
+  drawRelationArcs(chaus);
+}
+
+function getBilateralAnalysis(c1, c2) {
+  var ids = [c1.id, c2.id].sort().join('+');
+  var dRow = Math.abs(c1.row - c2.row);
+  var dCol = Math.abs(c1.col - c2.col);
+  var distUnits = Math.round(Math.sqrt(dRow*dRow + dCol*dCol) * 120);
+  var crafted = {
+    'chu-giang+hoang-ky': { hero: '🌾 HUYẾT MẠCH LƯƠNG THẢO & QUỐC KHỐ TRIỀU ĐÌNH', routes: 'Tuyến Lương (Hoàng kim) & Kênh đào Thông Tế Vận Hà', geo: 'Chu Giang và Hoàng Kỳ tiếp giáp trực tiếp đường thủy theo trục Nam - Bắc (~120 dặm). Kênh Thông Tế nối thẳng cảng Thủy Vân với kho lương quốc gia Thanh Lạc.', econ: 'Chu Giang là "Vựa Lương cả nước" cấp lương thực cứu tế; Hoàng Kỳ nắm giữ Thái Phủ Quốc Khố điều phối tiền tài. Nếu Chu Giang mất mùa hoặc bị chặn kênh, kinh sư chỉ đủ lương trong 90 ngày.', mil: 'Tuyến tiếp vận hậu cần cốt tử. Chu Giang phòng thủ bằng mạng lưới kênh rạch, Hoàng Kỳ chi viện thiết kỵ khi có biến động.', transit: 'Thuyền vận lương xuôi dòng: 3 ngày · Ngược dòng kéo thuyền: 6 ngày · Kỵ binh cấp tốc: 1.5 ngày.' },
+    'hoang-ky+tu-ho': { hero: '🪙 NGÂN KHỐ GẤM VÓC & TRỌNG ĐIỂM VĂN HIẾN', routes: 'Tuyến Tiền (Phi thúy) & Lưu vực hạ lưu Hoàng Giang / Thanh Long Giang', geo: 'Hoàng Kỳ và Tú Hồ tiếp giáp hướng Đông Nam (~130 dặm). Ngăn cách bởi vùng đồng bằng trù phú và sông lớn.', econ: 'Tú Hồ nộp lượng tiền thuế bạc và tơ lụa gấm vóc lớn nhất Đại Quốc. Hoàng Kỳ cấp đặc quyền buôn bán và bảo hộ thương nhân.', mil: 'Long Môn Quan án ngữ mặt Đông bảo vệ cửa ngõ giữa hai châu.', transit: 'Thuyền buôn ven hồ: 4 ngày · Kỵ binh: 2 ngày · Đoàn xe tơ lụa: 7 ngày.' },
+    'hoang-ky+huyen-soc': { hero: '🛡️ TRỤC ĐẦU NÃO TRIỀU ĐÌNH & PHÒNG TUYẾN BẮC CƯƠNG', routes: 'Tuyến Ngựa (Chu sa) & Sông Huyền Thủy', geo: 'Huyền Sóc án ngữ trực tiếp phía Bắc Hoàng Kỳ (~120 dặm). Đồi núi hiểm trở và sông Huyền Thủy chảy xuôi về kinh thành.', econ: 'Huyền Sóc tiêu thụ lượng lớn quân lương và ngân khố triều đình cấp phát để duy trì đồn trú.', mil: 'Thiên Hùng Quan và Vạn Lý Trường Thành là lá chắn chặn đứng kỵ binh Thiên Mạc. Nếu Huyền Sóc thất thủ, kinh sư lâm nguy trong vòng 3 ngày.', transit: 'Hỏa tốc chiến mã báo tin: 1 ngày · Đoàn xe tiếp tế lương thảo: 5 ngày.' },
+    'huyen-soc+mac-tuyet': { hero: '🐎 LIÊN PHÒNG BẮC CƯƠNG & NGUỒN NGỰA CHIẾN', routes: 'Vạn Lý Trường Thành & Tuyến đường tuần tra biên ải', geo: 'Hai châu tiếp giáp trực tiếp sườn Đông Bắc (~120 dặm), Trường Thành chạy liên tục trên sống đồi nối liền hai bờ.', econ: 'Mạc Tuyết cung cấp chiến mã từ Tuấn Mã Trấn cho các đồn biên phòng Huyền Sóc.', mil: 'Thế trận ỷ dốc hai cánh: Định Bắc Đô Hộ Phủ kiểm soát các bộ lạc quy phục, bọc sườn phía Đông cho tiền tuyến Huyền Sóc.', transit: 'Tuần mã dọc Trường Thành: 2 ngày · Binh đoàn cơ động: 4 ngày.' },
+    'huyen-soc+thien-mac': { hero: '⚔️ ĐỐI ĐẦU QUÂN SỰ SINH TỬ & CỬA ẢI HÒA THÂN', routes: 'Đường độc đạo thảo nguyên qua Thiên Hùng Quan', geo: 'Thiên Mạc (Ngoại châu du mục) nằm sát mép Bắc của Huyền Sóc, bị ngăn cách bởi Thiên Hùng Quan và chiến lũy Trường Thành.', econ: 'Nơi diễn ra các phiên chợ hòa thân tại An Bình Trấn, triều đình đổi trà và tơ lụa lấy ngựa chiến.', mil: 'Điểm nóng chiến sự lớn nhất Đại Quốc: Lang Yên Trấn đốt phong hỏa báo động khi kỵ binh vương đình nam hạ.', transit: 'Kỵ binh du mục áp sát: 1-2 ngày đường thảo nguyên.' },
+    'diem-trach+luu-sa': { hero: '🐪 THƯƠNG LỘ LẠC ĐÀ & HỒ MUỐI TÂY VỰC', routes: 'Tuyến Muối Trắng & Đường mòn sa mạc Tây Vực', geo: 'Diêm Trạch nằm ở viễn Tây, kết nối với nội địa duy nhất qua hành lang cát Lưu Sa (~150 dặm qua ốc đảo).', econ: 'Muối trắng từ hồ Bạch Trạch được các đoàn lạc đà buôn chuyển qua trạm nước Thanh Tuyền Trấn để vào Trung Nguyên.', mil: 'Độc Đạo Trấn qua núi băng giữ lối đi hiểm trở; sa mạc Tử Sa là chướng ngại tự nhiên ngăn chặn ngoại tộc.', transit: 'Đoàn lạc đà thương buôn: 10-12 ngày băng qua bão cát.' },
+    'kim-ha+luu-sa': { hero: '🏔️ HẺM NÚI BẠCH NGỌC & CỬA NGÕ SA MẠC', routes: 'Tuyến Kim Sa Hà & Cửa ải Bạch Ngọc Quan', geo: 'Kim Hà ở phía Bắc tiếp giáp sa mạc Lưu Sa phía Nam. Bạch Ngọc Quan án ngữ ngay lối ra vào hẻm núi.', econ: 'Thuế má thương nhân Tây Vực được kiểm tra và thu nộp tại Bạch Ngọc Trấn; khai thác cát chứa vàng dọc Kim Sa Hà.', mil: 'Bạch Ngọc Quan khống chế toàn bộ đường chuyển quân giữa Tây Bắc và Tây Cương.', transit: 'Kỵ binh vượt ải: 2 ngày · Xe hàng qua hẻm núi: 5 ngày.' },
+    'hoang-ky+thanh-hai': { hero: '🌊 CỬA NGÕ BIỂN ĐÔNG & NGUỒN THUẾ MUỐI HẢI SẢN', routes: 'Hạ lưu sông Mẹ Hoàng Giang & Tuyến Muối / Thuế Biển', geo: 'Thanh Hải nằm ngay phía Đông Hoàng Kỳ (~130 dặm), Hoàng Giang chảy thẳng từ kinh thành ra biển Đông Hải.', econ: 'Cung cấp nguồn thuế muối trắng dồi dào từ Bạch Diêm Trấn và thuế tàu buôn quốc tế tại cảng Vạn Phàm Trấn.', mil: 'Long Môn Quan và Long Môn Độ trấn thủ yết hầu phía Đông bảo vệ mặt biển cho kinh đô; phòng chống hải tặc Kình Đảo.', transit: 'Thuyền xuôi Hoàng Giang ra biển: 2 ngày · Ngược dòng về kinh: 4 ngày.' },
+    'chu-giang+tu-ho': { hero: '🌾 VÀNH ĐAI CHÂU THỔ & TƠ LỤA PHỒN HOA', routes: 'Lưu vực Thanh Long Giang & Mạng lưới kênh rạch liên tỉnh', geo: 'Hai nội châu trù phú nhất tiếp giáp liền kề phía Nam và Đông Nam (~110 dặm phẳng lặng).', econ: 'Chu Giang cấp lương thực, Tú Hồ cấp vải vóc và hàng tiêu dùng cao cấp; tạo nên vùng kinh tế trù phú nhất thiên hạ.', mil: 'Đồng bằng sông nước bình yên, lực lượng phòng thủ chủ yếu là thủy quân tuần tra.', transit: 'Thuyền bè đi lại: 1.5 ngày · Đường bộ xe ngựa: 3 ngày.' },
+    'chu-giang+chu-hai': { hero: '⚓ THỦY LỘ NAM DƯƠNG & THƯƠNG CẢNG HẢI NGOẠI', routes: 'Tuyến Thuế Biển & Cửa biển Độc Thủy / Thanh Long Giang', geo: 'Chu Hải (Ngoại châu xa xôi) kết nối với nội địa qua dòng chảy sông ngòi và bờ biển Chu Giang (~160 dặm).', econ: 'Thị Bạc Trấn thu thuế tàu buôn Tây Dương và Nam Dương, vận chuyển hương liệu, ngọc trai về Chu Giang trung chuyển.', mil: 'Chu Cảng Trấn là căn cứ hải thuyền viễn dương bảo vệ hải phận phía Nam Đại Quốc.', transit: 'Thuyền buồm nương gió mùa: 4 ngày · Đường bộ qua rừng đầm lầy: 12 ngày.' },
+    'hoang-ky+van-linh': { hero: '🪙 MỎ BẠC ĐÚC TIỀN & PHIÊN THUỘC TÂY NAM', routes: 'Tuyến Tiền (Phi thúy) & Thượng nguồn sông lớn', geo: 'Vân Lĩnh nằm ở Tây Nam Hoàng Kỳ (~140 dặm), nhiều dãy núi cao và rừng rậm mây mù Thập Vạn Đại Sơn.', econ: 'Bạch Ngân Trấn khai thác mỏ bạc đúc thành lượng nộp về Thái Phủ Quốc Khố; cống nạp trà dược quý hiếm.', mil: '4 Thổ Ty tự trị bảo hộ biên giới tây nam theo chế độ phiên thuộc, cung cấp tráng đinh sơn cước dũng cảm khi hữu sự.', transit: 'Sơn đạo vượt đèo mây: 6-8 ngày đường bộ gập ghềnh.' }
+  };
+  if (crafted[ids]) {
+    var r = crafted[ids];
+    return { type: 'bilateral', title: 'Mối Liên Hệ Song Phương: ' + c1.name + ' ↔ ' + c2.name, chaus: [c1, c2], hero: r.hero, routes: r.routes, geo: r.geo, econ: r.econ, mil: r.mil, transit: r.transit };
+  }
+  var isAdjacent = (Math.abs(c1.row - c2.row) <= 1 && Math.abs(c1.col - c2.col) <= 1);
+  return {
+    type: 'bilateral', title: 'Mối Liên Hệ Song Phương: ' + c1.name + ' ↔ ' + c2.name,
+    hero: '❖ ĐỐI CHIẾU CƯƠNG VỰC SƠN HÀ',
+    routes: 'Tuyến đường liên châu và mạng lưới bưu trạm triều đình',
+    geo: c1.name + ' [' + c1.row + ',' + c1.col + '] và ' + c2.name + ' [' + c2.row + ',' + c2.col + ']. Trạng thái: ' + (isAdjacent ? 'Tiếp giáp liền thổ' : 'Cách trở ' + Math.max(Math.abs(c1.row-c2.row), Math.abs(c1.col-c2.col)) + ' cự ly châu') + ' (~' + distUnits + ' dặm). ' + c1.dia_hinh + ' chuyển tiếp sang ' + c2.dia_hinh,
+    econ: c1.name + ' (' + (c1.vai_tro||'') + ') tương tác kinh tế với ' + c2.name + ' (' + (c2.vai_tro||'') + '). Dòng tiền thuế và hàng hóa luân chuyển qua các trấn phiên chợ.',
+    mil: 'Khả năng phối hợp phòng thủ và điều động binh lực qua các dịch trạm trung gian bảo đảm an định biên cương.',
+    transit: 'Thời gian cơ động ước tính: ' + Math.round(distUnits / 35) + ' ngày đường kỵ binh · ' + Math.round(distUnits / 15) + ' ngày đoàn xe quân lương.',
+    chaus: [c1, c2]
+  };
+}
+
+function getTrilateralAnalysis(c1, c2, c3) {
+  var chaus = [c1, c2, c3];
+  var ids = chaus.map(function(c) { return c.id; }).sort().join('+');
+  var crafted3 = {
+    'chu-giang+hoang-ky+tu-ho': { hero: '👑 TAM GIÁC TRỌNG ĐIỂM QUỐC KHỐ TRIỀU ĐÌNH', routes: 'Tuyến Lương, Tuyến Tiền & Kênh đào Thông Tế Vận Hà', tactics: 'Trọng tâm sinh mệnh của vương triều. Chu Giang cung cấp nguồn lương thực; Tú Hồ dệt gấm thêu hoa và tích lũy tiền thuế thương nhân; Hoàng Kỳ nắm giữ Thái Phủ Quốc Khố điều phối toàn cục.', supply: 'Chuỗi cung ứng khép kín: Thuyền lương từ Chu Giang nạp kho Thanh Lạc; ngân lượng và tơ lụa Tú Hồ nạp kho Thái Phủ; triều đình phát sắc chỉ ban thưởng ngược lại.', choke: 'Long Môn Quan bảo vệ cửa ngõ phía Đông; Kênh Thông Tế và cảng Thủy Vân kiểm soát thủy lộ huyết mạch.', weakness: 'Nếu một trong hai vựa kinh tế bị giặc cướp hoặc lụt lội, triều đình lập tức rơi vào khủng hoảng tài khóa nghiêm trọng trong vòng 1 quý.' },
+    'huyen-soc+kim-ha+mac-tuyet': { hero: '🛡️ THIẾT BÍCH BẮC CƯƠNG · VẠN LÝ TRƯỜNG THÀNH', routes: 'Vạn Lý Trường Thành, Tuyến Ngựa Chiến & Đèo hiểm Tuyết Lĩnh', tactics: 'Phòng tuyến ba lớp kiên cố nhất biên cương phía Bắc ngăn chặn vó ngựa du mục Thiên Mạc. Mạc Tuyết nuôi dưỡng và cung cấp chiến mã; Huyền Sóc giữ chốt chặn trung lộ kiên cố; Kim Hà án ngữ hẻm núi Nhất Tuyến và Bạch Ngọc Quan.', supply: 'Mạc Tuyết chuyển ngựa chiến về Huyền Sóc; Kim Hà tiếp tế khoáng sản; lương thực được triều đình vận chuyển từ phía Nam lên.', choke: 'Thiên Hùng Quan, Bạch Ngọc Quan, Đèo Tuyết Lĩnh và hàng trăm phong hỏa đài dọc Vạn Lý Trường Thành.', weakness: 'Nếu đường tiếp lương từ Chu Giang - Hoàng Kỳ bị đứt gãy, binh sĩ sẽ thiếu lương trong băng giá.' },
+    'diem-trach+hoang-ky+luu-sa': { hero: '🐪 HÀNH LANG TÂY VỰC · THƯƠNG LỘ & KHO MUỐI TRẮNG', routes: 'Tuyến Muối Trắng, Tuyến Kim Sa Hà & Đường mòn sa mạc', tactics: 'Trục huyết mạch kinh tế và ngoại giao vươn sang viễn Tây. Từ hồ muối khổng lồ Diêm Trạch xuyên qua trạm ốc đảo Lưu Sa về thẳng Hoàng Kỳ. Định Tây Đô Hộ Phủ cai quản các tiểu quốc dị tộc.', supply: 'Muối trắng kết tinh từ Bạch Trạch và ngọc thạch Tây Vực được chuyển qua các đoàn lạc đà; Hoàng Kỳ cung cấp trà xanh, gốm sứ và tơ lụa để trao đổi thương mại.', choke: 'Độc Đạo Trấn qua núi băng, ốc đảo Thanh Tuyền Trấn và Bạch Ngọc Quan.', weakness: 'Sa mạc Tử Sa bão cát dữ dội; dễ bị các toán mã tặc sa mạc phục kích cướp bóc nếu thiếu quân tuần tra.' },
+    'chu-giang+chu-hai+tu-ho': { hero: '⚓ VÀNH ĐAI NGƯ LƯƠNG & MẬU DỊCH HẢI NGOẠI PHƯƠNG NAM', routes: 'Tuyến Thuế Biển, Tuyến Tiền & Sông Thanh Long Giang', tactics: 'Khối liên minh kinh tế mậu dịch phương Nam cực thịnh. Chu Hải là cảng biển đón các thuyền buôn viễn dương; Tú Hồ gia công gấm vóc tơ lụa xuất khẩu; Chu Giang cung cấp lúa gạo nuôi dưỡng hàng vạn phu dịch và thủy thủ đoàn.', supply: 'Thuế hải ngoại thu tại Thị Bạc Trấn nộp về quốc khố; lương thực Chu Giang tiếp tế cho các đoàn tàu ra khơi.', choke: 'Cửa biển Thủy Vân, cảng Chu Cảng Trấn và Vọng Hải Quan kiểm soát hải phận.', weakness: 'Mùa bão biển nhiệt đới hay gây ngập úng châu thổ; nạn hải tặc Kình Đảo rình rập ngoài khơi nếu hải thuyền tuần tiễu suy yếu.' },
+    'hoang-ky+huyen-soc+thien-mac': { hero: '⚔️ TRỤC BẮC PHẠT & SINH TỬ QUÂN SỰ', routes: 'Trục thẳng Bắc - Nam [Hàng 1 → 2 → 3], Sông Huyền Thủy', tactics: 'Trục đối đầu quân sự trực diện nhất lịch sử Đại Quốc: Vương đình du mục Thiên Mạc ở phương Bắc xa xôi; Huyền Sóc là tiền đồn đẫm máu; Hoàng Kỳ là tổng hành dinh đầu não.', supply: 'Triều đình chuyển bạc và lụa lên An Bình Trấn để hòa thân hoặc chi viện vạn thạch lương cho đại quân xuất kích qua Thiên Hùng Quan.', choke: 'Thiên Hùng Quan án ngữ độc đạo; Tháp phong hỏa Liệt Hỏa Trấn báo động nguy cấp.', weakness: 'Nếu Huyền Sóc bị chọc thủng, toàn bộ đồng bằng trung tâm Hoàng Kỳ hoàn toàn không có chướng ngại tự nhiên nào ngăn cản kỵ binh du mục tràn vào kinh đô.' },
+    'chu-giang+hoang-ky+van-linh': { hero: '🪙 TRỤC NGÂN KHỐ BẠC & LƯƠNG THẢO TÂY NAM', routes: 'Tuyến Tiền, Tuyến Lương & Sông Thanh Long Giang', tactics: 'Bộ ba trụ cột bảo đảm tài chính và lương thực cho triều đình: Bạc đúc tiền từ mỏ Bạch Ngân Vân Lĩnh rót vào Thái Phủ Quốc Khố; Lúa gạo Chu Giang nuôi sống quân cấm vệ và hoàng gia.', supply: 'Bạc nén từ Vân Lĩnh nạp kho; gạo thóc từ Chu Giang nạp kho lương Thanh Lạc.', choke: 'Kênh Thông Tế và đường vượt đèo mây Thập Vạn Đại Sơn.', weakness: 'Đường núi Vân Lĩnh hiểm trở nhiều chướng khí rừng độc; cần Thổ Ty trung thành để bảo đảm an toàn cho các đoàn tải bạc.' },
+    'hoang-ky+thanh-hai+tu-ho': { hero: '🌊 VÀNH ĐAI DUYÊN HẢI & BÌNH ĐỊNH ĐÔNG HẢI', routes: 'Hạ lưu sông Hoàng Giang, Thanh Long Giang & Bờ biển Đông', tactics: 'Cụm liên kết bảo vệ sườn phía Đông của Đại Quốc: Hoàng Kỳ giữ trung tâm, Thanh Hải kiểm soát ruộng muối và cảng biển, Tú Hồ phát triển công thương tơ lụa.', supply: 'Thuế muối Bạch Diêm và thuế biển Vạn Phàm nộp về kinh đô; tơ lụa Tú Hồ xuất cảng qua thuyền buôn.', choke: 'Long Môn Quan giữ yết hầu mặt Đông; Vọng Hải Quan khóa chặt đường bờ biển.', weakness: 'Hải tặc Kình Đảo có thể quấy nhiễu các thuyền buôn muối và gấm nếu triều đình lơ là xây dựng chiến thuyền.' }
+  };
+  if (crafted3[ids]) {
+    var r3 = crafted3[ids];
+    return { type: 'trilateral', title: 'Tam Giác Chiến Lược: ' + chaus.map(function(c){return c.name;}).join(' ↔ '), chaus: chaus, hero: r3.hero, routes: r3.routes, tactics: r3.tactics, supply: r3.supply, choke: r3.choke, weakness: r3.weakness };
+  }
+  var minAvgDist = 999, hubChau = chaus[0];
+  chaus.forEach(function(c) {
+    var sumD = 0;
+    chaus.forEach(function(o) { if (c.id !== o.id) sumD += Math.sqrt((c.row-o.row)*(c.row-o.row)+(c.col-o.col)*(c.col-o.col)); });
+    if (sumD < minAvgDist) { minAvgDist = sumD; hubChau = c; }
+  });
+  return {
+    type: 'trilateral', title: 'Tam Giác Chiến Lược: ' + chaus.map(function(c){return c.name;}).join(' ↔ '), chaus: chaus,
+    hero: '❖ THẾ TRẬN LIÊN HOÀN TAM CHÂU',
+    routes: 'Hệ thống bưu trạm liên tỉnh và mạng lưới dịch đạo triều đình',
+    tactics: 'Thế trận tam giác phối hợp giữa ' + chaus.map(function(c){return c.name;}).join(', ') + '. Trong đó ' + hubChau.name + ' đóng vai trò tâm điểm trung chuyển (Hub) tiếp vận nối liền hai bên cánh.',
+    supply: 'Chuỗi cung ứng: Các nguồn thuế, quân trang và sản vật luân chuyển qua ' + hubChau.name + ' để phân bổ cứu trợ hoặc tăng viện khi có chiến sự.',
+    choke: 'Các cửa ải và trấn biên cương của ba châu bảo vệ lẫn nhau tạo thế chân vạc (kiềng ba chân).',
+    weakness: 'Nếu ' + hubChau.name + ' bị đối phương cắt đứt tuyến đường trung gian, hai châu còn lại sẽ bị chia cắt thành hai mặt trận độc lập.'
+  };
+}
+
+function renderRelationModal(analysis) {
+  var modal = document.getElementById('info-modal');
+  modal.classList.add('modal--compare');
+  modal.dataset.mode = 'compare';
+  var chipsHTML = analysis.chaus.map(function(c, i) {
+    return '<span class="relation-chip"><span class="chau-badge-num">' + (i+1) + '</span>' + c.name + ' Châu</span>';
+  }).join(' ↔ ');
+  var bodyHTML = '<div class="relation-tagline">Phân Tích Chiến Lược Đa Châu · Đại Quốc Thập Nhị Châu</div>' +
+    '<div class="relation-hero-badge">' + analysis.hero + '</div>' +
+    '<div class="relation-chips-row">' + chipsHTML + '</div>';
+  if (analysis.type === 'bilateral') {
+    var sects = [
+      { icon: '🗺️', title: 'Địa Lý & Khoảng Cách', desc: analysis.geo },
+      { icon: '💰', title: 'Kinh Tế & Thương Mại', desc: analysis.econ },
+      { icon: '⚔️', title: 'Phối Hợp Quân Sự', desc: analysis.mil },
+      { icon: '📦', title: 'Tuyến Vận Chuyển', desc: analysis.routes },
+      { icon: '⏱️', title: 'Thời Gian Cơ Động', desc: analysis.transit }
+    ];
+    sects.forEach(function(s) {
+      bodyHTML += '<div class="relation-section-card"><div class="relation-card-title">' + s.icon + ' ' + s.title + '</div><div class="relation-card-desc">' + s.desc + '</div></div>';
+    });
+  } else {
+    var sects3 = [
+      { icon: '🎯', title: 'Chiến Thuật Liên Hoàn', desc: analysis.tactics },
+      { icon: '📦', title: 'Chuỗi Cung Ứng', desc: analysis.supply },
+      { icon: '🛣️', title: 'Tuyến Vận Chuyển', desc: analysis.routes },
+      { icon: '⚠️', title: 'Yết Hầu Chiến Lược', desc: analysis.choke },
+      { icon: '🔴', title: 'Điểm Yếu Cần Phòng Bị', desc: analysis.weakness }
+    ];
+    sects3.forEach(function(s) {
+      bodyHTML += '<div class="relation-section-card"><div class="relation-card-title">' + s.icon + ' ' + s.title + '</div><div class="relation-card-desc">' + s.desc + '</div></div>';
+    });
+  }
+  bodyHTML += '<button class="btn-compare-action" onclick="clearSelectedChaus(); closeInfoModal();">✕ Đóng & Bỏ Chọn</button>';
+  var container = document.getElementById('modal-body-container');
+  if (container) container.innerHTML = bodyHTML;
+  document.getElementById('modal-badge').textContent = analysis.type === 'bilateral' ? '🔗 SONG PHƯƠNG' : '🔺 TAM GIÁC';
+  document.getElementById('modal-badge').className = 'modal-badge badge-center';
+  document.getElementById('modal-title').textContent = analysis.title;
+  document.getElementById('modal-ruler').textContent = analysis.chaus.map(function(c){return c.name + ' (' + (c.subtitle||'') + ')';}).join(' · ');
+  modal.style.display = 'block';
+}
+
+function drawRelationArcs(chaus) {
+  if (!relationArcsGroup) return;
+  while (relationArcsGroup.children.length > 0) {
+    relationArcsGroup.remove(relationArcsGroup.children[0]);
+  }
+  var arcColors = [0xffd700, 0x00ff88, 0xff6b6b];
+  var pairIdx = 0;
+  for (var i = 0; i < chaus.length; i++) {
+    for (var j = i + 1; j < chaus.length; j++) {
+      var w1 = gridToWorld(chaus[i].row, chaus[i].col);
+      var w2 = gridToWorld(chaus[j].row, chaus[j].col);
+      var p1 = new THREE.Vector3(w1.x, 15, w1.z);
+      var p2 = new THREE.Vector3(w2.x, 15, w2.z);
+      var mid = new THREE.Vector3((p1.x+p2.x)/2, 80 + p1.distanceTo(p2) * 0.15, (p1.z+p2.z)/2);
+      var curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
+      var points = curve.getPoints(32);
+      var arcGeom = new THREE.BufferGeometry().setFromPoints(points);
+      var arcMat = new THREE.LineBasicMaterial({ color: arcColors[pairIdx % arcColors.length], linewidth: 2, transparent: true, opacity: 0.85 });
+      var arc = new THREE.Line(arcGeom, arcMat);
+      relationArcsGroup.add(arc);
+      pairIdx++;
+    }
+  }
 }
 
 /* =========================================================
