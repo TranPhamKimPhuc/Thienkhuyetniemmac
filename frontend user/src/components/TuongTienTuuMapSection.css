@@ -742,3 +742,26 @@
     width: 100%;
   }
 }
+
+
+.tuong-action-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 218, 150, 0.45);
+  background: linear-gradient(135deg, rgba(82, 28, 38, 0.92) 0%, rgba(52, 18, 25, 0.95) 100%);
+  color: #fff9ea;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: all 0.2s ease;
+}
+.tuong-action-btn:hover {
+  border-color: #ffd27a;
+  background: linear-gradient(135deg, rgba(120, 42, 56, 0.95) 0%, rgba(80, 26, 36, 0.98) 100%);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
