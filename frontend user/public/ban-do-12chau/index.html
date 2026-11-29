@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Đại Quốc · Thập Nhị Châu Toàn Đồ (Bản Đồ 3D Tương Tác)</title>
+<title>Đại Quốc · Thập Nhị Châu Toàn Đồ (Sa Bàn 3D Tương Tác)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- Three.js CDN & OrbitControls -->
@@ -16,12 +16,19 @@
     --ink-red: #c0392b;
     --gold: #d4a359;
     --gold-light: #f5dfa8;
-    --panel-bg: rgba(28, 18, 13, 0.92);
+    --panel-bg: rgba(26, 16, 11, 0.94);
     --panel-border: rgba(212, 163, 89, 0.45);
     --text-gold: #f3dfb9;
-    --text-muted: #bda994;
+    --text-muted: #baa38b;
   }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  
+  /* Custom scrollbar mỏng màu hổ phách */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: rgba(20, 10, 5, 0.5); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: #96703c; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #d4a359; }
+
   body {
     background: #140d09;
     color: var(--text-gold);
@@ -58,47 +65,48 @@
     pointer-events: auto;
     cursor: pointer;
     white-space: nowrap;
-    transition: opacity 0.25s, transform 0.25s;
+    transition: opacity 0.25s, transform 0.2s, box-shadow 0.2s;
   }
   .map-label:hover {
-    transform: translate(-50%, -50%) scale(1.1);
-    z-index: 10;
+    transform: translate(-50%, -50%) scale(1.12);
+    z-index: 25;
   }
 
-  /* Label styles */
+  /* Label styles thanh thoát cổ phong */
   .label-chau {
     font-family: 'Noto Serif SC', serif;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 900;
     color: #1a0f08;
-    background: rgba(246, 238, 222, 0.88);
+    background: rgba(248, 242, 230, 0.92);
     padding: 3px 10px;
     border-radius: 4px;
     border: 1.5px solid #8e683e;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
-    letter-spacing: 0.05em;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    letter-spacing: 0.04em;
   }
   .label-chau .chau-sub {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 600;
     display: block;
     color: #7d4427;
     text-align: center;
     font-family: 'Be Vietnam Pro', sans-serif;
+    margin-top: 1px;
   }
   .label-chau--ngoai {
-    font-size: 13px;
-    background: rgba(235, 225, 205, 0.75);
+    font-size: 12.5px;
+    background: rgba(238, 230, 214, 0.82);
     border: 1px dashed #7a5c3d;
-    opacity: 0.9;
+    opacity: 0.92;
   }
   .label-kinh-do {
-    background: linear-gradient(135deg, #f7d8dc, #f9c2c9);
+    background: linear-gradient(135deg, #fce8eb, #f9c6cd);
     border: 2px solid #b8324f;
     color: #5a0c1a;
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 900;
-    box-shadow: 0 4px 14px rgba(184, 50, 79, 0.5);
+    box-shadow: 0 4px 16px rgba(184, 50, 79, 0.55);
   }
   .label-quan-ai {
     background: #fffdfa;
@@ -106,9 +114,9 @@
     color: #8c1d22;
     font-size: 11px;
     font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 3px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    padding: 2px 7px;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
   }
   .label-quan-ai::before {
     content: "⛩ ";
@@ -118,7 +126,7 @@
     background: #fdf5e6;
     border: 1.5px solid #336699;
     color: #1a426e;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     padding: 2px 7px;
     border-radius: 3px;
@@ -127,23 +135,23 @@
     content: "🚩 ";
   }
   .label-tran {
-    background: rgba(250, 244, 232, 0.85);
+    background: rgba(252, 248, 239, 0.88);
     border: 1px solid #75614f;
     color: #2b1d14;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 600;
     padding: 1px 5px;
     border-radius: 2px;
   }
   .label-tran::before {
     content: "🏯 ";
-    font-size: 9px;
+    font-size: 8.5px;
   }
   .label-huyen {
-    background: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.82);
     border: 0.5px solid #a89481;
     color: #3b281d;
-    font-size: 9.5px;
+    font-size: 9px;
     padding: 1px 4px;
     border-radius: 2px;
   }
@@ -151,14 +159,14 @@
     background: #e8f5e9;
     border: 1px solid #2e7d32;
     color: #1b5e20;
-    font-size: 10px;
+    font-size: 9.5px;
     padding: 1px 5px;
     border-radius: 2px;
   }
   .label-mountain {
     font-family: 'Noto Serif SC', serif;
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: 12px;
     color: #3d2a1d;
     letter-spacing: 0.12em;
     text-shadow: 0 0 6px rgba(232, 220, 196, 0.95);
@@ -168,7 +176,7 @@
   }
   .label-river {
     font-family: 'Noto Serif SC', serif;
-    font-size: 11px;
+    font-size: 10.5px;
     color: #1f4e79;
     font-style: italic;
     text-shadow: 0 0 5px rgba(255, 255, 255, 0.9);
@@ -178,10 +186,10 @@
   }
   .label-outer {
     font-family: 'Noto Serif SC', serif;
-    font-size: 13px;
+    font-size: 12px;
     color: #6a5848;
     font-style: italic;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.12em;
     pointer-events: none;
     opacity: 0.65;
   }
@@ -189,9 +197,9 @@
   /* TOP BAR */
   #top-bar {
     position: absolute;
-    top: 14px;
-    left: 16px;
-    right: 16px;
+    top: 12px;
+    left: 14px;
+    right: 14px;
     z-index: 10;
     display: flex;
     justify-content: space-between;
@@ -201,48 +209,52 @@
   .top-left, .top-center, .top-right {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     pointer-events: auto;
   }
   .nation-title-box {
     background: var(--panel-bg);
     border: 1.5px solid var(--panel-border);
-    padding: 8px 18px;
+    padding: 6px 14px;
     border-radius: 8px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    gap: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.55);
     backdrop-filter: blur(10px);
+    white-space: nowrap;
   }
   .nation-seal {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
     background: #b82828;
-    border: 2px solid #e06666;
+    border: 1.5px solid #e06666;
     border-radius: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     font-family: 'Noto Serif SC', serif;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 900;
-    box-shadow: 0 2px 8px rgba(184, 40, 40, 0.6);
+    box-shadow: 0 2px 6px rgba(184, 40, 40, 0.5);
+    flex-shrink: 0;
   }
   .nation-name {
     font-family: 'Noto Serif SC', serif;
-    font-size: 20px;
+    font-size: clamp(14px, 1.3vw, 17px);
     font-weight: 900;
     color: #fff1d6;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
   }
   .nation-sub {
-    font-size: 11px;
+    font-size: 10px;
     color: var(--gold);
     display: block;
-    margin-top: 2px;
-    letter-spacing: 0.05em;
+    margin-top: 1px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
   }
 
   /* Button groups */
@@ -250,22 +262,23 @@
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
     border-radius: 8px;
-    padding: 4px;
+    padding: 3px;
     display: flex;
-    gap: 4px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    gap: 3px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     backdrop-filter: blur(10px);
   }
   .btn-mode {
     background: transparent;
     border: none;
     color: var(--text-muted);
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 6px;
+    padding: 5px 11px;
+    border-radius: 5px;
     cursor: pointer;
     transition: all 0.2s;
+    white-space: nowrap;
   }
   .btn-mode:hover {
     color: #fff;
@@ -280,17 +293,18 @@
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
     color: var(--text-gold);
-    padding: 8px 14px;
+    padding: 6px 12px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     display: flex;
     align-items: center;
     gap: 6px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     backdrop-filter: blur(10px);
     transition: all 0.2s;
+    white-space: nowrap;
   }
   .btn-icon-action:hover {
     border-color: var(--gold);
@@ -298,60 +312,113 @@
     background: rgba(45, 28, 20, 0.95);
   }
 
-  /* LEFT SIDEBAR: LAYER TOGGLES */
-  #left-panel {
+  /* FLOATING LAYER TOGGLE BUTTON */
+  #layer-floating-btn {
     position: absolute;
-    top: 80px;
-    left: 16px;
-    z-index: 10;
+    top: 66px;
+    left: 14px;
+    z-index: 12;
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
-    border-radius: 10px;
-    padding: 14px;
-    width: 230px;
-    max-height: calc(100vh - 170px);
-    overflow-y: auto;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    color: var(--gold-light);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
     backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+  }
+  #layer-floating-btn:hover {
+    background: #3a2217;
+    border-color: var(--gold);
+    transform: translateY(-1px);
+  }
+  #layer-floating-btn .btn-badge {
+    background: #a46d29;
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 10px;
+  }
+
+  /* LEFT SIDEBAR: LAYER TOGGLES (COLLAPSIBLE DRAWER) */
+  #left-panel {
+    position: absolute;
+    top: 66px;
+    left: 14px;
+    z-index: 15;
+    background: var(--panel-bg);
+    border: 1.5px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    width: 220px;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    backdrop-filter: blur(12px);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s;
+  }
+  #left-panel.collapsed {
+    transform: translateX(-260px);
+    opacity: 0;
+    pointer-events: none;
   }
   .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
     border-bottom: 1px solid rgba(212, 163, 89, 0.25);
   }
   .panel-title {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--gold);
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
+  .panel-close-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(212, 163, 89, 0.3);
+    color: var(--text-muted);
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .panel-close-btn:hover {
+    color: #fff;
+    border-color: var(--gold);
+  }
   .layer-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12.5px;
-    padding: 5px 0;
+    font-size: 11.5px;
+    padding: 4px 0;
     cursor: pointer;
   }
   .layer-item label {
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
   }
   .layer-checkbox {
     accent-color: var(--gold);
     cursor: pointer;
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
   }
   .route-dot {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     display: inline-block;
   }
@@ -359,28 +426,28 @@
   /* BOTTOM QUICK JUMP BAR */
   #bottom-bar {
     position: absolute;
-    bottom: 16px;
+    bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 10;
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
-    border-radius: 12px;
-    padding: 6px 14px;
+    border-radius: 10px;
+    padding: 5px 10px;
     display: flex;
-    gap: 6px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    gap: 5px;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.6);
     backdrop-filter: blur(10px);
     overflow-x: auto;
-    max-width: 90vw;
+    max-width: 86vw;
   }
   .chau-jump-btn {
     background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(212, 163, 89, 0.25);
+    border: 1px solid rgba(212, 163, 89, 0.22);
     color: var(--text-gold);
-    padding: 6px 11px;
-    border-radius: 6px;
-    font-size: 11.5px;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -396,104 +463,109 @@
     color: #ffb8c5;
     background: rgba(184, 50, 79, 0.2);
   }
+  .chau-jump-btn--active {
+    background: linear-gradient(135deg, #a46d29, #744816);
+    color: #fff4db;
+    border-color: var(--gold);
+  }
 
   /* RIGHT INFO PANEL (MODAL/DRAWER) */
   #info-modal {
     position: absolute;
-    top: 80px;
-    right: 16px;
-    width: 340px;
-    max-height: calc(100vh - 110px);
+    top: 66px;
+    right: 14px;
+    width: 320px;
+    max-height: calc(100vh - 100px);
     background: var(--panel-bg);
     border: 1.5px solid var(--panel-border);
-    border-radius: 12px;
-    padding: 18px;
+    border-radius: 10px;
+    padding: 16px;
     z-index: 20;
-    box-shadow: 0 12px 36px rgba(0,0,0,0.7);
+    box-shadow: 0 10px 32px rgba(0,0,0,0.7);
     backdrop-filter: blur(12px);
     overflow-y: auto;
     display: none;
-    animation: fadeInRight 0.3s ease;
+    animation: fadeInRight 0.25s ease;
   }
   @keyframes fadeInRight {
-    from { opacity: 0; transform: translateX(30px); }
+    from { opacity: 0; transform: translateX(25px); }
     to { opacity: 1; transform: translateX(0); }
   }
   .modal-close {
     position: absolute;
-    top: 14px;
-    right: 16px;
+    top: 12px;
+    right: 14px;
     background: none;
     border: none;
     color: var(--text-muted);
-    font-size: 20px;
+    font-size: 18px;
     cursor: pointer;
   }
   .modal-close:hover { color: #fff; }
   .modal-badge {
     display: inline-block;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 10px;
     font-weight: 700;
-    margin-bottom: 8px;
-    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
   }
   .badge-center { background: rgba(184, 50, 79, 0.3); border: 1px solid #b8324f; color: #ffb8c5; }
   .badge-noi { background: rgba(212, 163, 89, 0.2); border: 1px solid var(--gold); color: #ffd699; }
   .badge-ngoai { background: rgba(100, 120, 140, 0.3); border: 1px solid #7d9cb8; color: #bedaf5; }
   .modal-title {
     font-family: 'Noto Serif SC', serif;
-    font-size: 22px;
+    font-size: 19px;
     font-weight: 900;
     color: #fff1d6;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .modal-ruler {
-    font-size: 12.5px;
+    font-size: 11.5px;
     color: var(--gold);
-    margin-bottom: 12px;
-    padding-bottom: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
     border-bottom: 1px solid rgba(212, 163, 89, 0.2);
   }
   .info-section {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .info-section-title {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     color: var(--gold);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 5px;
+    letter-spacing: 0.07em;
+    margin-bottom: 4px;
   }
   .info-text {
-    font-size: 12.5px;
-    line-height: 1.6;
+    font-size: 12px;
+    line-height: 1.55;
     color: #eee0cc;
   }
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-top: 8px;
+    gap: 6px;
+    margin-top: 6px;
   }
   .stat-box {
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(212, 163, 89, 0.2);
-    border-radius: 6px;
-    padding: 8px;
+    border: 1px solid rgba(212, 163, 89, 0.18);
+    border-radius: 5px;
+    padding: 6px 8px;
   }
-  .stat-label { font-size: 10px; color: var(--text-muted); }
-  .stat-val { font-size: 14px; font-weight: 700; color: #fff; margin-top: 2px; }
+  .stat-label { font-size: 9.5px; color: var(--text-muted); }
+  .stat-val { font-size: 13px; font-weight: 700; color: #fff; margin-top: 2px; }
 
   /* COMPASS & MINIMAP */
   #compass-box {
     position: absolute;
-    bottom: 24px;
-    left: 20px;
-    width: 68px;
-    height: 68px;
+    bottom: 68px;
+    left: 16px;
+    width: 58px;
+    height: 58px;
     z-index: 10;
     pointer-events: auto;
     cursor: pointer;
@@ -501,67 +573,69 @@
   #compass-svg {
     width: 100%;
     height: 100%;
-    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
     transition: transform 0.1s linear;
   }
   #minimap-box {
     position: absolute;
-    bottom: 24px;
-    right: 20px;
-    width: 120px;
-    height: 120px;
+    bottom: 68px;
+    right: 16px;
+    width: 105px;
+    height: 105px;
     background: var(--panel-bg);
     border: 1.5px solid var(--panel-border);
     border-radius: 8px;
     overflow: hidden;
     z-index: 10;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
   }
   #minimap-canvas { width: 100%; height: 100%; }
 
-  /* LEGEND */
+  /* LEGEND (COLLAPSIBLE / COMPACT) */
   #legend-box {
     position: absolute;
-    bottom: 154px;
-    right: 20px;
+    bottom: 182px;
+    right: 16px;
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
     border-radius: 8px;
-    padding: 10px 14px;
+    padding: 8px 12px;
     z-index: 10;
-    font-size: 11px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    font-size: 10.5px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5);
     backdrop-filter: blur(8px);
   }
-  .legend-title { font-weight: 700; color: var(--gold); margin-bottom: 6px; text-transform: uppercase; }
-  .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: #e5d3be; }
+  .legend-title { font-weight: 700; color: var(--gold); margin-bottom: 5px; text-transform: uppercase; font-size: 10px; }
+  .legend-row { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; color: #e5d3be; }
 
   /* SEASON BANNER */
   #season-note {
     position: absolute;
-    top: 76px;
+    top: 66px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(30, 20, 15, 0.88);
+    background: rgba(30, 20, 15, 0.92);
     border: 1px solid var(--gold);
     color: #ffeed3;
     padding: 5px 16px;
     border-radius: 20px;
-    font-size: 12px;
+    font-size: 11.5px;
     z-index: 10;
     pointer-events: none;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
     display: none;
   }
 
   @media (max-width: 768px) {
-    #left-panel { width: 200px; font-size: 11px; }
-    #info-modal { width: calc(100vw - 32px); right: 16px; left: 16px; }
-    .nation-name { font-size: 16px; }
-    #compass-box { width: 54px; height: 54px; bottom: 80px; }
-    #minimap-box { width: 90px; height: 90px; bottom: 80px; }
+    #left-panel { width: 210px; }
+    #info-modal { width: calc(100vw - 28px); right: 14px; left: 14px; }
+    .nation-name { font-size: 13.5px; }
+    .nation-sub { display: none; }
+    #compass-box { width: 48px; height: 48px; bottom: 62px; }
+    #minimap-box { width: 85px; height: 85px; bottom: 62px; }
     #legend-box { display: none; }
-    #bottom-bar { bottom: 8px; }
+    #bottom-bar { bottom: 6px; }
+    .btn-mode { padding: 4px 8px; font-size: 10.5px; }
   }
 </style>
 </head>
@@ -576,8 +650,8 @@
     <div class="nation-title-box">
       <div class="nation-seal">國</div>
       <div>
-        <h1 class="nation-name">ĐẠI QUỐC · THẬP NHỊ CHÂU</h1>
-        <span class="nation-sub">Bản Đồ Quản Lý Quốc Khố & Chiến Lược Cương Thổ</span>
+        <h1 class="nation-name">ĐẠI QUỐC · THẬP NHỊ CHÂU TOÀN ĐỒ</h1>
+        <span class="nation-sub">Sa Bàn 3D Sơn Hà Cổ Phong & Quốc Khố Cương Thổ</span>
       </div>
     </div>
   </div>
@@ -611,11 +685,18 @@
 
 <div id="season-note"></div>
 
-<!-- LEFT PANEL: LAYERS -->
-<aside id="left-panel">
+<!-- FLOATING BUTTON TO OPEN/CLOSE LAYERS DRAWER -->
+<button id="layer-floating-btn" onclick="toggleLeftPanel()" title="Bấm để mở/thu gọn các lớp hiển thị">
+  <span>❖ Lớp Bản Đồ</span>
+  <span class="btn-badge" id="layer-active-badge">5 Tuyến</span>
+  <span id="layer-chevron">▾</span>
+</button>
+
+<!-- LEFT PANEL: LAYERS (COLLAPSED BY DEFAULT) -->
+<aside id="left-panel" class="collapsed">
   <div class="panel-header">
-    <span class="panel-title">Lớp Bản Đồ</span>
-    <span style="font-size:11px;color:var(--text-muted);">Bật/Tắt</span>
+    <span class="panel-title">Tùy Chọn Lớp</span>
+    <button class="panel-close-btn" onclick="toggleLeftPanel()" title="Thu gọn bảng tùy chọn">✕ Thu gọn</button>
   </div>
 
   <div class="layer-item">
@@ -637,13 +718,13 @@
     <label><input type="checkbox" class="layer-checkbox" id="chk-quanai" checked onchange="toggleLayer('quanai')"> Cửa ải & Phủ trị</label>
   </div>
   <div class="layer-item">
-    <label><input type="checkbox" class="layer-checkbox" id="chk-tran" checked onchange="toggleLayer('tran')"> Trấn tướng trọng điểm</label>
+    <label><input type="checkbox" class="layer-checkbox" id="chk-tran" onchange="toggleLayer('tran')"> Trấn tướng (Thu phóng)</label>
   </div>
   <div class="layer-item">
-    <label><input type="checkbox" class="layer-checkbox" id="chk-huyen" checked onchange="toggleLayer('huyen')"> Huyện nha (38 huyện)</label>
+    <label><input type="checkbox" class="layer-checkbox" id="chk-huyen" onchange="toggleLayer('huyen')"> Huyện nha (Thu phóng)</label>
   </div>
 
-  <div class="panel-header" style="margin-top:14px;">
+  <div class="panel-header" style="margin-top:10px;">
     <span class="panel-title">5 Tuyến Chiến Lược</span>
   </div>
   <div class="layer-item">
@@ -697,7 +778,7 @@
 <!-- COMPASS & MINIMAP -->
 <div id="compass-box" onclick="resetCompassNorth()" title="La bàn 8 hướng (Bấm để xoay về hướng Bắc)">
   <svg id="compass-svg" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="46" fill="rgba(28, 18, 13, 0.85)" stroke="#d4a359" stroke-width="2.5"/>
+    <circle cx="50" cy="50" r="46" fill="rgba(28, 18, 13, 0.88)" stroke="#d4a359" stroke-width="2.5"/>
     <circle cx="50" cy="50" r="40" fill="none" stroke="#8e683e" stroke-width="1" stroke-dasharray="3,3"/>
     <polygon points="50,10 57,50 50,44 43,50" fill="#c0392b" stroke="#721c24" stroke-width="1"/>
     <polygon points="50,90 57,50 50,56 43,50" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="1"/>
@@ -709,7 +790,7 @@
 </div>
 
 <div id="minimap-box">
-  <canvas id="minimap-canvas" width="120" height="120"></canvas>
+  <canvas id="minimap-canvas" width="105" height="105"></canvas>
 </div>
 
 <!-- LEGEND -->
@@ -725,11 +806,6 @@
 </div>
 
 <script>
-/* =========================================================
-   PHẦN D & E: DỮ LIỆU ĐẦY ĐỦ 12 CHÂU, 38 HUYỆN, 32 TRẤN,
-   4 QUAN ẢI, 3 PHỦ, 4 THỔ TY, 6 SÔNG, 4 DÃY NÚI, 5 TUYẾN
-   ========================================================= */
-
 const DATA = {
   chau: [
     // ── TRUNG TÂM (1) ──
@@ -1218,39 +1294,6 @@ const DATA = {
 window.DATA = DATA;
 
 /* =========================================================
-   THỐNG KÊ DATA ĐỂ ĐỐI CHIẾU
-   ========================================================= */
-function validateDataCounts() {
-  let countChau = DATA.chau.length;
-  let countHuyen = 0;
-  let countTran = 0;
-  let countQuanAi = 0;
-  let countPhu = 0;
-  let countThoTy = 0;
-
-  DATA.chau.forEach(function(c) {
-    countHuyen += (c.huyen || []).length;
-    countTran += (c.tran || []).length;
-    countQuanAi += (c.quan_ai || []).length;
-    countPhu += (c.phu || []).length;
-    countThoTy += (c.thổ_ty || []).length;
-  });
-
-  return {
-    chau: countChau,
-    huyen: countHuyen,
-    tran: countTran,
-    quan_ai: countQuanAi,
-    phu: countPhu,
-    tho_ty: countThoTy,
-    song: DATA.song.length,
-    day_nui: DATA.day_nui.length,
-    tuyen: DATA.tuyen.length
-  };
-}
-console.log('Thống kê DATA thực tế:', validateDataCounts());
-
-/* =========================================================
    KHỞI TẠO THREE.JS VÀ RENDERER
    ========================================================= */
 const container = document.getElementById('canvas-container');
@@ -1264,6 +1307,8 @@ let heightCanvas, heightCtx, heightTexture;
 let currentDimension = '2D';
 let currentViewMode = 'dia_hinh';
 let currentSeasonIdx = 0;
+let focusedChauId = null; // Châu đang được tập trung nhìn
+
 const SEASONS = [
   { name: 'Mùa Xuân', icon: '🌸', note: 'Gió xuân phương Nam, cỏ cây đâm chồi, trăm hoa đua nở.' },
   { name: 'Mùa Hạ', icon: '☀️', note: 'Mùa mưa lũ: Hoàng Giang dâng nước đục, kênh đào giao thương tấp nập.' },
@@ -1271,6 +1316,7 @@ const SEASONS = [
   { name: 'Mùa Đông', icon: '❄️', note: 'Huyền Thủy đóng băng: Mặt sông hóa băng giá, KỴ BINH CÓ THỂ VƯỢT SÔNG!' }
 ];
 
+// MẶC ĐỊNH: TẮT HUYỆN VÀ TRẤN ĐỂ BẢN ĐỒ THOÁNG ĐÃNG, KHÔNG BỊ CHỒNG ĐÈ!
 const layers = {
   terrain: true,
   borders: true,
@@ -1278,8 +1324,8 @@ const layers = {
   rivers: true,
   wall: true,
   quanai: true,
-  tran: true,
-  huyen: true
+  tran: false, // Mặc định tắt (chỉ hiện khi zoom gần hoặc bấm chọn Châu)
+  huyen: false // Mặc định tắt (chỉ hiện khi zoom sát)
 };
 
 const routesState = {
@@ -1291,7 +1337,7 @@ const routesState = {
 };
 
 const MAP_SIZE = 1000;
-const CELL_SIZE = MAP_SIZE / 5; // 200 đơn vị mỗi ô
+const CELL_SIZE = MAP_SIZE / 5;
 const TEX_SIZE = 2048;
 
 function gridToWorld(r, c) {
@@ -1307,6 +1353,13 @@ function worldToTex(x, z) {
     px: u * TEX_SIZE,
     py: v * TEX_SIZE
   };
+}
+
+function toggleLeftPanel() {
+  const panel = document.getElementById('left-panel');
+  const chevron = document.getElementById('layer-chevron');
+  const isCollapsed = panel.classList.toggle('collapsed');
+  chevron.textContent = isCollapsed ? '▾' : '▴';
 }
 
 /* =========================================================
@@ -1974,11 +2027,12 @@ function createHtmlLabels() {
 
     div.className = 'map-label label-chau' + (isKinhDo ? ' label-kinh-do' : '') + (isNgoai ? ' label-chau--ngoai' : '');
     div.innerHTML = c.name + ' Châu <span class="chau-sub">' + c.subtitle + '</span>';
-    div.onclick = function() { openInfoModal(c); };
+    div.onclick = function() { jumpToChau(c); };
 
     labelsOverlay.appendChild(div);
-    htmlLabels.push({ element: div, worldPos: new THREE.Vector3(posWorld.x, 8, posWorld.z), type: 'chau' });
+    htmlLabels.push({ element: div, worldPos: new THREE.Vector3(posWorld.x, 8, posWorld.z), type: 'chau', chauId: c.id });
 
+    // Huyện
     if (c.huyen) {
       c.huyen.forEach(function(h, idx) {
         const offsetAngle = (idx / c.huyen.length) * Math.PI * 2;
@@ -1992,10 +2046,11 @@ function createHtmlLabels() {
         hDiv.onclick = function(e) { e.stopPropagation(); openHuyenModal(h, c); };
 
         labelsOverlay.appendChild(hDiv);
-        htmlLabels.push({ element: hDiv, worldPos: new THREE.Vector3(hx, 6, hz), type: 'huyen' });
+        htmlLabels.push({ element: hDiv, worldPos: new THREE.Vector3(hx, 6, hz), type: 'huyen', chauId: c.id });
       });
     }
 
+    // Trấn
     if (c.tran) {
       c.tran.forEach(function(t, idx) {
         const offsetAngle = ((idx + 0.5) / c.tran.length) * Math.PI * 2;
@@ -2008,10 +2063,11 @@ function createHtmlLabels() {
         tDiv.onclick = function(e) { e.stopPropagation(); openTranModal(t, c); };
 
         labelsOverlay.appendChild(tDiv);
-        htmlLabels.push({ element: tDiv, worldPos: new THREE.Vector3(tx, 7, tz), type: 'tran' });
+        htmlLabels.push({ element: tDiv, worldPos: new THREE.Vector3(tx, 7, tz), type: 'tran', chauId: c.id });
       });
     }
 
+    // Quan ải
     if (c.quan_ai) {
       c.quan_ai.forEach(function(qa, idx) {
         const qx = posWorld.x + (idx === 0 ? 80 : -80);
@@ -2022,10 +2078,11 @@ function createHtmlLabels() {
         qDiv.onclick = function(e) { e.stopPropagation(); openQuanAiModal(qa, c); };
 
         labelsOverlay.appendChild(qDiv);
-        htmlLabels.push({ element: qDiv, worldPos: new THREE.Vector3(qx, 8, qz), type: 'quanai' });
+        htmlLabels.push({ element: qDiv, worldPos: new THREE.Vector3(qx, 8, qz), type: 'quanai', chauId: c.id });
       });
     }
 
+    // Phủ trị
     if (c.phu) {
       c.phu.forEach(function(p) {
         const px = posWorld.x - 45;
@@ -2036,10 +2093,11 @@ function createHtmlLabels() {
         pDiv.onclick = function(e) { e.stopPropagation(); openPhuModal(p, c); };
 
         labelsOverlay.appendChild(pDiv);
-        htmlLabels.push({ element: pDiv, worldPos: new THREE.Vector3(px, 8, pz), type: 'phu' });
+        htmlLabels.push({ element: pDiv, worldPos: new THREE.Vector3(px, 8, pz), type: 'phu', chauId: c.id });
       });
     }
 
+    // Thổ Ty (Vân Lĩnh)
     if (c.thổ_ty) {
       c.thổ_ty.forEach(function(tt, idx) {
         const ttx = posWorld.x - 70 + (idx % 2) * 50;
@@ -2050,11 +2108,12 @@ function createHtmlLabels() {
         ttDiv.onclick = function(e) { e.stopPropagation(); openThoTyModal(tt, c); };
 
         labelsOverlay.appendChild(ttDiv);
-        htmlLabels.push({ element: ttDiv, worldPos: new THREE.Vector3(ttx, 7, ttz), type: 'thoty' });
+        htmlLabels.push({ element: ttDiv, worldPos: new THREE.Vector3(ttx, 7, ttz), type: 'thoty', chauId: c.id });
       });
     }
   });
 
+  // Dãy núi
   DATA.day_nui.forEach(function(m) {
     const pos = gridToWorld(m.r, m.c);
     const mDiv = document.createElement('div');
@@ -2065,6 +2124,7 @@ function createHtmlLabels() {
     htmlLabels.push({ element: mDiv, worldPos: new THREE.Vector3(pos.x, 15, pos.z), type: 'mountain' });
   });
 
+  // Sông
   DATA.song.forEach(function(s) {
     if (s.points && s.points.length >= 2) {
       const midPt = s.points[Math.floor(s.points.length / 2)];
@@ -2077,6 +2137,7 @@ function createHtmlLabels() {
     }
   });
 
+  // Ngoại vực
   DATA.ngoai_vuc.forEach(function(nv) {
     const pos = gridToWorld(nv.row, nv.col);
     const nvDiv = document.createElement('div');
@@ -2087,29 +2148,55 @@ function createHtmlLabels() {
   });
 }
 
+/* =========================================================
+   CƠ CHẾ LỌC NHÃN THÔNG MINH (LOD LEVEL-OF-DETAIL):
+   - Khi ở góc nhìn xa: CHỈ HIỆN 12 CHÂU, KINH ĐÔ, QUAN ẢI, NÚI SÔNG.
+   - Ẩn toàn bộ 38 Huyện & 32 Trấn để không bị đè chữ chật ních!
+   - Khi zoom gần hoặc khi chọn 1 Châu: hiện chi tiết huyện trấn của riêng Châu đó!
+   ========================================================= */
+
 function updateLabelsPosition() {
   const width = window.innerWidth;
   const height = window.innerHeight;
   const camDist = camera.position.distanceTo(controls.target);
 
   htmlLabels.forEach(function(item) {
-    if (item.type === 'huyen' && (!layers.huyen || camDist > 1400)) {
-      item.element.style.display = 'none';
-      return;
-    }
-    if (item.type === 'tran' && (!layers.tran || camDist > 1700)) {
-      item.element.style.display = 'none';
-      return;
-    }
-    if (item.type === 'quanai' && !layers.quanai) {
-      item.element.style.display = 'none';
-      return;
-    }
-    if (item.type === 'outer' && !layers.outer) {
-      item.element.style.display = 'none';
-      return;
+    // 1. Kiểm tra lớp bật/tắt thủ công từ menu
+    if (item.type === 'quanai' && !layers.quanai) { item.element.style.display = 'none'; return; }
+    if (item.type === 'outer' && !layers.outer) { item.element.style.display = 'none'; return; }
+
+    // 2. Cơ chế lọc huyện: Chỉ hiện nếu người dùng bật checkbox HOẶC zoom gần (< 580) HOẶC đang chọn đúng Châu này
+    if (item.type === 'huyen') {
+      const isFocused = (focusedChauId && focusedChauId === item.chauId && camDist < 900);
+      const isManual = layers.huyen && camDist < 800;
+      const isCloseZoom = camDist < 520;
+      if (!isFocused && !isManual && !isCloseZoom) {
+        item.element.style.display = 'none';
+        return;
+      }
     }
 
+    // 3. Cơ chế lọc trấn: Chỉ hiện nếu người dùng bật checkbox HOẶC zoom gần (< 750) HOẶC đang chọn Châu này
+    if (item.type === 'tran') {
+      const isFocused = (focusedChauId && focusedChauId === item.chauId && camDist < 1000);
+      const isManual = layers.tran && camDist < 950;
+      const isMediumZoom = camDist < 680;
+      if (!isFocused && !isManual && !isCloseZoom && !isMediumZoom) {
+        item.element.style.display = 'none';
+        return;
+      }
+    }
+
+    // 4. Cơ chế lọc Thổ Ty
+    if (item.type === 'thoty') {
+      const isFocused = (focusedChauId === 'van-linh');
+      if (!isFocused && camDist > 850) {
+        item.element.style.display = 'none';
+        return;
+      }
+    }
+
+    // 5. Tính toán tọa độ chiếu màn hình
     const pos = item.worldPos.clone();
     if (currentDimension === '3D') {
       if (item.type === 'mountain') pos.y = 48;
@@ -2185,6 +2272,10 @@ function setDimensionMode(dim) {
 }
 
 function resetCameraView() {
+  focusedChauId = null;
+  updateQuickJumpActive(null);
+  closeInfoModal();
+
   if (currentDimension === '2D') {
     setCameraSmooth(new THREE.Vector3(0, 1150, 0.001), new THREE.Vector3(0, 0, 0));
   } else {
@@ -2267,7 +2358,7 @@ function cycleSeason() {
   const noteDiv = document.getElementById('season-note');
   noteDiv.textContent = '✦ ' + s.name + ': ' + s.note;
   noteDiv.style.display = 'block';
-  setTimeout(function() { noteDiv.style.display = 'none'; }, 5000);
+  setTimeout(function() { noteDiv.style.display = 'none'; }, 4500);
 
   renderParchmentBase();
   renderCoastlineAndSea();
@@ -2305,6 +2396,10 @@ function toggleRoute(routeId) {
       child.visible = routesState[routeId];
     }
   });
+
+  // Cập nhật số tuyến đang bật trên badge nổi
+  let activeCount = Object.values(routesState).filter(Boolean).length;
+  document.getElementById('layer-active-badge').textContent = activeCount + ' Tuyến';
 }
 
 /* =========================================================
@@ -2318,21 +2413,34 @@ function initQuickJumpBar() {
   DATA.chau.forEach(function(c) {
     const btn = document.createElement('button');
     btn.className = 'chau-jump-btn' + (c.tang === 'trung_tam' ? ' chau-jump-btn--center' : '');
+    btn.id = 'jump-btn-' + c.id;
     btn.textContent = c.name;
     btn.onclick = function() { jumpToChau(c); };
     bar.appendChild(btn);
   });
 }
 
+function updateQuickJumpActive(activeId) {
+  DATA.chau.forEach(function(c) {
+    const el = document.getElementById('jump-btn-' + c.id);
+    if (el) {
+      el.classList.toggle('chau-jump-btn--active', c.id === activeId);
+    }
+  });
+}
+
 function jumpToChau(c) {
+  focusedChauId = c.id;
+  updateQuickJumpActive(c.id);
+
   const world = gridToWorld(c.row, c.col);
   const targetLook = new THREE.Vector3(world.x, 0, world.z);
   let targetCam;
 
   if (currentDimension === '2D') {
-    targetCam = new THREE.Vector3(world.x, 500, world.z + 0.001);
+    targetCam = new THREE.Vector3(world.x, 480, world.z + 0.001);
   } else {
-    targetCam = new THREE.Vector3(world.x, 320, world.z + 360);
+    targetCam = new THREE.Vector3(world.x, 280, world.z + 320);
   }
 
   setCameraSmooth(targetCam, targetLook);
@@ -2466,30 +2574,30 @@ function initMinimap() {
   const mmCtx = mmCanvas.getContext('2d');
 
   function drawMinimap() {
-    mmCtx.clearRect(0, 0, 120, 120);
+    mmCtx.clearRect(0, 0, 105, 105);
 
     mmCtx.fillStyle = '#1c120d';
-    mmCtx.fillRect(0, 0, 120, 120);
+    mmCtx.fillRect(0, 0, 105, 105);
 
     DATA.chau.forEach(function(c) {
-      const mx = (c.col - 0.5) * (120 / 5);
-      const my = (c.row - 0.5) * (120 / 5);
+      const mx = (c.col - 0.5) * (105 / 5);
+      const my = (c.row - 0.5) * (105 / 5);
 
       mmCtx.fillStyle = c.tang === 'trung_tam' ? '#b8324f' : (c.tang === 'noi_chau' ? '#a67c38' : '#6b7f65');
       mmCtx.beginPath();
-      mmCtx.arc(mx, my, c.tang === 'trung_tam' ? 7 : 5, 0, Math.PI * 2);
+      mmCtx.arc(mx, my, c.tang === 'trung_tam' ? 6 : 4, 0, Math.PI * 2);
       mmCtx.fill();
     });
 
-    const camX = (camera.position.x / MAP_SIZE + 0.5) * 120;
-    const camZ = (camera.position.z / MAP_SIZE + 0.5) * 120;
-    const targetX = (controls.target.x / MAP_SIZE + 0.5) * 120;
-    const targetZ = (controls.target.z / MAP_SIZE + 0.5) * 120;
+    const camX = (camera.position.x / MAP_SIZE + 0.5) * 105;
+    const camZ = (camera.position.z / MAP_SIZE + 0.5) * 105;
+    const targetX = (controls.target.x / MAP_SIZE + 0.5) * 105;
+    const targetZ = (controls.target.z / MAP_SIZE + 0.5) * 105;
 
     mmCtx.strokeStyle = '#f1c40f';
     mmCtx.lineWidth = 1.5;
     mmCtx.beginPath();
-    mmCtx.arc(targetX, targetZ, 4, 0, Math.PI * 2);
+    mmCtx.arc(targetX, targetZ, 3.5, 0, Math.PI * 2);
     mmCtx.stroke();
 
     mmCtx.strokeStyle = 'rgba(241, 196, 15, 0.4)';
