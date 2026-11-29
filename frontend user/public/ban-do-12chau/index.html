@@ -1883,18 +1883,16 @@ function renderParchmentVignetteAndGrime() {
 function initThreeScene() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x140d09);
-  scene.fog = new THREE.FogExp2(0x140d09, 0.00065);
+  scene.fog = new THREE.Fog(0x140d09, 1400, 3600);
 
   const aspect = window.innerWidth / window.innerHeight;
   camera = new THREE.PerspectiveCamera(45, aspect, 1, 5000);
-  camera.position.set(0, 1150, 0.001);
+  camera.position.set(0, 1080, 50);
   camera.lookAt(0, 0, 0);
 
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
   controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -1905,14 +1903,11 @@ function initThreeScene() {
   controls.maxPolarAngle = Math.PI / 2 - 0.05;
   controls.target.set(0, 0, 0);
 
-  const ambientLight = new THREE.AmbientLight(0xfff5e6, 0.85);
+  const ambientLight = new THREE.AmbientLight(0xfff5e6, 1.15);
   scene.add(ambientLight);
 
-  const sunLight = new THREE.DirectionalLight(0xffecc7, 0.95);
-  sunLight.position.set(400, 800, 300);
-  sunLight.castShadow = true;
-  sunLight.shadow.mapSize.width = 2048;
-  sunLight.shadow.mapSize.height = 2048;
+  const sunLight = new THREE.DirectionalLight(0xffecc7, 0.85);
+  sunLight.position.set(300, 750, 350);
   scene.add(sunLight);
 
   generateProceduralMapTexture();
@@ -1924,12 +1919,12 @@ function initThreeScene() {
     map: proceduralTexture,
     displacementMap: heightTexture,
     displacementScale: 0,
-    roughness: 0.88,
-    metalness: 0.08
+    roughness: 0.9,
+    metalness: 0.02,
+    side: THREE.DoubleSide
   });
 
   terrainMesh = new THREE.Mesh(geom, mat);
-  terrainMesh.receiveShadow = true;
   scene.add(terrainMesh);
 
   routesGroup = new THREE.Group();
@@ -2159,17 +2154,18 @@ function updateLabelsPosition() {
   const width = window.innerWidth;
   const height = window.innerHeight;
   const camDist = camera.position.distanceTo(controls.target);
+  const isCloseZoom = camDist < 540;
+  const isMediumZoom = camDist < 750;
 
   htmlLabels.forEach(function(item) {
     // 1. Kiểm tra lớp bật/tắt thủ công từ menu
     if (item.type === 'quanai' && !layers.quanai) { item.element.style.display = 'none'; return; }
     if (item.type === 'outer' && !layers.outer) { item.element.style.display = 'none'; return; }
 
-    // 2. Cơ chế lọc huyện: Chỉ hiện nếu người dùng bật checkbox HOẶC zoom gần (< 580) HOẶC đang chọn đúng Châu này
+    // 2. Cơ chế lọc huyện: Chỉ hiện nếu người dùng bật checkbox HOẶC zoom gần (< 540) HOẶC đang chọn đúng Châu này
     if (item.type === 'huyen') {
-      const isFocused = (focusedChauId && focusedChauId === item.chauId && camDist < 900);
-      const isManual = layers.huyen && camDist < 800;
-      const isCloseZoom = camDist < 520;
+      const isFocused = (focusedChauId && focusedChauId === item.chauId && camDist < 950);
+      const isManual = layers.huyen && camDist < 850;
       if (!isFocused && !isManual && !isCloseZoom) {
         item.element.style.display = 'none';
         return;
@@ -2178,9 +2174,8 @@ function updateLabelsPosition() {
 
     // 3. Cơ chế lọc trấn: Chỉ hiện nếu người dùng bật checkbox HOẶC zoom gần (< 750) HOẶC đang chọn Châu này
     if (item.type === 'tran') {
-      const isFocused = (focusedChauId && focusedChauId === item.chauId && camDist < 1000);
+      const isFocused = (focusedChauId && focusedChauId === item.chauId && camDist < 1050);
       const isManual = layers.tran && camDist < 950;
-      const isMediumZoom = camDist < 680;
       if (!isFocused && !isManual && !isCloseZoom && !isMediumZoom) {
         item.element.style.display = 'none';
         return;
@@ -2190,7 +2185,7 @@ function updateLabelsPosition() {
     // 4. Cơ chế lọc Thổ Ty
     if (item.type === 'thoty') {
       const isFocused = (focusedChauId === 'van-linh');
-      if (!isFocused && camDist > 850) {
+      if (!isFocused && camDist > 900) {
         item.element.style.display = 'none';
         return;
       }
@@ -2238,7 +2233,7 @@ function setDimensionMode(dim) {
   let targetPos, targetDisplacement;
 
   if (dim === '2D') {
-    targetPos = new THREE.Vector3(0, 1150, 0.001);
+    targetPos = new THREE.Vector3(0, 1080, 50);
     targetDisplacement = 0;
     controls.enableRotate = false;
   } else {
@@ -2277,7 +2272,7 @@ function resetCameraView() {
   closeInfoModal();
 
   if (currentDimension === '2D') {
-    setCameraSmooth(new THREE.Vector3(0, 1150, 0.001), new THREE.Vector3(0, 0, 0));
+    setCameraSmooth(new THREE.Vector3(0, 1080, 50), new THREE.Vector3(0, 0, 0));
   } else {
     setCameraSmooth(new THREE.Vector3(0, 620, 750), new THREE.Vector3(0, 0, 0));
   }
@@ -2438,7 +2433,7 @@ function jumpToChau(c) {
   let targetCam;
 
   if (currentDimension === '2D') {
-    targetCam = new THREE.Vector3(world.x, 480, world.z + 0.001);
+    targetCam = new THREE.Vector3(world.x, 480, world.z + 25);
   } else {
     targetCam = new THREE.Vector3(world.x, 280, world.z + 320);
   }
