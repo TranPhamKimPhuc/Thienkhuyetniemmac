@@ -69,9 +69,11 @@ export const PHONG_THAN_BOARDS = [
 ]
 
 const ROLE_LABELS = {
+  'hoang-de': 'Vua (Hoàng Đế)',
   'hoang-that': 'Người Hoàng Thất',
   'quan-trieu-dinh': 'Quan Triều Đình',
   'the-gia': 'Người Thế Gia',
+  'the-gia-quan-lai': 'Quan Lại Thuộc Thế Gia',
   'nguoi-dan': 'Người Dân',
   'khach-quan': 'Khách Quan Ghé Thăm',
 }

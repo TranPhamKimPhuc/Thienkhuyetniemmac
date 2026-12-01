@@ -180,3 +180,97 @@ alter table public.profiles add constraint profiles_role_check check (
 update public.profiles
 set silver_balance = 0
 where username = 'Quản Trị Viên';
+
+-- =========================================================
+-- BỔ SUNG TỪ MIGRATION 001: CẤU HÌNH KINH TẾ, THẾ GIA & TƯ KHỐ
+-- (Xem chi tiết tại backend/migrations/001_emperor_tax_and_clans.sql)
+-- =========================================================
+create table if not exists public.economy_config (
+  config_key text primary key,
+  config_value jsonb not null,
+  description text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.clans (
+  id text primary key,
+  name text unique not null,
+  is_royal boolean not null default false,
+  treasury_balance bigint not null default 0 check (treasury_balance >= 0),
+  head_profile_id uuid references public.profiles(id) on delete set null,
+  sort_order int not null default 0,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles add column if not exists clan_id text references public.clans(id) on delete set null;
+alter table public.profiles add column if not exists is_clan_head boolean not null default false;
+
+create table if not exists public.clan_treasury_logs (
+  id uuid primary key default gen_random_uuid(),
+  clan_id text not null references public.clans(id) on delete cascade,
+  action_type text not null check (action_type in ('deposit', 'withdraw')),
+  spend_purpose text check (spend_purpose in ('tra_gia_no', 'cap_con_cai') or spend_purpose is null),
+  actor_profile_id uuid references public.profiles(id) on delete set null,
+  actor_username text not null,
+  actor_display_name text not null default '',
+  target_profile_id uuid references public.profiles(id) on delete set null,
+  target_username text not null default '',
+  target_display_name text not null default '',
+  amount bigint not null check (amount > 0),
+  balance_after bigint not null check (balance_after >= 0),
+  note text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.clan_head_history (
+  id uuid primary key default gen_random_uuid(),
+  clan_id text not null references public.clans(id) on delete cascade,
+  clan_name text not null,
+  previous_head_id uuid references public.profiles(id) on delete set null,
+  previous_head_username text not null default '',
+  previous_head_display_name text not null default '',
+  new_head_id uuid references public.profiles(id) on delete set null,
+  new_head_username text not null default '',
+  new_head_display_name text not null default '',
+  changed_by_username text not null,
+  note text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.tax_records (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  username text not null,
+  month_key text not null,
+  status text not null default 'unpaid' check (status in ('unpaid', 'paid')),
+  overdue_count int not null default 0 check (overdue_count >= 0),
+  multiplier int not null default 1 check (multiplier in (1, 2, 3)),
+  base_tax bigint not null default 0 check (base_tax >= 0),
+  paid_amount bigint not null default 0 check (paid_amount >= 0),
+  paid_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (profile_id, month_key)
+);
+
+create table if not exists public.monthly_salary_grants (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  username text not null,
+  month_key text not null,
+  amount bigint not null check (amount > 0),
+  granted_by text not null,
+  created_at timestamptz not null default now(),
+  unique (profile_id, month_key)
+);
+
+create table if not exists public.tax_vault_deposits (
+  id uuid primary key default gen_random_uuid(),
+  month_key text not null,
+  amount bigint not null check (amount > 0),
+  deposited_by text not null,
+  vault_balance_after bigint not null check (vault_balance_after >= 0),
+  note text not null default '',
+  created_at timestamptz not null default now()
+);

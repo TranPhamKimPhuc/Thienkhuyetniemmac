@@ -1873,4 +1873,93 @@
   color: #ffd0d6;
 }
 
+.ngankho-vault-overview--auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 12px 0 22px;
+}
+
+.ngankho-vault-slot--clan {
+  border-color: rgba(164, 212, 180, 0.55);
+  background: linear-gradient(160deg, rgba(28, 48, 38, 0.72), rgba(20, 28, 25, 0.85));
+}
+
+.ngankho-slot-val--clan {
+  color: #b7f0cb;
+}
+
+.ngankho-clan-header-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(183, 240, 203, 0.35);
+  background: rgba(28, 46, 38, 0.45);
+  margin-bottom: 18px;
+}
+
+.ngankho-clan-balance-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(252, 226, 196, 0.45);
+  background: rgba(24, 12, 16, 0.7);
+}
+
+.ngankho-clan-balance-pill span {
+  font-size: 11.5px;
+  color: #e5b2b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ngankho-clan-balance-pill strong {
+  font-size: 22px;
+  color: #ffe6a3;
+}
+
+.ngankho-clan-forms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+.ngankho-clan-subcard {
+  padding: 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 178, 184, 0.32);
+  background: rgba(34, 16, 21, 0.72);
+}
+
+.ngankho-clan-subcard-title {
+  margin: 0 0 8px;
+  font-family: 'Noto Serif', serif;
+  font-size: 16px;
+  color: #ffe6a3;
+}
+
+.ngankho-clan-subcard-desc {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(251, 227, 230, 0.85);
+}
+
+.ngankho-clan-locked-note {
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 196, 128, 0.45);
+  background: rgba(82, 44, 34, 0.35);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #ffdfba;
+}
+
+
 

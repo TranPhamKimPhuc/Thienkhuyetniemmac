@@ -142,6 +142,7 @@ export const MAIN_NAV_TABS = [
       { id: 'thue-dan', label: '03 · Thuế Dân' },
       { id: 'cap-tien-thang', label: '04 · Cấp Tiền Theo Tháng' },
       { id: 'lich-su-phu-ho', label: '05 · Lịch Sử & Phú Hộ' },
+      { id: 'tu-kho-the-gia', label: '06 · Tư Khố Thế Gia (Đọc)' },
     ],
   },
 ]

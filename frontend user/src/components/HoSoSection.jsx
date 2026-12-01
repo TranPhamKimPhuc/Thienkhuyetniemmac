@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { supabaseFetch } from '../services/supabase'
+import { apiRequest, setUserAuthToken } from '../services/api'
 import { recordUserActivity, USER_ACTIVITY_CATEGORIES } from '../services/userActivity'
 import UserProfileView from './UserProfileView'
 import './HoSoSection.css'
@@ -220,23 +220,14 @@ export default function HoSoSection({ loggedInUser: externalUser, onLoginUser })
     setLoginError('')
 
     try {
-      // Xây dựng điều kiện lọc vai trò tương thích với thẻ thân phận
-      let roleFilter = `role=eq.${encodeURIComponent(selectedRoleForModal.id)}`
-      if (selectedRoleForModal.id === 'hoang-that') {
-        roleFilter = `role=in.(hoang-that,hoang-de)`
-      } else if (selectedRoleForModal.id === 'the-gia') {
-        roleFilter = `role=in.(the-gia,the-gia-quan-lai)`
-      } else if (selectedRoleForModal.id === 'quan-trieu-dinh') {
-        roleFilter = `role=in.(quan-trieu-dinh,the-gia-quan-lai)`
-      }
-
-      // Kiểm tra trực tiếp trên bảng profiles của Supabase xem tài khoản có tồn tại và đúng thẻ thân phận không
-      const rows = await supabaseFetch('profiles', {
-        method: 'GET',
-        query: `username=ilike.${encodeURIComponent(cleanUser)}&${roleFilter}&select=*`,
+      const loginRes = await apiRequest('POST', '/auth/login', {
+        username: cleanUser,
+        password: cleanPass,
+        role_id: selectedRoleForModal.id,
       })
 
-      if (!Array.isArray(rows) || rows.length === 0) {
+      const foundUser = loginRes?.profile
+      if (!foundUser) {
         setLoginError(
           `Tài khoản "${cleanUser}" chưa được trang Quản Trị cấp phát cho thân phận "${selectedRoleForModal.title}" hoặc đã bị thu hồi.`
         )
@@ -244,17 +235,14 @@ export default function HoSoSection({ loggedInUser: externalUser, onLoginUser })
         return
       }
 
-      const foundUser = rows[0]
-      if (String(foundUser.password_hash || '') !== cleanPass) {
-        setLoginError('Mật khẩu ấn tín không chính xác.')
-        setSubmitting(false)
-        return
+      if (loginRes.token) {
+        setUserAuthToken(loginRes.token)
       }
 
       const isEmperorAccount =
         foundUser.role === 'hoang-de' ||
-        String(foundUser.username || '').toLowerCase().includes('hoang-de') ||
-        /thiên tử|hoàng đế|cửu ngũ/i.test(foundUser.rank_title || '')
+        (foundUser.role === 'hoang-that' &&
+          /thiên tử|hoàng đế|cửu ngũ/i.test(foundUser.rank_title || ''))
 
       const effectiveRole = isEmperorAccount
         ? { id: 'hoang-de', title: 'Vua (Hoàng Đế)', order: '00', isGuest: false }
@@ -263,6 +251,7 @@ export default function HoSoSection({ loggedInUser: externalUser, onLoginUser })
       setLoggedInUser({
         role: effectiveRole,
         username: foundUser.username,
+        token: loginRes.token || '',
         profile: foundUser,
       })
       setSelectedRoleForModal(null)
@@ -276,7 +265,7 @@ export default function HoSoSection({ loggedInUser: externalUser, onLoginUser })
         actionDetail: `Thành viên "${foundUser.display_name || foundUser.username}" (${foundUser.username}) đăng nhập vào hệ thống với thẻ thân phận "${effectiveRole.title}"`,
       })
     } catch (err) {
-      setLoginError(`Không thể xác thực tài khoản từ hệ thống: ${err.message}`)
+      setLoginError(err.message || 'Không thể xác thực tài khoản từ hệ thống')
     } finally {
       setSubmitting(false)
     }

@@ -1,6 +1,7 @@
 const { Router } = require('express');
 const {
   login,
+  getMe,
   listProfiles,
   createProfile,
   deleteProfile,
@@ -10,17 +11,19 @@ const {
   createUserActivityLog,
   clearAllActivityLogs,
 } = require('../controllers/auth.controller');
+const { requireAuth, requireAdmin, requireSuperAdmin } = require('../middlewares/auth.middleware');
 
 const router = Router();
 
 router.post('/login', login);
-router.get('/profiles', listProfiles);
-router.post('/profiles', createProfile);
-router.delete('/profiles/:id', deleteProfile);
-router.get('/activity-logs', listActivityLogs);
-router.post('/activity-logs', createActivityLog);
-router.get('/user-activity-logs', listUserActivityLogs);
+router.get('/me', requireAuth, getMe);
+router.get('/profiles', requireAuth, requireAdmin, listProfiles);
+router.post('/profiles', requireAuth, requireAdmin, createProfile);
+router.delete('/profiles/:id', requireAuth, requireAdmin, deleteProfile);
+router.get('/activity-logs', requireAuth, requireAdmin, listActivityLogs);
+router.post('/activity-logs', requireAuth, requireAdmin, createActivityLog);
+router.get('/user-activity-logs', requireAuth, requireAdmin, listUserActivityLogs);
 router.post('/user-activity-logs', createUserActivityLog);
-router.delete('/activity-logs', clearAllActivityLogs);
+router.delete('/activity-logs', requireAuth, requireSuperAdmin, clearAllActivityLogs);
 
 module.exports = router;

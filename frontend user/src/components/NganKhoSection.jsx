@@ -1,16 +1,36 @@
 import { useEffect, useState } from 'react'
-import { supabaseFetch } from '../services/supabase'
+import { apiRequest } from '../services/api'
 import { recordUserActivity, USER_ACTIVITY_CATEGORIES } from '../services/userActivity'
-import {
-  fetchTaxVaultBalance,
-  saveTaxVaultBalance,
-  fetchEmperorPetitions,
-  submitWithdrawalPetition,
-} from '../services/taxVault'
 import './NganKhoSection.css'
 
 const CHO_DIEN_FEE_RATE = 0.3 // 30% phí chợ thường nộp vào Quốc Khố
 const LAND_CYCLE_SECONDS = 7 * 24 * 3600 // Chu kỳ 7 ngày (1 tuần)
+const DEFAULT_TIMEZONE = 'Asia/Ho_Chi_Minh'
+
+function getMonthKeyInTimezone(tz = DEFAULT_TIMEZONE, date = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+    }).formatToParts(date)
+    const y = parts.find((p) => p.type === 'year')?.value
+    const m = parts.find((p) => p.type === 'month')?.value
+    if (y && m) return `${y}-${m}`
+  } catch {
+    // fallback
+  }
+  const d = new Date(date.getTime() + 7 * 3600 * 1000)
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
+}
+
+function getDayInTimezone(tz = DEFAULT_TIMEZONE, date = new Date()) {
+  try {
+    return Number(new Intl.DateTimeFormat('en-CA', { timeZone: tz, day: '2-digit' }).format(date)) || 1
+  } catch {
+    return new Date(date.getTime() + 7 * 3600 * 1000).getUTCDate()
+  }
+}
 
 function formatHanVietCountdown(totalSecs) {
   const s = Math.max(0, Math.floor(totalSecs))
@@ -24,7 +44,7 @@ function formatHanVietCountdown(totalSecs) {
   return days > 0 ? `${days} nhật ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`
 }
 
-function getSecondsLeftInCurrentMonth(username) {
+function getSecondsLeftInCurrentMonth() {
   const now = new Date()
   const nextMonthFirstDay = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0)
   return Math.max(0, Math.floor((nextMonthFirstDay.getTime() - now.getTime()) / 1000))
@@ -190,15 +210,15 @@ export const ROLE_FINANCIAL_RULES = {
     order: '00',
     title: 'Vua (Hoàng Đế)',
     initialSilver: 50000,
-    monthlySalary: 0,
-    monthlyIncomeText: 'Theo mức thuế dân nộp về',
-    taxAmount: 0,
-    taxNote: 'Thiên Tử Miễn Nạp Tô Thuế · Toàn quyền thống quản Quốc Khố',
+    monthlySalary: 20000,
+    monthlyIncomeText: '20.000 lượng / tháng',
+    taxAmount: 5000,
+    taxNote: 'Tô thuế định kỳ 5.000 lượng / tháng',
     landAcres: 100,
     landLabel: '100 mẫu hoàng gia',
     weeklyLandYield: 1000,
     isEmperor: true,
-    desc: 'Vua: Khởi tạo 50.000 lượng · Hoàn toàn không cần đóng tô thuế · Đất 100 mẫu hoàng gia (+1.000 lượng/tuần) · Thuế dân nộp về Quốc Khố.',
+    desc: 'Vua (Hoàng Đế): Khởi tạo 50.000 lượng · Nguyệt bổng 20.000 lượng/tháng · Tô thuế 5.000 lượng/tháng · Đất 100 mẫu (+1.000 lượng/tuần) · Quản lý Quỹ Thuế Dân.',
   },
   'hoang-that': {
     id: 'hoang-that',
@@ -318,20 +338,12 @@ const DEFAULT_CHO_DIEN_ITEMS = [
 export function isEmperorUser(u) {
   if (!u) return false
   const role = String(u.role?.id || u.role || u.profile?.role || '').toLowerCase()
-  const username = String(u.username || '').toLowerCase()
-  const displayName = String(u.display_name || '').toLowerCase()
-  const rank = String(u.rank_title || u.profile?.rank_title || '').toLowerCase()
-  return (
-    role === 'hoang-de' ||
-    username === 'hoangde' ||
-    username.includes('hoang-de') ||
-    username.includes('admin') ||
-    displayName.includes('hoàng đế') ||
-    displayName === 'hoangde' ||
-    rank.includes('thiên tử') ||
-    rank.includes('hoàng đế') ||
-    rank.includes('cửu ngũ')
-  )
+  if (role === 'hoang-de') return true
+  if (role === 'hoang-that') {
+    const rank = String(u.rank_title || u.profile?.rank_title || '').toLowerCase()
+    if (/thiên tử|hoàng đế|cửu ngũ/.test(rank)) return true
+  }
+  return false
 }
 
 export default function NganKhoSection({
@@ -342,12 +354,27 @@ export default function NganKhoSection({
   onGoToHoSo,
 }) {
   const isRegistered = Boolean(loggedInUser && !loggedInUser.role?.isGuest && loggedInUser.username)
-  const roleId = loggedInUser?.role?.id || loggedInUser?.profile?.role || 'nguoi-dan'
+  const roleId = loggedInUser?.profile?.role || loggedInUser?.role?.id || 'nguoi-dan'
   const isEmperor = isEmperorUser(loggedInUser)
 
-  const finRule = isEmperor
-    ? ROLE_FINANCIAL_RULES['hoang-de']
-    : ROLE_FINANCIAL_RULES[roleId] || ROLE_FINANCIAL_RULES['nguoi-dan']
+  // Cấu hình kinh tế đồng bộ từ backend (/api/treasury/config)
+  const [economyConfig, setEconomyConfig] = useState(null)
+  const activeRoleRules = economyConfig?.roleFinancialRules || ROLE_FINANCIAL_RULES
+  const activePenaltyRules = economyConfig?.taxPenaltyRules || {
+    normalMultiplier: 1,
+    overdueOnceMultiplier: 2,
+    overdueThreeTimesMultiplier: 3,
+    timezone: DEFAULT_TIMEZONE,
+  }
+  const activeMarketRules = economyConfig?.marketRules || {
+    choDienFeeRate: CHO_DIEN_FEE_RATE,
+  }
+
+  const effectiveRoleId = isEmperor ? 'hoang-de' : roleId
+  const finRule =
+    activeRoleRules[effectiveRoleId] || activeRoleRules['nguoi-dan'] || ROLE_FINANCIAL_RULES['nguoi-dan']
+  const fullMonthlyIncome =
+    (Number(finRule.monthlySalary) || 0) + (Number(finRule.officialMonthlyBonus) || 0)
 
   const roleTitle = finRule.title
   const isRoyal = roleId === 'hoang-that' || isEmperor
@@ -372,15 +399,27 @@ export default function NganKhoSection({
   const [agreedObeyLaw, setAgreedObeyLaw] = useState(false)
   const [termsError, setTermsError] = useState('')
 
-  // Số dư tài khoản (Khởi tạo ngay theo số dư hồ sơ hoặc định mức thân phận)
+  // Số dư tài khoản (dùng số dư thực tế từ hồ sơ DB, không tự ý phát tiền khi số dư về 0)
   const [silverBalance, setSilverBalance] = useState(() => {
-    const raw = Number(loggedInUser?.profile?.silver_balance)
-    return raw > 0 ? raw : finRule.initialSilver
+    const raw = loggedInUser?.profile?.silver_balance
+    return raw !== null && raw !== undefined ? Math.max(0, Number(raw) || 0) : finRule.initialSilver
   })
   const [loadingBalance, setLoadingBalance] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
 
-  // Trạng thái thu hoạch Điền Sản tự động theo bộ đếm ngược (về 0 tự động cấp tiền rồi đếm ngược lần nhận kế)
+  // Tư Khố Thế Gia
+  const [clanTreasury, setClanTreasury] = useState(null)
+  const [loadingClanTreasury, setLoadingClanTreasury] = useState(false)
+  const [clanDepositAmount, setClanDepositAmount] = useState('')
+  const [clanDepositNote, setClanDepositNote] = useState('')
+  const [clanWithdrawPurpose, setClanWithdrawPurpose] = useState('tra_gia_no')
+  const [clanWithdrawTargetId, setClanWithdrawTargetId] = useState('')
+  const [clanWithdrawAmount, setClanWithdrawAmount] = useState('')
+  const [clanWithdrawNote, setClanWithdrawNote] = useState('')
+  const [clanFeedback, setClanFeedback] = useState(null)
+  const [officialTreasuryLogs, setOfficialTreasuryLogs] = useState([])
+
+  // Trạng thái thu hoạch Điền Sản tự động theo bộ đếm ngược
   const [landFeedback, setLandFeedback] = useState(null)
   const [landSecondsLeft, setLandSecondsLeft] = useState(() => {
     try {
@@ -399,91 +438,47 @@ export default function NganKhoSection({
     }
   })
 
-  // Kỳ đầu tháng hiện tại (YYYY-MM) & Bộ đếm ngược thời gian còn lại của tháng này
-  const nowDate = new Date()
-  const currentMonthKey = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}`
-  const isFirstDayOfMonth = nowDate.getDate() === 1
-  const [monthSecondsLeft, setMonthSecondsLeft] = useState(() =>
-    getSecondsLeftInCurrentMonth(loggedInUser?.username)
-  )
+  // Kỳ đầu tháng hiện tại (YYYY-MM theo múi giờ chuẩn Asia/Ho_Chi_Minh)
+  const tz = activePenaltyRules.timezone || DEFAULT_TIMEZONE
+  const currentMonthKey = getMonthKeyInTimezone(tz)
+  const isFirstDayOfMonth = getDayInTimezone(tz) === 1
+  const [monthSecondsLeft, setMonthSecondsLeft] = useState(() => getSecondsLeftInCurrentMonth())
 
-  // Trạng thái Xu Thuế đầu tháng & Cơ chế tự x2 nếu kỳ trước chưa đóng (khi đã đóng phạt thì lần sau đóng bình thường x1)
-  const [taxRecord, setTaxRecord] = useState(() => {
-    try {
-      const raw = localStorage.getItem(`hsqlq_tax_record_${loggedInUser?.username}`)
-      if (!raw) {
-        return {
-          status: 'unpaid',
-          paidAt: null,
-          paidMonthKey: '',
-          isOverdue: false,
-          overdueCount: 0,
-          recordedMonth: currentMonthKey,
-        }
-      }
-      const parsed = JSON.parse(raw)
-      // Nếu đã chuyển sang tháng / kỳ mới
-      if (parsed.recordedMonth && parsed.recordedMonth !== currentMonthKey) {
-        // Nếu kỳ trước CHƯA đóng thuế -> kỳ này tự x2 lên (overdueCount = 1)
-        if (parsed.status !== 'paid' || parsed.paidMonthKey !== parsed.recordedMonth) {
-          const updated = {
-            status: 'unpaid',
-            paidAt: null,
-            paidMonthKey: '',
-            isOverdue: true,
-            overdueCount: 1,
-            recordedMonth: currentMonthKey,
-          }
-          localStorage.setItem(`hsqlq_tax_record_${loggedInUser?.username}`, JSON.stringify(updated))
-          return updated
-        } else {
-          // Nếu kỳ trước ĐÃ đóng (kể cả đã nộp phạt x2) -> kỳ này bình thường không x2 (overdueCount = 0)
-          const updated = {
-            status: 'unpaid',
-            paidAt: null,
-            paidMonthKey: '',
-            isOverdue: false,
-            overdueCount: 0,
-            recordedMonth: currentMonthKey,
-          }
-          localStorage.setItem(`hsqlq_tax_record_${loggedInUser?.username}`, JSON.stringify(updated))
-          return updated
-        }
-      }
-      return parsed
-    } catch {
-      return {
-        status: 'unpaid',
-        paidAt: null,
-        paidMonthKey: '',
-        isOverdue: false,
-        overdueCount: 0,
-        recordedMonth: currentMonthKey,
-      }
-    }
+  // Trạng thái Xu Thuế đầu tháng đồng bộ từ DB (tax_records)
+  const [taxRecord, setTaxRecord] = useState({
+    status: 'unpaid',
+    paidAt: null,
+    paidMonthKey: '',
+    monthKey: currentMonthKey,
+    isOverdue: false,
+    overdueCount: 0,
+    multiplier: 1,
+    baseTax: finRule.taxAmount,
+    currentDueTax: finRule.taxAmount,
+    paidAmount: 0,
   })
 
-  // Đã hoàn tất nạp tô thuế của kỳ này (chỉ đóng được 1 lần duy nhất trong kỳ)
   const isTaxAlreadyPaidThisMonth =
-    taxRecord.status === 'paid' && taxRecord.paidMonthKey === currentMonthKey
+    taxRecord.status === 'paid' && (taxRecord.monthKey || taxRecord.paidMonthKey) === currentMonthKey
 
-  // Sau khi hết thời gian đếm ngược (về 0) hoặc tới ngày mùng 1 đầu tháng mới tự động mở bảng đóng;
-  // Chỉ đóng được 1 lần thì sẽ khóa đến hạn kỳ sau, không tự mở đóng tiền từ phía user.
   const isTaxTimeExpired = monthSecondsLeft <= 0 || isFirstDayOfMonth
   const isTaxBoardVisible =
     !isTaxAlreadyPaidThisMonth && (isTaxTimeExpired || taxRecord.isOverdue)
   const [taxFeedback, setTaxFeedback] = useState(null)
-  const [totalTaxCollected, setTotalTaxCollected] = useState(0)
-  const [emperorTreasuryPaid, setEmperorTreasuryPaid] = useState(false)
-  const [overdueCitizens, setOverdueCitizens] = useState([])
+  const [monthlySalaryGrant, setMonthlySalaryGrant] = useState({ granted: false, amount: 0 })
 
-  // Tính hệ số phạt thuế: Đúng hạn = x1 | Trễ/thiếu tháng sau = x2 | Trễ lần 3 = x3
   const overdueCount = Number(taxRecord.overdueCount) || 0
-  const taxMultiplier = overdueCount >= 3 ? 3 : overdueCount >= 1 ? 2 : 1
-  const currentDueTax = finRule.taxAmount * taxMultiplier
+  const taxMultiplier =
+    Number(taxRecord.multiplier) ||
+    (overdueCount >= 3
+      ? activePenaltyRules.overdueThreeTimesMultiplier || 3
+      : overdueCount >= 1
+      ? activePenaltyRules.overdueOnceMultiplier || 2
+      : activePenaltyRules.normalMultiplier || 1)
+  const currentDueTax = (Number(finRule.taxAmount) || 0) * taxMultiplier
 
   // Điều hướng bằng thanh nhỏ bên trái (BottomNav subItems):
-  // 'transfer' | 'market' | 'tax' | 'history'
+  // 'transfer' | 'tax' | 'tax-vault' | 'clan-treasury' | 'history'
   const activeTab = activeSubTab || 'transfer'
 
   // Tab 01: Chuyển tiền & Đổi tiền
@@ -501,27 +496,6 @@ export default function NganKhoSection({
   const [vaultWithdrawReason, setVaultWithdrawReason] = useState('')
   const [vaultWithdrawSubmitting, setVaultWithdrawSubmitting] = useState(false)
   const [vaultWithdrawNotice, setVaultWithdrawNotice] = useState(null)
-
-  useEffect(() => {
-    if (!isEmperor) return
-    let active = true
-    async function loadVaultData() {
-      try {
-        const bal = await fetchTaxVaultBalance()
-        const pets = await fetchEmperorPetitions(loggedInUser?.username)
-        if (active) {
-          setTaxVaultBalance(bal)
-          setEmperorPetitions(pets)
-        }
-      } catch (err) {
-        console.warn('[NganKhoSection] Lỗi tải quỹ thuế dân:', err.message)
-      }
-    }
-    loadVaultData()
-    return () => {
-      active = false
-    }
-  }, [isEmperor, loggedInUser])
 
   const handleSubmitVaultWithdraw = async (e) => {
     e?.preventDefault?.()
@@ -545,22 +519,18 @@ export default function NganKhoSection({
     setVaultWithdrawSubmitting(true)
     setVaultWithdrawNotice(null)
     try {
-      const res = await submitWithdrawalPetition({
-        emperorUsername: loggedInUser?.username || 'Hoàng Đế',
-        emperorDisplayName: loggedInUser?.profile?.display_name || loggedInUser?.username || 'Hoàng Đế',
+      const res = await apiRequest('POST', '/treasury/vault/petition', {
         amount: amt,
         reason: vaultWithdrawReason.trim(),
-        authorId: loggedInUser?.profile?.id || null,
       })
       setTaxVaultBalance(res.newVaultBalance)
-      const updatedPets = await fetchEmperorPetitions(loggedInUser?.username)
-      setEmperorPetitions(updatedPets)
       setVaultWithdrawAmount('')
       setVaultWithdrawReason('')
       setVaultWithdrawNotice({
         type: 'success',
         text: `Đã dâng tấu trình thành công! Hệ thống đã tự động khấu trừ -${amt.toLocaleString()} lượng khỏi Quỹ Thuế Dân. Đang chờ Đài Quản Trị phê chuẩn giải ngân vào tài khoản của bệ hạ.`,
       })
+      await loadTreasuryAndClanData()
     } catch (err) {
       setVaultWithdrawNotice({ type: 'error', text: err.message || 'Không thể dâng đơn' })
     } finally {
@@ -606,103 +576,68 @@ export default function NganKhoSection({
   const [giftMessageBetweenUsers, setGiftMessageBetweenUsers] = useState('')
   const [bagFeedback, setBagFeedback] = useState(null)
 
-  // Tải số dư & Tự động áp dụng ngân lượng khởi tạo theo Quy Chế Kinh Tế
-  const refreshBalances = async () => {
+  // Đồng bộ cấu hình kinh tế, số dư, sổ thuế, lương, Tư khố và lịch sử từ Backend
+  const loadTreasuryAndClanData = async () => {
     if (!loggedInUser?.username) return
     setLoadingBalance(true)
-    try {
-      const rows = await supabaseFetch('profiles', {
-        method: 'GET',
-        query: `username=ilike.${encodeURIComponent(loggedInUser.username)}&select=*`,
-      })
-      if (Array.isArray(rows) && rows.length > 0) {
-        const fresh = rows[0]
-        let freshSilver =
-          fresh.silver_balance !== null && fresh.silver_balance !== undefined ? Number(fresh.silver_balance) : null
-
-        if (freshSilver === null || freshSilver === 0) {
-          freshSilver = finRule.initialSilver
-          try {
-            await supabaseFetch('profiles', {
-              method: 'PATCH',
-              query: `id=eq.${encodeURIComponent(fresh.id)}`,
-              body: { silver_balance: freshSilver },
-            })
-          } catch {
-            // ignore
-          }
-        }
-
-        setSilverBalance(freshSilver > 0 ? freshSilver : finRule.initialSilver)
-        if (fresh.silver_balance !== loggedInUser?.profile?.silver_balance) {
-          onUpdateProfile?.({ ...fresh, silver_balance: freshSilver })
-        }
-      }
-    } catch (err) {
-      console.warn('[NganKho] Lỗi tải số dư:', err.message)
-    } finally {
-      setLoadingBalance(false)
-    }
-  }
-
-  // Tải Bảng Xếp Hạng 4 Người Nhiều Tiền Nhất (Phú Giả Địch Quốc), Lịch Sử Ngân Khố và Túi Đồ từ Supabase
-  const loadHistoryTopFourAndBag = async () => {
-    if (!loggedInUser?.username) return
     setLoadingHistory(true)
+    setLoadingClanTreasury(true)
     try {
-      const [allProfiles, logsRes] = await Promise.all([
-        supabaseFetch('profiles', {
-          method: 'GET',
-          query: 'role=not.in.(quan-tri-vien,kiem-duyet-vien)&select=id,username,display_name,role,silver_balance&order=silver_balance.desc&limit=30',
-        }).catch(() => []),
-        supabaseFetch('user_activity_logs', {
-          method: 'GET',
-          query: 'category=in.(trao-doi-tien-bac,mua-sam,luu-tru-su-dung)&select=*&order=created_at.desc&limit=100',
-        }).catch(() => []),
+      const [cfgRes, overview] = await Promise.all([
+        apiRequest('GET', '/treasury/config').catch(() => null),
+        apiRequest('GET', '/treasury/overview'),
       ])
 
-      if (Array.isArray(allProfiles)) {
-        const validCitizens = allProfiles.filter((u) => u.role !== 'khach-quan')
-        const top4 = [...validCitizens]
-          .sort((a, b) => (Number(b.silver_balance) || 0) - (Number(a.silver_balance) || 0))
-          .slice(0, 4)
-        setTopFourRichest(top4)
+      if (cfgRes) {
+        setEconomyConfig(cfgRes)
+      }
 
-        // Danh sách tài khoản có thể chuyển tiền đến (loại trừ chính mình và ban quản trị)
-        const myUname = String(loggedInUser?.username || '').toLowerCase()
-        const transferCandidates = validCitizens.filter(
-          (u) =>
-            String(u.username || '').toLowerCase() !== myUname &&
-            u.role !== 'quan-tri-vien' &&
-            u.role !== 'kiem-duyet-vien'
-        )
-        setAvailableRecipients(transferCandidates)
+      if (overview?.profile) {
+        const fresh = overview.profile
+        const nextSilver = Math.max(0, Number(fresh.silver_balance) || 0)
+        setSilverBalance(nextSilver)
+        onUpdateProfile?.(fresh)
 
-        // Tính tổng tiền thuế thực tế từ các tài khoản công dân đã nộp/cần nộp
-        const realTaxSum = validCitizens
-          .filter(
-            (u) =>
-              !isEmperorUser(u) &&
-              u.role !== 'hoang-de' &&
-              u.role !== 'khach-quan' &&
-              u.role !== 'quan-tri-vien' &&
-              u.role !== 'kiem-duyet-vien'
-          )
-          .reduce((sum, u) => sum + (ROLE_FINANCIAL_RULES[u.role]?.taxAmount || 0), 0)
-        setTotalTaxCollected(realTaxSum)
-
-        if (isEmperor) {
-          setOverdueCitizens([])
+        if (fresh.clan_id) {
+          const clanData = await apiRequest('GET', '/clans/my-treasury').catch(() => null)
+          setClanTreasury(clanData)
+          if (clanData?.members?.length) {
+            const firstTarget = clanData.members.find((m) => m.id !== fresh.id)
+            if (firstTarget && !clanWithdrawTargetId) {
+              setClanWithdrawTargetId(firstTarget.id)
+            }
+          }
+        } else {
+          setClanTreasury({ hasClan: false, clan: null, members: [], logs: [] })
         }
       }
 
+      if (overview?.taxRecord) {
+        setTaxRecord(overview.taxRecord)
+      }
+      if (overview?.monthlySalaryGrant) {
+        setMonthlySalaryGrant(overview.monthlySalaryGrant)
+      }
+      if (overview?.isEmperor) {
+        setTaxVaultBalance(Math.max(0, Number(overview.taxVaultBalance) || 0))
+        setEmperorPetitions(Array.isArray(overview.emperorPetitions) ? overview.emperorPetitions : [])
+      }
+      if (Array.isArray(overview?.topFourRichest)) {
+        setTopFourRichest(overview.topFourRichest)
+      }
+      if (Array.isArray(overview?.availableRecipients)) {
+        setAvailableRecipients(overview.availableRecipients)
+      }
+      if (Array.isArray(overview?.treasuryLogs)) {
+        setOfficialTreasuryLogs(overview.treasuryLogs)
+      }
+
+      const logsRes = overview?.userActivityLogs
       if (Array.isArray(logsRes)) {
         setTreasuryHistoryLogs(logsRes)
 
-        // Trích xuất các vật phẩm trong Túi Đồ của User (hoặc User đã gửi tặng để cả 2 bên cùng xem chi tiết)
         const myUname = String(loggedInUser.username || '').toLowerCase()
         const extractedBag = []
-
         logsRes.forEach((row) => {
           const { bagItem } = parseLogBagPayload(row.action_detail)
           if (bagItem && bagItem.itemName) {
@@ -717,7 +652,6 @@ export default function NganKhoSection({
           }
         })
 
-        // Nếu tài khoản mới chưa có vật phẩm nào trong Túi Đồ thì kèm sẵn 1 Tín Vật Nhập Tịch mặc định
         if (extractedBag.length === 0) {
           extractedBag.push({
             id: `init-token-${loggedInUser.username}`,
@@ -729,7 +663,7 @@ export default function NganKhoSection({
             recipientUsername: loggedInUser.username,
             recipientDisplayName: loggedInUser.profile?.display_name || loggedInUser.username,
             sourceType: 'Ngự Ban Khi Nhập Tịch',
-            description: `Tín vật xác nhận thân phận ${roleTitle} chính thức tại Quốc Khố. Thành viên có thể lưu trữ các vật phẩm mua từ Chợ Điền, nhận từ Admin hoặc tặng nhau tại đây.`,
+            description: `Tín vật xác nhận thân phận ${roleTitle} chính thức tại Quốc Khố.`,
             createdAt: new Date().toISOString(),
             relation: 'received',
           })
@@ -741,19 +675,23 @@ export default function NganKhoSection({
         }
       }
     } catch (err) {
-      console.warn('[NganKho] Lỗi tải lịch sử & túi đồ:', err.message)
+      console.warn('[NganKho] Lỗi tải dữ liệu ngân khố:', err.message)
     } finally {
+      setLoadingBalance(false)
       setLoadingHistory(false)
+      setLoadingClanTreasury(false)
     }
   }
 
+  const refreshBalances = () => loadTreasuryAndClanData()
+  const loadHistoryTopFourAndBag = () => loadTreasuryAndClanData()
+
   useEffect(() => {
     if (isRegistered) {
-      refreshBalances()
-      loadHistoryTopFourAndBag()
+      loadTreasuryAndClanData()
     }
-    // Chỉ chạy khi đổi tài khoản đăng nhập (username), tránh vòng lặp vô hạn
-  }, [loggedInUser?.username, isRegistered, isEmperor])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loggedInUser?.username, isRegistered])
 
   // Lưu một vật phẩm mới vào Túi Đồ trên Supabase user_activity_logs
   const saveBagItemToSupabaseLog = async (bagPayload, humanSummary) => {
@@ -790,50 +728,29 @@ export default function NganKhoSection({
     }, 1800)
   }
 
-  // Thu lợi tức Điền Sản tự động khi bộ đếm ngược về 0 (cấp tiền rồi tiếp tục đếm ngược lần nhận kế)
+  // Thu lợi tức Điền Sản tự động khi bộ đếm ngược về 0 (gọi transaction backend)
   const handleAutoGrantLandYield = async () => {
-    const yieldAmount = finRule.weeklyLandYield
-    if (!yieldAmount || !loggedInUser?.username) return
-
-    setSilverBalance((prevSilver) => {
-      const nextSilver = prevSilver + yieldAmount
-      const query = loggedInUser?.profile?.id
-        ? `id=eq.${encodeURIComponent(loggedInUser.profile.id)}`
-        : `username=ilike.${encodeURIComponent(loggedInUser.username)}`
-
-      supabaseFetch('profiles', {
-        method: 'PATCH',
-        query,
-        body: { silver_balance: nextSilver },
-      }).catch(() => {})
-
-      recordUserActivity({
-        username: loggedInUser.username,
-        displayName: loggedInUser.profile?.display_name || loggedInUser.username,
-        roleId: loggedInUser.role?.id,
-        roleTitle: loggedInUser.role?.title,
-        category: USER_ACTIVITY_CATEGORIES.MONEY_EXCHANGE.id,
-        actionDetail: `[Điền Sản Chu Kỳ] Bộ đếm điền sản về 0 · Tự động cấp +${yieldAmount} lượng từ ${finRule.landAcres} mẫu đất (${finRule.title})`,
-        amountChange: `+${yieldAmount} Lượng`,
-      }).catch(() => {})
-
-      return nextSilver
-    })
-
-    setLandFeedback({
-      type: 'success',
-      text: `✦ Điền sản mãn kỳ (00:00:00): Hệ thống đã tự động ban cấp +${yieldAmount.toLocaleString()} lượng hoa lợi từ ${finRule.landAcres} mẫu đất và bắt đầu đếm ngược kỳ kế tiếp.`,
-    })
+    if (!finRule.weeklyLandYield || !loggedInUser?.username) return
+    try {
+      const res = await apiRequest('POST', '/treasury/land-yield')
+      setSilverBalance(res.newSilverBalance)
+      setLandFeedback({
+        type: 'success',
+        text: `✦ Điền sản mãn kỳ (00:00:00): Hệ thống đã tự động ban cấp +${(res.yieldAmount || finRule.weeklyLandYield).toLocaleString()} lượng hoa lợi từ ${finRule.landAcres} mẫu đất và bắt đầu đếm ngược kỳ kế tiếp.`,
+      })
+      loadTreasuryAndClanData()
+    } catch (err) {
+      setLandFeedback({ type: 'error', text: `Không thể nhận hoa lợi điền sản: ${err.message}` })
+    }
   }
 
-  // Bộ đếm thời gian Điền Sản chạy mỗi giây: Về 0 sẽ tự động cấp tiền rồi tiếp tục đếm ngược lần nhận kế
+  // Bộ đếm thời gian Điền Sản chạy mỗi giây
   useEffect(() => {
     if (!isRegistered || !loggedInUser?.username) return undefined
 
     const timer = setInterval(() => {
       setLandSecondsLeft((prev) => {
         if (prev <= 1) {
-          // Về số 0: Cấp tiền ngay và đặt lại chu kỳ đếm ngược lần kế tiếp
           handleAutoGrantLandYield()
           const nextTargetTs = Date.now() + LAND_CYCLE_SECONDS * 1000
           try {
@@ -846,226 +763,136 @@ export default function NganKhoSection({
         return prev - 1
       })
 
-      // Đếm ngược thời gian còn lại của tháng này tới kỳ thu tô thuế đầu tháng kế tiếp
-      setMonthSecondsLeft((prev) => {
-        if (prev <= 1) {
-          return 0
-        }
-        return prev - 1
-      })
+      setMonthSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1))
     }, 1000)
 
     return () => clearInterval(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isRegistered, loggedInUser?.username, finRule.weeklyLandYield])
 
-  // Vua nộp 1/3 thu nhập tháng vào Quốc Khố (2/3 còn lại tự chi tiêu gồm chi phí cung phi)
-  const handleEmperorContributeOneThird = async () => {
-    const oneThird = Math.round(totalTaxCollected / 3)
-    const remainingTwoThirds = totalTaxCollected - oneThird
-    if (silverBalance < oneThird) {
-      setTaxFeedback({
-        type: 'error',
-        text: `Ngân lượng hiện có (${silverBalance.toLocaleString()} lượng) không đủ để trích nộp 1/3 thu nhập tháng (${oneThird.toLocaleString()} lượng) vào Quốc Khố.`,
-      })
-      return
-    }
-
-    setIsProcessing(true)
-    setTaxFeedback(null)
-    const newSilver = silverBalance - oneThird
-    try {
-      const query = loggedInUser?.profile?.id
-        ? `id=eq.${encodeURIComponent(loggedInUser.profile.id)}`
-        : `username=ilike.${encodeURIComponent(loggedInUser.username)}`
-
-      await supabaseFetch('profiles', {
-        method: 'PATCH',
-        query,
-        body: { silver_balance: newSilver },
-      })
-
-      setSilverBalance(newSilver)
-      setEmperorTreasuryPaid(true)
-      const newRecord = {
-        status: 'paid',
-        paidAt: new Date().toISOString(),
-        paidMonthKey: currentMonthKey,
-        isOverdue: false,
-        overdueCount: 0,
-        lastPaidAmount: oneThird,
-        lastMultiplier: 1,
-      }
-      setTaxRecord(newRecord)
-      localStorage.setItem(`hsqlq_tax_record_${loggedInUser?.username}`, JSON.stringify(newRecord))
-      try {
-        localStorage.removeItem('hsqlq_tax_test_seconds')
-      } catch {
-        // ignore
-      }
-      setMonthSecondsLeft(getSecondsLeftInCurrentMonth(loggedInUser?.username))
-      setTaxFeedback({
-        type: 'success',
-        text: `Hoàng Đế đã hoàn tất trích nộp 1/3 thu nhập tháng (${oneThird.toLocaleString()} lượng) vào Quốc Khố. Sổ thuế đã được niêm phong khóa lại cho tới hạn kỳ sau. Phần còn lại 2/3 (${remainingTwoThirds.toLocaleString()} lượng) thuộc quyền Hoàng Đế tự chi tiêu, bao gồm chi phí cung phi.`,
-      })
-
-      await recordUserActivity({
-        username: loggedInUser.username,
-        displayName: loggedInUser.profile?.display_name || loggedInUser.username,
-        roleId: loggedInUser.role?.id,
-        roleTitle: loggedInUser.role?.title,
-        category: USER_ACTIVITY_CATEGORIES.MONEY_EXCHANGE.id,
-        actionDetail: `Vua trích nộp 1/3 thu nhập tháng (${oneThird.toLocaleString()} lượng) vào Quốc Khố; giữ 2/3 (${remainingTwoThirds.toLocaleString()} lượng) chi tiêu & chi phí cung phi`,
-        amountChange: `-${oneThird} Lượng`,
-      })
-      loadHistoryTopFourAndBag()
-    } catch (err) {
-      setTaxFeedback({ type: 'error', text: `Lỗi trích nộp Quốc Khố: ${err.message}` })
-    } finally {
-      setIsProcessing(false)
-    }
-  }
-
-  // Nộp Xu Thuế đầu mỗi tháng (áp dụng hệ số x1, x2 hoặc x3 nếu trễ/thiếu)
+  // Nộp Xu Thuế đầu mỗi tháng (Áp dụng thống nhất cho TẤT CẢ thân phận bao gồm Hoàng Đế)
   const handlePayTax = async () => {
     const taxToPay = currentDueTax
-    if (taxToPay <= 0 || isEmperor) return
+    if (taxToPay <= 0) return
 
     if (silverBalance < taxToPay) {
       setTaxFeedback({
         type: 'error',
-        text: `Số lượng trong tài khoản không đủ để đóng xu thuế đầu tháng (${taxToPay.toLocaleString()} lượng - hệ số x${taxMultiplier}). Hiện chỉ có ${silverBalance.toLocaleString()} lượng.`,
+        text: `Số dư trong tài khoản không đủ để đóng xu thuế đầu tháng (${taxToPay.toLocaleString()} lượng · Hệ số x${taxMultiplier}). Hiện chỉ có ${silverBalance.toLocaleString()} lượng.`,
       })
       return
     }
 
     setIsProcessing(true)
     setTaxFeedback(null)
-
-    const newSilver = silverBalance - taxToPay
     try {
-      const query = loggedInUser?.profile?.id
-        ? `id=eq.${encodeURIComponent(loggedInUser.profile.id)}`
-        : `username=ilike.${encodeURIComponent(loggedInUser.username)}`
-
-      await supabaseFetch('profiles', {
-        method: 'PATCH',
-        query,
-        body: { silver_balance: newSilver },
-      })
-
-      setSilverBalance(newSilver)
-      const newRecord = {
-        status: 'paid',
-        paidAt: new Date().toISOString(),
-        paidMonthKey: currentMonthKey,
-        isOverdue: false,
-        overdueCount: 0,
-        lastPaidAmount: taxToPay,
-        lastMultiplier: taxMultiplier,
-        recordedMonth: currentMonthKey,
-      }
-      setTaxRecord(newRecord)
-      localStorage.setItem(`hsqlq_tax_record_${loggedInUser?.username}`, JSON.stringify(newRecord))
-      try {
-        localStorage.removeItem('hsqlq_tax_test_seconds')
-      } catch {
-        // ignore
-      }
-      setMonthSecondsLeft(getSecondsLeftInCurrentMonth(loggedInUser?.username))
-
+      const res = await apiRequest('POST', '/treasury/pay-tax')
+      setSilverBalance(res.newSilverBalance)
+      if (res.taxRecord) setTaxRecord(res.taxRecord)
+      setMonthSecondsLeft(getSecondsLeftInCurrentMonth())
       setTaxFeedback({
         type: 'success',
-        text: `Đã hoàn tất nộp ${taxToPay.toLocaleString()} lượng tô thuế sơ nguyệt (Hệ số x${taxMultiplier}). Sổ thuế đã được niêm phong khóa lại cho tới hạn kỳ sau.`,
+        text: `Đã hoàn tất nộp ${res.paidAmount.toLocaleString()} lượng tô thuế sơ nguyệt (Hệ số x${res.multiplier}). Đã ghi nhận vào lịch sử giao dịch Quốc Khố và khóa sổ đến hạn kỳ sau.`,
       })
-
-      await recordUserActivity({
-        username: loggedInUser.username,
-        displayName: loggedInUser.profile?.display_name || loggedInUser.username,
-        roleId: loggedInUser.role?.id,
-        roleTitle: loggedInUser.role?.title,
-        category: USER_ACTIVITY_CATEGORIES.MONEY_EXCHANGE.id,
-        actionDetail: `Hoàn tất đóng xu thuế đầu tháng ${taxToPay.toLocaleString()} lượng (Thuế gốc: ${finRule.taxAmount.toLocaleString()} lượng · Hệ số x${taxMultiplier})`,
-        amountChange: `-${taxToPay} Lượng`,
-      })
-
-      try {
-        await supabaseFetch('admin_activity_logs', {
-          method: 'POST',
-          body: {
-            actor_username: loggedInUser.username,
-            actor_role: loggedInUser.role?.id,
-            actor_title: loggedInUser.role?.title,
-            action_type: 'Duyệt tiền ngân khố',
-            action_detail: `Thành viên "${loggedInUser.username}" (${finRule.title}) đã đóng ${taxToPay.toLocaleString()} lượng xu thuế đầu tháng (Hệ số x${taxMultiplier})`,
-          },
-        })
-      } catch {
-        // ignore
-      }
-      loadHistoryTopFourAndBag()
+      await loadTreasuryAndClanData()
     } catch (err) {
-      setTaxFeedback({ type: 'error', text: `Không thể đóng thuế: ${err.message}` })
+      setTaxFeedback({ type: 'error', text: err.message || 'Không thể đóng thuế' })
     } finally {
       setIsProcessing(false)
     }
   }
 
-  // Ghi nhận trễ/thiếu thuế (Chế tài: Tháng sau nhân đôi x2, trễ lần 3 nhân lên x3 & báo Admin)
-  const handleSimulateOrReportOverdue = async () => {
-    setIsProcessing(true)
-    const nextOverdueCount = overdueCount === 0 ? 1 : overdueCount < 3 ? 3 : 3
-    const nextMultiplier = nextOverdueCount >= 3 ? 3 : 2
-    const nextTaxDue = finRule.taxAmount * nextMultiplier
-
-    try {
-      await supabaseFetch('admin_activity_logs', {
-        method: 'POST',
-        body: {
-          actor_username: 'Hộ Bộ Cảnh Báo',
-          actor_role: 'canh-bao-thue',
-          actor_title: 'Hộ Bộ Nha Môn',
-          action_type: 'Duyệt tiền ngân khố',
-          action_detail: `CHẾ TÀI TRỄ/THIẾU XU THUẾ (Lần ${nextOverdueCount} -> Nhân x${nextMultiplier}): Tài khoản "${loggedInUser.username}" (${finRule.title}) nộp trễ/thiếu xu thuế đầu tháng. Mức thuế phải trả đã tự động nhân lên x${nextMultiplier} = ${nextTaxDue.toLocaleString()} lượng.`,
-        },
+  // Nộp tiền vào Tư Khố Thế Gia (thành viên đúng gia tộc hoặc gia chủ)
+  const handleClanDeposit = async (e) => {
+    e.preventDefault()
+    if (!clanTreasury?.clan?.id) return
+    const amountNum = parseInt(clanDepositAmount, 10)
+    if (Number.isNaN(amountNum) || amountNum <= 0) {
+      setClanFeedback({ type: 'error', text: 'Số lượng nộp vào Tư khố phải lớn hơn 0.' })
+      return
+    }
+    if (amountNum > silverBalance) {
+      setClanFeedback({
+        type: 'error',
+        text: `Số dư cá nhân (${silverBalance.toLocaleString()} lượng) không đủ để nộp ${amountNum.toLocaleString()} lượng.`,
       })
-    } catch {
-      // ignore
+      return
     }
 
-    const updated = {
-      status: 'unpaid',
-      isOverdue: true,
-      overdueCount: nextOverdueCount,
-      reportedAt: new Date().toISOString(),
+    setIsProcessing(true)
+    setClanFeedback(null)
+    try {
+      const res = await apiRequest('POST', `/clans/${encodeURIComponent(clanTreasury.clan.id)}/treasury/deposit`, {
+        amount: amountNum,
+        note: clanDepositNote.trim(),
+      })
+      setSilverBalance(res.newSilverBalance)
+      setClanDepositAmount('')
+      setClanDepositNote('')
+      setClanFeedback({
+        type: 'success',
+        text: `Đã nộp +${amountNum.toLocaleString()} lượng vào Tư Khố ${clanTreasury.clan.name}. Số dư Tư khố hiện tại: ${res.newClanBalance.toLocaleString()} lượng.`,
+      })
+      await loadTreasuryAndClanData()
+    } catch (err) {
+      setClanFeedback({ type: 'error', text: err.message || 'Không thể nộp vào Tư khố' })
+    } finally {
+      setIsProcessing(false)
     }
-    setTaxRecord(updated)
-    localStorage.setItem(`hsqlq_tax_record_${loggedInUser?.username}`, JSON.stringify(updated))
-    setTaxFeedback({
-      type: 'error',
-      text: `Đã ghi nhận nộp trễ/thiếu xu thuế (Lần ${nextOverdueCount}). Theo Quy Chế Kinh Tế, mức thuế phải trả đã tự động nhân lên x${nextMultiplier}: từ ${finRule.taxAmount.toLocaleString()} lượng lên ${nextTaxDue.toLocaleString()} lượng và báo cáo thẳng cho Admin.`,
-    })
-    setIsProcessing(false)
   }
 
-  // Đặt lại trạng thái thuế về kỳ mới (x1)
-  const handleResetTaxCycle = () => {
-    const resetRec = { status: 'unpaid', paidAt: null, isOverdue: false, overdueCount: 0 }
-    setTaxRecord(resetRec)
-    localStorage.setItem(`hsqlq_tax_record_${loggedInUser?.username}`, JSON.stringify(resetRec))
-    setTaxFeedback({
-      type: 'success',
-      text: 'Đã chuyển sang kỳ thu thuế đầu tháng mới (Mức thuế cơ bản x1).',
-    })
+  // Rút / Chi tiêu từ Tư Khố (CHỈ GIA CHỦ; chỉ chi Trả gia nô hoặc Cấp con cái trong đúng gia tộc)
+  const handleClanWithdraw = async (e) => {
+    e.preventDefault()
+    if (!clanTreasury?.clan?.id) return
+    const amountNum = parseInt(clanWithdrawAmount, 10)
+    if (Number.isNaN(amountNum) || amountNum <= 0) {
+      setClanFeedback({ type: 'error', text: 'Số lượng rút chi từ Tư khố phải lớn hơn 0.' })
+      return
+    }
+    if (!clanWithdrawTargetId) {
+      setClanFeedback({ type: 'error', text: 'Vui lòng chọn đối tượng nhận tiền trong gia tộc.' })
+      return
+    }
+    if (amountNum > (clanTreasury.clan.treasury_balance || 0)) {
+      setClanFeedback({
+        type: 'error',
+        text: `Số dư Tư khố hiện chỉ còn ${(clanTreasury.clan.treasury_balance || 0).toLocaleString()} lượng, không thể rút quá số dư!`,
+      })
+      return
+    }
+
+    setIsProcessing(true)
+    setClanFeedback(null)
+    try {
+      const res = await apiRequest('POST', `/clans/${encodeURIComponent(clanTreasury.clan.id)}/treasury/withdraw`, {
+        spend_purpose: clanWithdrawPurpose,
+        target_profile_id: clanWithdrawTargetId,
+        amount: amountNum,
+        note: clanWithdrawNote.trim(),
+      })
+      setClanWithdrawAmount('')
+      setClanWithdrawNote('')
+      setClanFeedback({
+        type: 'success',
+        text: `Đã xuất Tư khố -${amountNum.toLocaleString()} lượng thành công! Số dư Tư khố còn lại: ${res.newClanBalance.toLocaleString()} lượng.`,
+      })
+      await loadTreasuryAndClanData()
+    } catch (err) {
+      setClanFeedback({ type: 'error', text: err.message || 'Không thể chi tiêu từ Tư khố' })
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
-  // Chuyển tiền giữa các tài khoản
+  // Chuyển tiền giữa các tài khoản (atomic backend transaction)
   const handleTransferCurrency = async (e) => {
     e.preventDefault()
     const targetUser = recipientUsername.trim()
     const amountNum = parseInt(transferAmount, 10)
 
     if (!targetUser) {
-      setTransferFeedback({ type: 'error', text: 'Vui lòng nhập tài khoản / danh hiệu người nhận.' })
+      setTransferFeedback({ type: 'error', text: 'Vui lòng chọn tài khoản / danh hiệu người nhận.' })
       return
     }
     if (targetUser.toLowerCase() === loggedInUser.username.toLowerCase()) {
@@ -1076,7 +903,6 @@ export default function NganKhoSection({
       setTransferFeedback({ type: 'error', text: 'Số lượng chuyển giao phải lớn hơn 0.' })
       return
     }
-
     if (amountNum > silverBalance) {
       setTransferFeedback({ type: 'error', text: `Ngân Lượng không đủ (hiện có: ${silverBalance.toLocaleString()} lượng).` })
       return
@@ -1084,58 +910,21 @@ export default function NganKhoSection({
 
     setIsProcessing(true)
     setTransferFeedback(null)
-
     try {
-      const targetRows = await supabaseFetch('profiles', {
-        method: 'GET',
-        query: `username=ilike.${encodeURIComponent(targetUser)}&select=*`,
+      const res = await apiRequest('POST', '/treasury/transfer', {
+        recipient_username: targetUser,
+        amount: amountNum,
+        note: transferNote.trim(),
       })
-
-      if (!Array.isArray(targetRows) || targetRows.length === 0) {
-        setTransferFeedback({ type: 'error', text: `Không tìm thấy tài khoản "${targetUser}" trong sổ tịch triều đình.` })
-        setIsProcessing(false)
-        return
-      }
-
-      const recipient = targetRows[0]
-      const curUnit = 'Ngân Lượng (Lượng bạc)'
-
-      const myNewBalance = silverBalance - amountNum
-      await supabaseFetch('profiles', {
-        method: 'PATCH',
-        query: loggedInUser.profile?.id
-          ? `id=eq.${encodeURIComponent(loggedInUser.profile.id)}`
-          : `username=ilike.${encodeURIComponent(loggedInUser.username)}`,
-        body: { silver_balance: myNewBalance },
-      })
-
-      const recNewBalance = (Number(recipient.silver_balance) || 0) + amountNum
-      await supabaseFetch('profiles', {
-        method: 'PATCH',
-        query: `id=eq.${encodeURIComponent(recipient.id)}`,
-        body: { silver_balance: recNewBalance },
-      })
-
-      setSilverBalance(myNewBalance)
-
+      setSilverBalance(res.newSilverBalance)
       setRecipientUsername('')
       setTransferAmount('')
       setTransferNote('')
       setTransferFeedback({
         type: 'success',
-        text: `Đã chuyển thành công ${amountNum.toLocaleString()} ${curUnit} cho "${recipient.display_name || recipient.username}".`,
+        text: `Đã chuyển thành công ${amountNum.toLocaleString()} Ngân Lượng (Lượng bạc) cho "${res.recipient?.display_name || targetUser}".`,
       })
-
-      await recordUserActivity({
-        username: loggedInUser.username,
-        displayName: loggedInUser.profile?.display_name || loggedInUser.username,
-        roleId: loggedInUser.role?.id,
-        roleTitle: loggedInUser.role?.title,
-        category: USER_ACTIVITY_CATEGORIES.MONEY_EXCHANGE.id,
-        actionDetail: `Chuyển ${amountNum.toLocaleString()} lượng bạc cho "${recipient.display_name || recipient.username}" (@${targetUser}). Lời nhắn: ${transferNote || 'Không có'}`,
-        amountChange: `-${amountNum.toLocaleString()} lượng bạc`,
-      })
-      loadHistoryTopFourAndBag()
+      await loadTreasuryAndClanData()
     } catch (err) {
       setTransferFeedback({ type: 'error', text: `Giao dịch chuyển giao thất bại: ${err.message}` })
     } finally {
@@ -1185,7 +974,7 @@ export default function NganKhoSection({
     })
   }
 
-  // Chợ Điền: Mua món đồ lạ trên Chợ Thường (Khấu trừ 30% phí nộp Quốc Khố & Tự động lưu vật phẩm vào Túi Đồ)
+  // Chợ Điền: Mua món đồ lạ trên Chợ Thường (transaction backend)
   const handleBuyChoDienItem = async (item) => {
     if (silverBalance < item.price) {
       setMarketFeedback({
@@ -1197,68 +986,21 @@ export default function NganKhoSection({
 
     setIsProcessing(true)
     setMarketFeedback(null)
-
-    const feeToTreasury = Math.round(item.price * CHO_DIEN_FEE_RATE)
-    const sellerNetReceive = item.price - feeToTreasury
-    const newSilver = silverBalance - item.price
-
     try {
-      const query = loggedInUser?.profile?.id
-        ? `id=eq.${encodeURIComponent(loggedInUser.profile.id)}`
-        : `username=ilike.${encodeURIComponent(loggedInUser.username)}`
-
-      await supabaseFetch('profiles', {
-        method: 'PATCH',
-        query,
-        body: { silver_balance: newSilver },
-      })
-
-      try {
-        const sellerRows = await supabaseFetch('profiles', {
-          method: 'GET',
-          query: `username=ilike.${encodeURIComponent(item.seller)}&select=id,silver_balance`,
-        })
-        if (Array.isArray(sellerRows) && sellerRows.length > 0 && item.seller !== loggedInUser.username) {
-          const sellerRow = sellerRows[0]
-          await supabaseFetch('profiles', {
-            method: 'PATCH',
-            query: `id=eq.${encodeURIComponent(sellerRow.id)}`,
-            body: { silver_balance: (Number(sellerRow.silver_balance) || 0) + sellerNetReceive },
-          })
-        }
-      } catch {
-        // ignore if NPC seller
-      }
-
-      setSilverBalance(newSilver)
-      setTotalTaxCollected((prev) => prev + feeToTreasury)
-
-      // Lưu vật phẩm đã mua vào Túi Đồ của người mua
-      const boughtBagItem = {
-        id: `bag-buy-${Date.now()}`,
-        itemName: item.name,
+      const res = await apiRequest('POST', '/treasury/market/cho-dien', {
+        name: item.name,
+        seller: item.seller,
+        sellerDisplay: item.sellerDisplay || item.seller,
+        price: item.price,
         iconId: item.iconId || 'ngoc-boi',
-        imageUrl: '',
-        senderUsername: item.seller,
-        senderDisplayName: item.sellerDisplay || item.seller,
-        recipientUsername: loggedInUser.username,
-        recipientDisplayName: loggedInUser.profile?.display_name || loggedInUser.username,
-        sourceType: `Mua Tại Chợ Điền (${item.price.toLocaleString()} lượng)`,
-        description: `${item.desc} — Đã mua từ chủ sạp "${item.sellerDisplay || item.seller}" tại Chợ Điền với giá ${item.price.toLocaleString()} lượng (Phí Quốc Khố 30%: ${feeToTreasury.toLocaleString()} lượng).`,
-        createdAt: new Date().toISOString(),
-      }
-
-      await saveBagItemToSupabaseLog(
-        boughtBagItem,
-        `[Chợ Điền - Phí 30%] Mua vật phẩm "${item.name}" giá ${item.price} lượng (Nộp Quốc Khố 30% = ${feeToTreasury} lượng, Người bán nhận 70% = ${sellerNetReceive} lượng) & lưu vào Túi Đồ`
-      )
-
+        desc: item.desc || '',
+      })
+      setSilverBalance(res.newSilverBalance)
       setMarketFeedback({
         type: 'success',
-        text: `Mua thành công "${item.name}" (${item.price.toLocaleString()} lượng)! Vật phẩm đã được lưu trữ vào mục "05 · Túi Đồ" của bạn. Hệ thống đã trích 30% phí (${feeToTreasury.toLocaleString()} lượng) nộp Quốc Khố.`,
+        text: `Mua thành công "${item.name}" (${item.price.toLocaleString()} lượng)! Hệ thống đã trích 30% phí (${res.feeToTreasury.toLocaleString()} lượng) nộp Quốc Khố.`,
       })
-
-      await loadHistoryTopFourAndBag()
+      await loadTreasuryAndClanData()
     } catch (err) {
       setMarketFeedback({ type: 'error', text: `Lỗi giao dịch Chợ Điền: ${err.message}` })
     } finally {
@@ -1266,7 +1008,7 @@ export default function NganKhoSection({
     }
   }
 
-  // Chợ Đen / Chợ Đêm: Giao dịch role bên ngoài (0% phí duy trì, kèm bài role ngắn quá trình giao dịch & lưu vào Túi Đồ)
+  // Chợ Đen / Chợ Đêm: Giao dịch role bên ngoài (transaction backend)
   const handleNightMarketTrade = async (e) => {
     e.preventDefault()
     const targetUser = nightPartner.trim()
@@ -1281,7 +1023,6 @@ export default function NganKhoSection({
       })
       return
     }
-
     if (cleanRoleText.length < 15) {
       setMarketFeedback({
         type: 'error',
@@ -1289,7 +1030,6 @@ export default function NganKhoSection({
       })
       return
     }
-
     if (amountNum > silverBalance) {
       setMarketFeedback({
         type: 'error',
@@ -1300,71 +1040,23 @@ export default function NganKhoSection({
 
     setIsProcessing(true)
     setMarketFeedback(null)
-
     try {
-      const targetRows = await supabaseFetch('profiles', {
-        method: 'GET',
-        query: `username=ilike.${encodeURIComponent(targetUser)}&select=*`,
+      const res = await apiRequest('POST', '/treasury/market/night-trade', {
+        partner_username: targetUser,
+        item_name: cleanItem,
+        amount: amountNum,
+        role_text: cleanRoleText,
       })
-
-      if (!Array.isArray(targetRows) || targetRows.length === 0) {
-        setMarketFeedback({ type: 'error', text: `Không tìm thấy tài khoản đối tác "${targetUser}" trong sổ bộ.` })
-        setIsProcessing(false)
-        return
-      }
-
-      const recipient = targetRows[0]
-      const myNewSilver = silverBalance - amountNum
-
-      await supabaseFetch('profiles', {
-        method: 'PATCH',
-        query: loggedInUser.profile?.id
-          ? `id=eq.${encodeURIComponent(loggedInUser.profile.id)}`
-          : `username=ilike.${encodeURIComponent(loggedInUser.username)}`,
-        body: { silver_balance: myNewSilver },
-      })
-
-      await supabaseFetch('profiles', {
-        method: 'PATCH',
-        query: `id=eq.${encodeURIComponent(recipient.id)}`,
-        body: { silver_balance: (Number(recipient.silver_balance) || 0) + amountNum },
-      })
-
-      setSilverBalance(myNewSilver)
-
-      const nightBagPayload = {
-        id: `bag-night-${Date.now()}`,
-        itemName: cleanItem,
-        iconId: 'bao-kiem',
-        imageUrl: '',
-        senderUsername: recipient.username,
-        senderDisplayName: recipient.display_name || recipient.username,
-        recipientUsername: loggedInUser.username,
-        recipientDisplayName: loggedInUser.profile?.display_name || loggedInUser.username,
-        sourceType: `Giao Dịch Chợ Đêm (${amountNum.toLocaleString()} lượng · Phí 0%)`,
-        description: `Bài role quá trình giao dịch giữa ${loggedInUser.profile?.display_name || loggedInUser.username} và ${
-          recipient.display_name || recipient.username
-        }: “${cleanRoleText}”`,
-        createdAt: new Date().toISOString(),
-      }
-
-      await saveBagItemToSupabaseLog(
-        nightBagPayload,
-        `[Chợ Đêm / Chợ Đen - Phí 0%] Chuyển khoản ${amountNum} lượng cho "${recipient.username}" mua "${cleanItem}". Bài role giao dịch: "${cleanRoleText.slice(0, 120)}..."`
-      )
-
+      setSilverBalance(res.newSilverBalance)
       setNightPartner('')
       setNightAmount('')
       setNightItemName('')
       setNightRoleText('')
-
       setMarketFeedback({
         type: 'success',
-        text: `Giao dịch Chợ Đêm thành công! Đã chuyển ${amountNum.toLocaleString()} lượng cho "${
-          recipient.display_name || recipient.username
-        }" (Phí 0%) và lưu "${cleanItem}" kèm bài role vào Túi Đồ.`,
+        text: `Giao dịch Chợ Đêm thành công! Đã chuyển ${amountNum.toLocaleString()} lượng cho "${res.recipientName}" (Phí 0%).`,
       })
-      await loadHistoryTopFourAndBag()
+      await loadTreasuryAndClanData()
     } catch (err) {
       setMarketFeedback({ type: 'error', text: `Giao dịch Chợ Đêm thất bại: ${err.message}` })
     } finally {
@@ -1686,8 +1378,12 @@ export default function NganKhoSection({
         <span className="guscroll-open-rule-line" />
       </div>
 
-      {/* 2 HOẶC 3 Ô TỔNG QUAN BO VIỀN TRÒN GỌN GÀNG TRÊN 1 HÀNG · VĂN PHONG HÁN VIỆT CỔ PHONG */}
-      <div className={`ngankho-vault-overview ${isEmperor ? 'ngankho-vault-overview--two' : 'ngankho-vault-overview--three'}`}>
+      {/* Ô TỔNG QUAN BO VIỀN TRÒN GỌN GÀNG · VĂN PHONG HÁN VIỆT CỔ PHONG */}
+      <div
+        className={`ngankho-vault-overview ${
+          isEmperor || clanTreasury?.hasClan ? 'ngankho-vault-overview--auto' : 'ngankho-vault-overview--three'
+        }`}
+      >
         {/* MỤC 1: BẠCH NGÂN BỔNG LỘC */}
         <div className="ngankho-vault-slot ngankho-vault-slot--silver">
           <div className="ngankho-slot-top">
@@ -1706,10 +1402,11 @@ export default function NganKhoSection({
             <strong className="ngankho-slot-val">{silverBalance.toLocaleString()} Lượng</strong>
             <span className="ngankho-slot-desc">
               Khởi tịch: {finRule.initialSilver.toLocaleString()} · Nguyệt bổng:{' '}
-              {finRule.monthlySalary > 0 ? `${finRule.monthlySalary.toLocaleString()} lượng` : 'Theo thuế dân'}
+              {fullMonthlyIncome > 0 ? `${fullMonthlyIncome.toLocaleString()} lượng/tháng` : 'Không có'}
+              {monthlySalaryGrant?.granted ? ' · ✓ Đã nhận tháng này' : ''}
             </span>
           </div>
-          {!isEmperor && finRule.monthlySalary > 0 && (
+          {fullMonthlyIncome > 0 && (
             <div
               className="ngankho-slot-countdown-bar"
               title="Đếm ngược thời gian tới kỳ phát bổng lộc đầu tháng tiếp theo từ Hộ Bộ"
@@ -1745,11 +1442,76 @@ export default function NganKhoSection({
           </div>
         </div>
 
-        {/* MỤC 3: QUỐC KHỐ TÔ THUẾ (ĐỐI VỚI HOÀNG ĐẾ LÀ QUỸ THUẾ DÂN TRIỀU ĐÌNH) */}
-        {isEmperor ? (
+        {/* MỤC 3: QUỐC KHỐ TÔ THUẾ (BAO GỒM CẢ HOÀNG ĐẾ: 5.000 LƯỢNG/THÁNG) */}
+        <div className="ngankho-vault-slot ngankho-vault-slot--tax">
+          <div className="ngankho-slot-top">
+            <span className="ngankho-slot-badge">叁 · QUỐC KHỐ TÔ THUẾ</span>
+            {isTaxBoardVisible ? (
+              <span className="ngankho-tax-status-pill ngankho-tax-status-pill--due">
+                ✦ TỚI KỲ THU THUẾ
+              </span>
+            ) : isTaxAlreadyPaidThisMonth ? (
+              <span className="ngankho-tax-status-pill ngankho-tax-status-pill--empty">
+                ✓ ĐÃ HOÀN TẤT
+              </span>
+            ) : (
+              <span className="ngankho-tax-status-pill ngankho-tax-status-pill--empty">
+                CHƯA MỞ SỔ
+              </span>
+            )}
+          </div>
+          {isTaxBoardVisible ? (
+            <>
+              <div className="ngankho-slot-main">
+                <strong className="ngankho-slot-val ngankho-slot-val--tax">
+                  {currentDueTax.toLocaleString()} Lượng
+                </strong>
+                <span className="ngankho-slot-desc">
+                  Định ngạch sơ nguyệt · Hệ số x{taxMultiplier}
+                </span>
+              </div>
+              <div className="ngankho-slot-countdown-bar ngankho-slot-countdown-bar--due">
+                <span className="ngankho-countdown-icon">◷</span>
+                <span className="ngankho-countdown-label">Hạn nộp tô thuế còn:</span>
+                <strong className="ngankho-countdown-val">{formatHanVietCountdown(monthSecondsLeft)}</strong>
+              </div>
+            </>
+          ) : isTaxAlreadyPaidThisMonth ? (
+            <>
+              <div className="ngankho-slot-main">
+                <strong className="ngankho-slot-val ngankho-slot-val--empty">—</strong>
+                <span className="ngankho-slot-desc">
+                  Đã nộp xong kỳ này ({(taxRecord.paidAmount || currentDueTax).toLocaleString()} lượng) · Khóa đến hạn kỳ sau
+                </span>
+              </div>
+              <div className="ngankho-slot-countdown-bar">
+                <span className="ngankho-countdown-icon">◷</span>
+                <span className="ngankho-countdown-label">Mở sổ kỳ sau:</span>
+                <strong className="ngankho-countdown-val">{formatHanVietCountdown(monthSecondsLeft)}</strong>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="ngankho-slot-main">
+                <strong className="ngankho-slot-val ngankho-slot-val--empty">—</strong>
+                <span className="ngankho-slot-desc">
+                  Mỗi đầu nguyệt khai mở một lần · Hiện tại trống
+                </span>
+              </div>
+              <div className="ngankho-slot-countdown-bar">
+                <span className="ngankho-countdown-icon">◷</span>
+                <span className="ngankho-countdown-label">Mở sổ đầu tháng:</span>
+                <strong className="ngankho-countdown-val">{formatHanVietCountdown(monthSecondsLeft)}</strong>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* MỤC 4 (HOÀNG ĐẾ): QUỸ THUẾ DÂN TRIỀU ĐÌNH */}
+        {isEmperor && (
           <div className="ngankho-vault-slot ngankho-vault-slot--tax" style={{ borderColor: '#ffe6a3' }}>
             <div className="ngankho-slot-top">
-              <span className="ngankho-slot-badge" style={{ color: '#ffe6a3' }}>叁 · QUỸ THUẾ DÂN TRIỀU ĐÌNH</span>
+              <span className="ngankho-slot-badge" style={{ color: '#ffe6a3' }}>肆 · QUỸ THUẾ DÂN TRIỀU ĐÌNH</span>
               <span className="ngankho-tax-status-pill ngankho-tax-status-pill--due" style={{ background: '#784428', color: '#ffe6a3' }}>
                 ✦ ĐẶC QUYỀN VUA
               </span>
@@ -1759,73 +1521,32 @@ export default function NganKhoSection({
                 {taxVaultBalance.toLocaleString()} Lượng
               </strong>
               <span className="ngankho-slot-desc">
-                Ngân lượng thuế dân tích lũy toàn cõi · Chọn mục &quot;Rút Thuế Dân&quot; để làm đơn rút
+                Thuế dân tích lũy toàn cõi · Vào mục &quot;Quỹ Thuế Dân&quot; để làm đơn rút
               </span>
             </div>
           </div>
-        ) : (
-          <div className="ngankho-vault-slot ngankho-vault-slot--tax">
+        )}
+
+        {/* MỤC TƯ KHỐ THẾ GIA (HIỂN THỊ KHI THÀNH VIÊN THUỘC GIA TỘC) */}
+        {clanTreasury?.hasClan && clanTreasury.clan && (
+          <div className="ngankho-vault-slot ngankho-vault-slot--clan">
             <div className="ngankho-slot-top">
-              <span className="ngankho-slot-badge">叁 · QUỐC KHỐ TÔ THUẾ</span>
-              {isTaxBoardVisible ? (
-                <span className="ngankho-tax-status-pill ngankho-tax-status-pill--due">
-                  ✦ TỚI KỲ THU THUẾ
-                </span>
-              ) : isTaxAlreadyPaidThisMonth ? (
-                <span className="ngankho-tax-status-pill ngankho-tax-status-pill--empty">
-                  ✓ ĐÃ HOÀN TẤT
-                </span>
-              ) : (
-                <span className="ngankho-tax-status-pill ngankho-tax-status-pill--empty">
-                  CHƯA MỞ SỔ
-                </span>
-              )}
+              <span className="ngankho-slot-badge">
+                族 · TƯ KHỐ {clanTreasury.clan.name.toUpperCase()}
+              </span>
+              <span className={`ngankho-tax-status-pill ${clanTreasury.canWithdraw ? 'ngankho-tax-status-pill--due' : 'ngankho-tax-status-pill--empty'}`}>
+                {clanTreasury.canWithdraw ? '✦ GIA CHỦ' : 'THÀNH VIÊN'}
+              </span>
             </div>
-            {isTaxBoardVisible ? (
-              <>
-                <div className="ngankho-slot-main">
-                  <strong className="ngankho-slot-val ngankho-slot-val--tax">
-                    {currentDueTax.toLocaleString()} Lượng
-                  </strong>
-                  <span className="ngankho-slot-desc">
-                    Định ngạch sơ nguyệt · Hệ số x{taxMultiplier}
-                  </span>
-                </div>
-                <div className="ngankho-slot-countdown-bar ngankho-slot-countdown-bar--due">
-                  <span className="ngankho-countdown-icon">◷</span>
-                  <span className="ngankho-countdown-label">Hạn nộp tô thuế còn:</span>
-                  <strong className="ngankho-countdown-val">{formatHanVietCountdown(monthSecondsLeft)}</strong>
-                </div>
-              </>
-            ) : isTaxAlreadyPaidThisMonth ? (
-              <>
-                <div className="ngankho-slot-main">
-                  <strong className="ngankho-slot-val ngankho-slot-val--empty">—</strong>
-                  <span className="ngankho-slot-desc">
-                    Đã nộp xong kỳ này · Khóa đến hạn kỳ sau
-                  </span>
-                </div>
-                <div className="ngankho-slot-countdown-bar">
-                  <span className="ngankho-countdown-icon">◷</span>
-                  <span className="ngankho-countdown-label">Mở sổ kỳ sau:</span>
-                  <strong className="ngankho-countdown-val">{formatHanVietCountdown(monthSecondsLeft)}</strong>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="ngankho-slot-main">
-                  <strong className="ngankho-slot-val ngankho-slot-val--empty">—</strong>
-                  <span className="ngankho-slot-desc">
-                    Mỗi đầu nguyệt khai mở một lần · Hiện tại trống
-                  </span>
-                </div>
-                <div className="ngankho-slot-countdown-bar">
-                  <span className="ngankho-countdown-icon">◷</span>
-                  <span className="ngankho-countdown-label">Mở sổ đầu tháng:</span>
-                  <strong className="ngankho-countdown-val">{formatHanVietCountdown(monthSecondsLeft)}</strong>
-                </div>
-              </>
-            )}
+            <div className="ngankho-slot-main">
+              <strong className="ngankho-slot-val ngankho-slot-val--clan">
+                {(Number(clanTreasury.clan.treasury_balance) || 0).toLocaleString()} Lượng
+              </strong>
+              <span className="ngankho-slot-desc">
+                {clanTreasury.clan.is_royal ? 'Hoàng Tộc · ' : ''}
+                Gia chủ: {clanTreasury.clan.head_display_name || clanTreasury.clan.head_username || 'Chưa chỉ định'} · Mở mục &quot;Tư Khố&quot; bên trái để thao tác
+              </span>
+            </div>
           </div>
         )}
       </div>
@@ -1871,8 +1592,9 @@ export default function NganKhoSection({
                     -- Chọn người nhận ({availableRecipients.length} tài khoản có thể chuyển đến) --
                   </option>
                   {availableRecipients.map((target) => {
+                    const effR = isEmperorUser(target) ? 'hoang-de' : target.role
                     const rule =
-                      ROLE_FINANCIAL_RULES[target.role] || ROLE_FINANCIAL_RULES['nguoi-dan']
+                      activeRoleRules[effR] || activeRoleRules['nguoi-dan'] || ROLE_FINANCIAL_RULES['nguoi-dan']
                     const nameStr = target.display_name
                       ? `${target.display_name} (@${target.username})`
                       : target.username
@@ -1937,24 +1659,23 @@ export default function NganKhoSection({
       )}
 
       {/* =========================================================
-          TAB 02: XU THUẾ ĐẦU THÁNG (ĐỐI VỚI HOÀNG ĐẾ LÀ TAB RÚT THUẾ DÂN)
+          TAB 02: XU THUẾ ĐẦU THÁNG (LUỒNG THỐNG NHẤT CHO TẤT CẢ, BAO GỒM HOÀNG ĐẾ)
           ========================================================= */}
-      {(activeTab === 'tax' || activeTab === 'tax-vault') && (
+      {activeTab === 'tax' && (
         <div className="ngankho-action-panel">
           <AncientCornerFiligree className="ngankho-corner ngankho-corner--tl" />
           <AncientCornerFiligree className="ngankho-corner ngankho-corner--tr" />
           <AncientCornerFiligree className="ngankho-corner ngankho-corner--bl" />
           <AncientCornerFiligree className="ngankho-corner ngankho-corner--br" />
 
-          {!isTaxBoardVisible && !isEmperor ? (
-            /* KHI CHƯA TỚI HẠN HOẶC ĐÃ NỘP XONG: LUÔN KHÓA & ĐỂ TRỐNG THÔNG TIN */
+          {!isTaxBoardVisible ? (
             <div className="ngankho-tax-empty-slate">
               <span className="ngankho-section-kicker">✦ QUỐC KHỐ TÔ THUẾ · SỔ BỘ SƠ NGUYỆT</span>
               <h3 className="ngankho-tax-empty-title">— Sổ Tô Thuế Hiện Đang Để Trống —</h3>
               <p className="ngankho-tax-empty-desc">
                 {isTaxAlreadyPaidThisMonth ? (
                   <>
-                    Ngươi đã hoàn tất nộp tô thuế kỳ này ({taxRecord.lastPaidAmount?.toLocaleString() || finRule.taxAmount.toLocaleString()} lượng). Sổ tô thuế đã được <strong>khóa niêm phong</strong> cho đến hạn kỳ sau.
+                    Ngươi đã hoàn tất nộp tô thuế kỳ này ({(taxRecord.paidAmount || finRule.taxAmount).toLocaleString()} lượng). Sổ tô thuế đã được <strong>khóa niêm phong</strong> cho đến hạn kỳ sau.
                   </>
                 ) : (
                   <>
@@ -1968,210 +1689,507 @@ export default function NganKhoSection({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
                 <div>
                   <span className="ngankho-section-kicker">
-                    {isEmperor ? '✦ ĐẶC QUYỀN THIÊN TỬ · THỐNG QUẢN QUỐC KHỐ' : '✦ MỤC 02 · QUỐC PHÁP TÔ THUẾ SƠ NGUYỆT'}
+                    ✦ MỤC 02 · QUỐC PHÁP TÔ THUẾ SƠ NGUYỆT ({currentMonthKey})
                   </span>
                   <h3 className="ngankho-rules-heading" style={{ margin: 0 }}>
-                    {isEmperor ? 'Quỹ Thuế Dân Triều Đình & Làm Đơn Trích Rút' : 'Kỳ Thu Tô Thuế Đầu Nguyệt · Hộ Bộ Khai Sổ'}
+                    Kỳ Thu Tô Thuế Đầu Nguyệt · Hộ Bộ Khai Sổ
                   </h3>
                 </div>
               </div>
 
-          {isEmperor ? (
-            <div className="ngankho-emperor-tax-view">
-              <div className="ngankho-citizen-tax-status-box" style={{ borderColor: 'rgba(255, 217, 145, 0.7)' }}>
-                <div className="ngankho-tax-status-row" style={{ flexWrap: 'wrap', gap: '16px' }}>
-                  <div style={{ flex: '1 1 300px' }}>
-                    <span className="ngankho-field-label">Chế độ tài chính: <strong style={{ color: '#ffe6a3' }}>Thiên Tử · Thống Quản Quốc Khố</strong></span>
-                    <h4 className="ngankho-tax-due-title" style={{ marginTop: '6px' }}>
-                      Số Dư Quỹ Thuế Dân Hiện Có:{' '}
-                      <span className="ngankho-tax-highlight" style={{ fontSize: '26px' }}>
-                        {taxVaultBalance.toLocaleString()} lượng
+              <div className="ngankho-citizen-tax-view">
+                <div className="ngankho-citizen-tax-status-box">
+                  <div className="ngankho-tax-status-row">
+                    <div>
+                      <span className="ngankho-field-label">
+                        Thân phận: <strong>{finRule.title}</strong> · Nộp vào đầu mỗi tháng
                       </span>
-                    </h4>
-                    <p className="ngankho-tax-dest-note" style={{ marginTop: '8px', lineHeight: '1.5' }}>
-                      Toàn bộ số tiền thuế dân và các khoản thặng dư triều đình tích lũy vào đây. Bệ Hạ hoàn toàn không phải đóng tô thuế. Khi cần chi tiêu quốc gia, Bệ Hạ làm đơn tấu trình bên dưới, hệ thống sẽ <strong>tự động trừ ngay</strong> vào Quỹ Thuế Dân. Sau khi Đài Quản Trị phê duyệt, ngân lượng sẽ chuyển thẳng vào tài khoản của Bệ Hạ.
-                    </p>
-                  </div>
+                      <h4 className="ngankho-tax-due-title">
+                        Xu thuế phải nộp kỳ này:{' '}
+                        <span className="ngankho-tax-highlight">
+                          {currentDueTax.toLocaleString()} lượng
+                        </span>{' '}
+                        <span className="ngankho-overdue-badge" style={{ marginLeft: '6px' }}>
+                          Hệ số x{taxMultiplier}
+                        </span>
+                      </h4>
+                      <p className="ngankho-tax-dest-note">
+                        Thuế gốc: <strong>{finRule.taxAmount.toLocaleString()} lượng/tháng</strong>.{' '}
+                        {overdueCount === 0
+                          ? 'Bạn đang trong hạn đóng thuế đầu tháng (Hệ số x1 bình thường).'
+                          : `Kỳ trước chưa đóng thuế nên kỳ này tự động PHẠT NHÂN x${taxMultiplier}. Sau khi hoàn tất đóng phạt kỳ này, kỳ sau sẽ đóng thuế bình thường x1.`}
+                      </p>
+                    </div>
 
-                  <div className="ngankho-tax-action-btns">
-                    <div className="ngankho-paid-badge" style={{ background: '#784428', color: '#ffe6a3', borderColor: '#ffd9aa' }}>
-                      ✓ ĐẶC QUYỀN TRÍCH RÚT THUẾ DÂN
+                    <div className="ngankho-tax-action-btns">
+                      <button
+                        type="button"
+                        className="ngankho-submit-btn ngankho-submit-btn--tax"
+                        onClick={handlePayTax}
+                        disabled={isProcessing}
+                      >
+                        {isProcessing
+                          ? 'Đang nộp xu thuế...'
+                          : `✦ Nộp Xu Thuế Đầu Tháng (${currentDueTax.toLocaleString()} Lượng)`}
+                      </button>
                     </div>
                   </div>
+
+                  {taxFeedback && (
+                    <div className={`ngankho-alert ${taxFeedback.type === 'success' ? 'ngankho-alert--success' : 'ngankho-alert--error'}`} style={{ marginTop: '14px' }}>
+                      {taxFeedback.text}
+                    </div>
+                  )}
                 </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
-                {vaultWithdrawNotice && (
-                  <div className={`ngankho-alert ${vaultWithdrawNotice.type === 'success' ? 'ngankho-alert--success' : 'ngankho-alert--error'}`} style={{ marginTop: '14px' }}>
-                    {vaultWithdrawNotice.text}
+      {/* =========================================================
+          TAB QUỸ THUẾ DÂN (CHỈ DÀNH CHO HOÀNG ĐẾ LÀM ĐƠN RÚT QUỸ THUẾ DÂN)
+          ========================================================= */}
+      {activeTab === 'tax-vault' && (
+        <div className="ngankho-action-panel">
+          <AncientCornerFiligree className="ngankho-corner ngankho-corner--tl" />
+          <AncientCornerFiligree className="ngankho-corner ngankho-corner--tr" />
+          <AncientCornerFiligree className="ngankho-corner ngankho-corner--bl" />
+          <AncientCornerFiligree className="ngankho-corner ngankho-corner--br" />
+
+          {!isEmperor ? (
+            <div className="ngankho-tax-empty-slate">
+              <span className="ngankho-section-kicker">✦ QUỸ THUẾ DÂN TRIỀU ĐÌNH</span>
+              <h3 className="ngankho-tax-empty-title">— Khu Vực Dành Riêng Cho Hoàng Đế —</h3>
+              <p className="ngankho-tax-empty-desc">
+                Chỉ Thiên Tử (Hoàng Đế) mới có quyền xem và dâng đơn xin trích rút từ Quỹ Thuế Dân.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+                <div>
+                  <span className="ngankho-section-kicker">
+                    ✦ ĐẶC QUYỀN THIÊN TỬ · THỐNG QUẢN QUỐC KHỐ
+                  </span>
+                  <h3 className="ngankho-rules-heading" style={{ margin: 0 }}>
+                    Quỹ Thuế Dân Triều Đình &amp; Làm Đơn Trích Rút
+                  </h3>
+                </div>
+              </div>
+
+              <div className="ngankho-emperor-tax-view">
+                <div className="ngankho-citizen-tax-status-box" style={{ borderColor: 'rgba(255, 217, 145, 0.7)' }}>
+                  <div className="ngankho-tax-status-row" style={{ flexWrap: 'wrap', gap: '16px' }}>
+                    <div style={{ flex: '1 1 300px' }}>
+                      <span className="ngankho-field-label">Chế độ tài chính: <strong style={{ color: '#ffe6a3' }}>Thiên Tử · Quản Lý Quỹ Thuế Dân</strong></span>
+                      <h4 className="ngankho-tax-due-title" style={{ marginTop: '6px' }}>
+                        Số Dư Quỹ Thuế Dân Hiện Có:{' '}
+                        <span className="ngankho-tax-highlight" style={{ fontSize: '26px' }}>
+                          {taxVaultBalance.toLocaleString()} lượng
+                        </span>
+                      </h4>
+                      <p className="ngankho-tax-dest-note" style={{ marginTop: '8px', lineHeight: '1.5' }}>
+                        Toàn bộ số tiền thuế thực thu được Admin chuyển vào đây. Khi cần chi tiêu quốc gia, Bệ Hạ làm đơn tấu trình bên dưới, hệ thống sẽ <strong>tự động trừ ngay</strong> vào Quỹ Thuế Dân. Sau khi Đài Quản Trị phê duyệt, ngân lượng sẽ chuyển thẳng vào tài khoản của Bệ Hạ. (Lưu ý: Hoàng Đế vẫn nhận nguyệt bổng 20.000 lượng và đóng tô thuế 5.000 lượng tại mục Xu Thuế Đầu Tháng).
+                      </p>
+                    </div>
+
+                    <div className="ngankho-tax-action-btns">
+                      <div className="ngankho-paid-badge" style={{ background: '#784428', color: '#ffe6a3', borderColor: '#ffd9aa' }}>
+                        ✓ ĐẶC QUYỀN TRÍCH RÚT THUẾ DÂN
+                      </div>
+                    </div>
                   </div>
-                )}
 
-                {/* FORM LÀM ĐƠN TRÍCH RÚT THUẾ DÂN CỦA VUA */}
-                <form onSubmit={handleSubmitVaultWithdraw} style={{ marginTop: '20px', borderTop: '1px dashed rgba(255, 215, 140, 0.35)', paddingTop: '16px' }}>
-                  <h4 style={{ margin: '0 0 12px', fontFamily: "'Noto Serif', serif", color: '#ffe6a3', fontSize: '15px' }}>
-                    ✦ Dâng Tấu Trình Xin Trích Rút Thuế Dân
-                  </h4>
-                  <div className="ngankho-form-grid">
-                    <label className="ngankho-field">
-                      <span className="ngankho-field-label">Số Lượng Muốn Rút (Lượng bạc) *</span>
-                      <input
-                        type="number"
-                        min="1"
-                        max={taxVaultBalance}
-                        className="ngankho-input"
-                        placeholder={`Tối đa: ${taxVaultBalance.toLocaleString()} lượng...`}
-                        value={vaultWithdrawAmount}
-                        onChange={(e) => setVaultWithdrawAmount(e.target.value)}
-                        required
-                        disabled={vaultWithdrawSubmitting}
-                      />
-                    </label>
+                  {vaultWithdrawNotice && (
+                    <div className={`ngankho-alert ${vaultWithdrawNotice.type === 'success' ? 'ngankho-alert--success' : 'ngankho-alert--error'}`} style={{ marginTop: '14px' }}>
+                      {vaultWithdrawNotice.text}
+                    </div>
+                  )}
 
-                    <label className="ngankho-field">
-                      <span className="ngankho-field-label">Trình Bày Lý Do Rút Tiền *</span>
-                      <input
-                        type="text"
-                        className="ngankho-input"
-                        placeholder="Ghi rõ lý do chi tiêu quốc sự, ban thưởng quân sĩ..."
-                        value={vaultWithdrawReason}
-                        onChange={(e) => setVaultWithdrawReason(e.target.value)}
-                        required
-                        disabled={vaultWithdrawSubmitting}
-                      />
-                    </label>
-                  </div>
+                  <form onSubmit={handleSubmitVaultWithdraw} style={{ marginTop: '20px', borderTop: '1px dashed rgba(255, 215, 140, 0.35)', paddingTop: '16px' }}>
+                    <h4 style={{ margin: '0 0 12px', fontFamily: "'Noto Serif', serif", color: '#ffe6a3', fontSize: '15px' }}>
+                      ✦ Dâng Tấu Trình Xin Trích Rút Thuế Dân
+                    </h4>
+                    <div className="ngankho-form-grid">
+                      <label className="ngankho-field">
+                        <span className="ngankho-field-label">Số Lượng Muốn Rút (Lượng bạc) *</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max={taxVaultBalance}
+                          className="ngankho-input"
+                          placeholder={`Tối đa: ${taxVaultBalance.toLocaleString()} lượng...`}
+                          value={vaultWithdrawAmount}
+                          onChange={(e) => setVaultWithdrawAmount(e.target.value)}
+                          required
+                          disabled={vaultWithdrawSubmitting}
+                        />
+                      </label>
+
+                      <label className="ngankho-field">
+                        <span className="ngankho-field-label">Trình Bày Lý Do Rút Tiền *</span>
+                        <input
+                          type="text"
+                          className="ngankho-input"
+                          placeholder="Ghi rõ lý do chi tiêu quốc sự, ban thưởng quân sĩ..."
+                          value={vaultWithdrawReason}
+                          onChange={(e) => setVaultWithdrawReason(e.target.value)}
+                          required
+                          disabled={vaultWithdrawSubmitting}
+                        />
+                      </label>
+                    </div>
+
+                    <div className="ngankho-form-btn-row" style={{ marginTop: '14px' }}>
+                      <button
+                        type="submit"
+                        className="ngankho-submit-btn"
+                        disabled={vaultWithdrawSubmitting || !vaultWithdrawAmount || !vaultWithdrawReason.trim()}
+                      >
+                        {vaultWithdrawSubmitting
+                          ? 'Đang dâng đơn & tự động khấu trừ...'
+                          : `✦ Dâng Đơn Trích Rút (-${(parseInt(vaultWithdrawAmount, 10) || 0).toLocaleString()} lượng)`}
+                      </button>
+                    </div>
+                  </form>
+
+                  {emperorPetitions.length > 0 && (
+                    <div style={{ marginTop: '22px', borderTop: '1px dashed rgba(255, 215, 140, 0.35)', paddingTop: '16px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                        <span style={{ fontFamily: "'Noto Serif', serif", color: '#ffe6a3', fontWeight: '700', fontSize: '13.5px' }}>
+                          ✦ Sổ Bộ Đơn Tấu Trình Của Bệ Hạ ({emperorPetitions.length} đơn)
+                        </span>
+                      </div>
+                      <div className="ngankho-table-wrap">
+                        <table className="ngankho-table">
+                          <thead>
+                            <tr>
+                              <th>Thời Gian</th>
+                              <th>Số Tiền Xin Rút</th>
+                              <th>Lý Do Trình Bày</th>
+                              <th style={{ textAlign: 'right' }}>Trạng Thái Phê Chuẩn</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {emperorPetitions.map((pet) => {
+                              let amt = 0
+                              let reason = pet.summary || ''
+                              try {
+                                const parsed = JSON.parse(pet.content)
+                                if (parsed.amount) amt = parsed.amount
+                                if (parsed.reason) reason = parsed.reason
+                              } catch {
+                                const m = pet.title.match(/(\d+[\d.,]*)/)
+                                if (m) amt = parseInt(m[1].replace(/[.,]/g, ''), 10)
+                              }
+                              return (
+                                <tr key={pet.id}>
+                                  <td style={{ fontSize: '12.5px', color: '#fce2c4' }}>
+                                    {pet.created_at ? new Date(pet.created_at).toLocaleString('vi-VN') : '--'}
+                                  </td>
+                                  <td>
+                                    <strong style={{ color: '#ffe6a3', fontSize: '14.5px' }}>
+                                      +{amt.toLocaleString()} lượng
+                                    </strong>
+                                  </td>
+                                  <td style={{ maxWidth: '280px', lineHeight: '1.45', fontSize: '13px' }}>
+                                    “{reason || 'Không ghi lý do'}”
+                                  </td>
+                                  <td style={{ textAlign: 'right' }}>
+                                    {pet.status === 'pending' && (
+                                      <span className="treasury-petition-badge treasury-petition-badge--pending">
+                                        ⏳ Chờ Phê Chuẩn (Đã trừ quỹ)
+                                      </span>
+                                    )}
+                                    {pet.status === 'approved' && (
+                                      <span className="treasury-petition-badge treasury-petition-badge--approved">
+                                        ✓ Đã Phê Chuẩn (Tiền đã vào tài khoản)
+                                      </span>
+                                    )}
+                                    {pet.status === 'rejected' && (
+                                      <span className="treasury-petition-badge treasury-petition-badge--rejected">
+                                        ✕ Đã Bị Bác Bỏ (Đã hoàn lại quỹ)
+                                      </span>
+                                    )}
+                                  </td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* =========================================================
+          TAB TƯ KHỐ THẾ GIA (CHỈ HIỂN THỊ CHO THÀNH VIÊN ĐÚNG GIA TỘC)
+          ========================================================= */}
+      {activeTab === 'clan-treasury' && (
+        <div className="ngankho-action-panel">
+          <AncientCornerFiligree className="ngankho-corner ngankho-corner--tl" />
+          <AncientCornerFiligree className="ngankho-corner ngankho-corner--tr" />
+          <AncientCornerFiligree className="ngankho-corner ngankho-corner--bl" />
+          <AncientCornerFiligree className="ngankho-corner ngankho-corner--br" />
+
+          {loadingClanTreasury ? (
+            <div className="ngankho-tax-empty-slate">
+              <p className="ngankho-tax-empty-desc">Đang mở sổ Tư Khố thế gia...</p>
+            </div>
+          ) : !clanTreasury?.hasClan || !clanTreasury.clan ? (
+            <div className="ngankho-tax-empty-slate">
+              <span className="ngankho-section-kicker">✦ TƯ KHỐ THẾ GIA</span>
+              <h3 className="ngankho-tax-empty-title">— Chưa Thuộc Thế Gia Nào —</h3>
+              <p className="ngankho-tax-empty-desc">
+                Tài khoản của bạn hiện không thuộc thế gia nào, nên không thể xem hoặc thao tác Tư khố của các gia tộc.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="ngankho-clan-header-box">
+                <div>
+                  <span className="ngankho-section-kicker">
+                    {clanTreasury.clan.is_royal ? '✦ TƯ KHỐ HOÀNG TỘC' : '✦ TƯ KHỐ THẾ GIA'}
+                  </span>
+                  <h3 className="ngankho-rules-heading" style={{ margin: '4px 0 6px' }}>
+                    Tư Khố {clanTreasury.clan.name}
+                  </h3>
+                  <p className="ngankho-tax-dest-note" style={{ margin: 0 }}>
+                    Gia chủ đương nhiệm:{' '}
+                    <strong style={{ color: '#ffe6a3' }}>
+                      {clanTreasury.clan.head_display_name
+                        ? `${clanTreasury.clan.head_display_name} (@${clanTreasury.clan.head_username})`
+                        : 'Chưa chỉ định'}
+                    </strong>{' '}
+                    · Thành viên trong gia: <strong>{clanTreasury.members?.length || 0}</strong> · Quyền của bạn:{' '}
+                    <strong style={{ color: clanTreasury.canWithdraw ? '#9fe5b0' : '#fce2c4' }}>
+                      {clanTreasury.canWithdraw ? 'Gia Chủ (Được nộp & rút chi)' : 'Thành Viên (Chỉ được nộp vào)'}
+                    </strong>
+                  </p>
+                </div>
+                <div className="ngankho-clan-balance-pill">
+                  <span>Số dư Tư Khố</span>
+                  <strong>{(Number(clanTreasury.clan.treasury_balance) || 0).toLocaleString()} Lượng</strong>
+                </div>
+              </div>
+
+              {clanFeedback && (
+                <div
+                  className={`ngankho-alert ${clanFeedback.type === 'success' ? 'ngankho-alert--success' : 'ngankho-alert--error'}`}
+                  style={{ marginBottom: '16px' }}
+                >
+                  {clanFeedback.text}
+                </div>
+              )}
+
+              <div className="ngankho-clan-forms-grid">
+                {/* KHỐI NỘP TIỀN VÀO TƯ KHỐ (MỌI THÀNH VIÊN ĐÚNG GIA) */}
+                <form className="ngankho-clan-subcard" onSubmit={handleClanDeposit}>
+                  <h4 className="ngankho-clan-subcard-title">✦ Nộp Ngân Lượng Vào Tư Khố</h4>
+                  <p className="ngankho-clan-subcard-desc">
+                    Mọi thành viên của {clanTreasury.clan.name} đều có thể trích từ ngân lượng cá nhân ({silverBalance.toLocaleString()} lượng) để góp vào Tư khố gia tộc.
+                  </p>
+
+                  <label className="ngankho-field">
+                    <span className="ngankho-field-label">Số Lượng Nộp Vào *</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max={silverBalance}
+                      className="ngankho-input"
+                      placeholder="Nhập số lượng..."
+                      value={clanDepositAmount}
+                      onChange={(e) => setClanDepositAmount(e.target.value)}
+                      required
+                    />
+                  </label>
+
+                  <label className="ngankho-field" style={{ marginTop: '10px' }}>
+                    <span className="ngankho-field-label">Ghi Chú Đóng Góp</span>
+                    <input
+                      type="text"
+                      className="ngankho-input"
+                      placeholder="Ví dụ: Góp quỹ gia tộc tháng này..."
+                      value={clanDepositNote}
+                      onChange={(e) => setClanDepositNote(e.target.value)}
+                    />
+                  </label>
 
                   <div className="ngankho-form-btn-row" style={{ marginTop: '14px' }}>
-                    <button
-                      type="submit"
-                      className="ngankho-submit-btn"
-                      disabled={vaultWithdrawSubmitting || !vaultWithdrawAmount || !vaultWithdrawReason.trim()}
-                    >
-                      {vaultWithdrawSubmitting
-                        ? 'Đang dâng đơn & tự động khấu trừ...'
-                        : `✦ Dâng Đơn Trích Rút (-${(parseInt(vaultWithdrawAmount, 10) || 0).toLocaleString()} lượng)`}
+                    <button type="submit" className="ngankho-submit-btn" disabled={isProcessing}>
+                      {isProcessing ? 'Đang xử lý...' : `✦ Nộp Vào Tư Khố ${clanTreasury.clan.name}`}
                     </button>
                   </div>
                 </form>
 
-                {/* SỔ BỘ CÁC ĐƠN ĐÃ DÂNG CỦA HOÀNG ĐẾ */}
-                {emperorPetitions.length > 0 && (
-                  <div style={{ marginTop: '22px', borderTop: '1px dashed rgba(255, 215, 140, 0.35)', paddingTop: '16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                      <span style={{ fontFamily: "'Noto Serif', serif", color: '#ffe6a3', fontWeight: '700', fontSize: '13.5px' }}>
-                        ✦ Sổ Bộ Đơn Tấu Trình Của Bệ Hạ ({emperorPetitions.length} đơn)
-                      </span>
+                {/* KHỐI RÚT / CHI TIÊU TỪ TƯ KHỐ (CHỈ GIA CHỦ) */}
+                <div className="ngankho-clan-subcard">
+                  <h4 className="ngankho-clan-subcard-title">✦ Chi Tiêu Từ Tư Khố (Quyền Gia Chủ)</h4>
+                  {!clanTreasury.canWithdraw ? (
+                    <div className="ngankho-clan-locked-note">
+                      <strong>Quyền hạn bị giới hạn:</strong> Chỉ <strong>Gia Chủ</strong> của {clanTreasury.clan.name} mới được rút tiền khỏi Tư khố (để trả gia nô trong gia đình hoặc cấp cho con cái thế gia). Thành viên khác chỉ được nộp vào.
                     </div>
-                    <div className="ngankho-table-wrap">
-                      <table className="ngankho-table">
-                        <thead>
-                          <tr>
-                            <th>Thời Gian</th>
-                            <th>Số Tiền Xin Rút</th>
-                            <th>Lý Do Trình Bày</th>
-                            <th style={{ textAlign: 'right' }}>Trạng Thái Phê Chuẩn</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {emperorPetitions.map((pet) => {
-                            let amt = 0
-                            let reason = pet.summary || ''
-                            try {
-                              const parsed = JSON.parse(pet.content)
-                              if (parsed.amount) amt = parsed.amount
-                              if (parsed.reason) reason = parsed.reason
-                            } catch {
-                              const m = pet.title.match(/(\d+[\d.,]*)/)
-                              if (m) amt = parseInt(m[1].replace(/[.,]/g, ''), 10)
-                            }
-                            return (
-                              <tr key={pet.id}>
-                                <td style={{ fontSize: '12.5px', color: '#fce2c4' }}>
-                                  {pet.created_at ? new Date(pet.created_at).toLocaleString('vi-VN') : '--'}
-                                </td>
-                                <td>
-                                  <strong style={{ color: '#ffe6a3', fontSize: '14.5px' }}>
-                                    +{amt.toLocaleString()} lượng
-                                  </strong>
-                                </td>
-                                <td style={{ maxWidth: '280px', lineHeight: '1.45', fontSize: '13px' }}>
-                                  “{reason || 'Không ghi lý do'}”
-                                </td>
-                                <td style={{ textAlign: 'right' }}>
-                                  {pet.status === 'pending' && (
-                                    <span className="treasury-petition-badge treasury-petition-badge--pending">
-                                      ⏳ Chờ Phê Chuẩn (Đã trừ quỹ)
-                                    </span>
-                                  )}
-                                  {pet.status === 'approved' && (
-                                    <span className="treasury-petition-badge treasury-petition-badge--approved">
-                                      ✓ Đã Phê Chuẩn (Tiền đã vào tài khoản)
-                                    </span>
-                                  )}
-                                  {pet.status === 'rejected' && (
-                                    <span className="treasury-petition-badge treasury-petition-badge--rejected">
-                                      ✕ Đã Bị Bác Bỏ (Đã hoàn lại quỹ)
-                                    </span>
-                                  )}
-                                </td>
-                              </tr>
-                            )
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            /* GIAO DIỆN NỘP XU THUẾ ĐẦU THÁNG CỦA THẦN DÂN (CÓ CƠ CHẾ X1 -> X2 -> X3) */
-            <div className="ngankho-citizen-tax-view">
-              <div className="ngankho-citizen-tax-status-box">
-                <div className="ngankho-tax-status-row">
-                  <div>
-                    <span className="ngankho-field-label">
-                      Thân phận: <strong>{finRule.title}</strong> · Nộp vào đầu mỗi tháng
-                    </span>
-                    <h4 className="ngankho-tax-due-title">
-                      Xu thuế phải nộp kỳ này:{' '}
-                      <span className="ngankho-tax-highlight">
-                        {currentDueTax.toLocaleString()} lượng
-                      </span>{' '}
-                      <span className="ngankho-overdue-badge" style={{ marginLeft: '6px' }}>
-                        Hệ số x{taxMultiplier}
-                      </span>
-                    </h4>
-                    <p className="ngankho-tax-dest-note">
-                      Thuế gốc: <strong>{finRule.taxAmount.toLocaleString()} lượng/tháng</strong>.{' '}
-                      {overdueCount === 0
-                        ? 'Bạn đang trong hạn đóng thuế đầu tháng (Hệ số x1 bình thường).'
-                        : 'Kỳ trước chưa đóng thuế nên kỳ này tự động PHẠT NHÂN ĐÔI (x2). Sau khi hoàn tất đóng phạt kỳ này, kỳ sau sẽ đóng thuế bình thường không nhân x2.'}
-                    </p>
-                  </div>
+                  ) : (
+                    <form onSubmit={handleClanWithdraw}>
+                      <p className="ngankho-clan-subcard-desc">
+                        Tiền Tư khố chỉ được chi cho hai mục đích: trả gia nô trong gia đình hoặc cấp cho con cái thế gia thuộc đúng {clanTreasury.clan.name}.
+                      </p>
 
-                  <div className="ngankho-tax-action-btns">
-                    <button
-                      type="button"
-                      className="ngankho-submit-btn ngankho-submit-btn--tax"
-                      onClick={handlePayTax}
-                      disabled={isProcessing}
-                    >
-                      {isProcessing
-                        ? 'Đang nộp xu thuế...'
-                        : `✦ Nộp Xu Thuế Đầu Tháng (${currentDueTax.toLocaleString()} Lượng)`}
-                    </button>
-                  </div>
+                      <label className="ngankho-field">
+                        <span className="ngankho-field-label">Loại Chi Tiêu *</span>
+                        <select
+                          className="ngankho-select"
+                          value={clanWithdrawPurpose}
+                          onChange={(e) => setClanWithdrawPurpose(e.target.value)}
+                          required
+                        >
+                          {(clanTreasury.spendPurposes || []).map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="ngankho-field" style={{ marginTop: '10px' }}>
+                        <span className="ngankho-field-label">Đối Tượng Nhận (Thuộc {clanTreasury.clan.name}) *</span>
+                        <select
+                          className="ngankho-select"
+                          value={clanWithdrawTargetId}
+                          onChange={(e) => setClanWithdrawTargetId(e.target.value)}
+                          required
+                        >
+                          <option value="">-- Chọn thành viên nhận trong gia tộc --</option>
+                          {(clanTreasury.members || [])
+                            .filter((m) => m.id !== loggedInUser.profile?.id)
+                            .map((m) => (
+                              <option key={m.id} value={m.id}>
+                                {m.display_name || m.username} (@{m.username}) · [{(activeRoleRules[m.role]?.title || m.role)}]
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+
+                      <label className="ngankho-field" style={{ marginTop: '10px' }}>
+                        <span className="ngankho-field-label">Số Lượng Chi (Tối đa: {(clanTreasury.clan.treasury_balance || 0).toLocaleString()}) *</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max={clanTreasury.clan.treasury_balance || 0}
+                          className="ngankho-input"
+                          placeholder="Nhập số lượng rút..."
+                          value={clanWithdrawAmount}
+                          onChange={(e) => setClanWithdrawAmount(e.target.value)}
+                          required
+                        />
+                      </label>
+
+                      <label className="ngankho-field" style={{ marginTop: '10px' }}>
+                        <span className="ngankho-field-label">Ghi Chú Khoản Chi</span>
+                        <input
+                          type="text"
+                          className="ngankho-input"
+                          placeholder="Ví dụ: Phát tiền tiêu vặt tháng cho đích tử / Trả công gia nô..."
+                          value={clanWithdrawNote}
+                          onChange={(e) => setClanWithdrawNote(e.target.value)}
+                        />
+                      </label>
+
+                      <div className="ngankho-form-btn-row" style={{ marginTop: '14px' }}>
+                        <button
+                          type="submit"
+                          className="ngankho-submit-btn ngankho-submit-btn--tax"
+                          disabled={isProcessing || (clanTreasury.members || []).filter((m) => m.id !== loggedInUser.profile?.id).length === 0}
+                        >
+                          {isProcessing ? 'Đang giải ngân...' : '✦ Xác Nhận Chi Từ Tư Khố'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              </div>
+
+              {/* LỊCH SỬ GIAO DỊCH TƯ KHỐ RIÊNG CỦA GIA TỘC */}
+              <div className="ngankho-overdue-list-card" style={{ marginTop: '22px' }}>
+                <div className="ngankho-overdue-head">
+                  <span className="ngankho-overdue-title" style={{ color: '#fce2c4' }}>
+                    ✦ Lịch Sử Giao Dịch Tư Khố {clanTreasury.clan.name} ({clanTreasury.logs?.length || 0})
+                  </span>
+                  <span className="ngankho-overdue-badge" style={{ borderColor: '#fce2c4', color: '#fce2c4' }}>
+                    SỔ RIÊNG GIA TỘC
+                  </span>
                 </div>
 
-                {taxFeedback && (
-                  <div className={`ngankho-alert ${taxFeedback.type === 'success' ? 'ngankho-alert--success' : 'ngankho-alert--error'}`} style={{ marginTop: '14px' }}>
-                    {taxFeedback.text}
-                  </div>
-                )}
+                <div className="ngankho-overdue-table-wrap">
+                  <table className="ngankho-overdue-table">
+                    <thead>
+                      <tr>
+                        <th>Thời Gian</th>
+                        <th>Người Thực Hiện</th>
+                        <th>Loại Giao Dịch &amp; Mục Đích</th>
+                        <th>Ghi Chú</th>
+                        <th style={{ textAlign: 'right' }}>Số Tiền</th>
+                        <th style={{ textAlign: 'right' }}>Số Dư Sau GD</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {!clanTreasury.logs || clanTreasury.logs.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} style={{ textAlign: 'center', padding: '18px' }}>
+                            Tư khố {clanTreasury.clan.name} chưa có giao dịch nào.
+                          </td>
+                        </tr>
+                      ) : (
+                        clanTreasury.logs.map((log) => {
+                          const isDeposit = log.action_type === 'deposit'
+                          const purposeLabel =
+                            log.spend_purpose === 'tra_gia_no'
+                              ? 'Trả gia nô trong gia đình'
+                              : log.spend_purpose === 'cap_con_cai'
+                              ? 'Cấp cho con cái thế gia'
+                              : 'Nộp quỹ gia tộc'
+                          return (
+                            <tr key={log.id}>
+                              <td style={{ whiteSpace: 'nowrap', fontSize: '12px', color: '#e5b2b8' }}>
+                                {log.created_at ? new Date(log.created_at).toLocaleString('vi-VN') : '--'}
+                              </td>
+                              <td>
+                                <strong>{log.actor_display_name || log.actor_username}</strong>
+                                <div style={{ fontSize: '11.5px', color: '#cfa09a' }}>@{log.actor_username}</div>
+                              </td>
+                              <td>
+                                <span className={`treasury-petition-badge ${isDeposit ? 'treasury-petition-badge--approved' : 'treasury-petition-badge--pending'}`}>
+                                  {isDeposit ? '+ Nộp vào Tư Khố' : `− Chi: ${purposeLabel}`}
+                                </span>
+                                {!isDeposit && log.target_username && (
+                                  <div style={{ fontSize: '12px', color: '#ffe6a3', marginTop: '4px' }}>
+                                    Người nhận: {log.target_display_name || log.target_username} (@{log.target_username})
+                                  </div>
+                                )}
+                              </td>
+                              <td style={{ lineHeight: 1.45 }}>{log.note || '—'}</td>
+                              <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                <strong style={{ color: isDeposit ? '#9fe5b0' : '#ffb8c0' }}>
+                                  {isDeposit ? `+${log.amount.toLocaleString()}` : `-${log.amount.toLocaleString()}`} lượng
+                                </strong>
+                              </td>
+                              <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                <strong>{log.balance_after.toLocaleString()} lượng</strong>
+                              </td>
+                            </tr>
+                          )
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-          )}
             </>
           )}
         </div>
@@ -2199,7 +2217,9 @@ export default function NganKhoSection({
           <div className="ngankho-top4-wealth-grid">
             {topFourRichest.map((u, idx) => {
               const titles = ['ĐỆ NHẤT CỰ PHÚ', 'ĐỆ NHỊ CỰ PHÚ', 'ĐỆ TAM CỰ PHÚ', 'ĐỆ TỨ CỰ PHÚ']
-              const rRule = ROLE_FINANCIAL_RULES[u.role] || ROLE_FINANCIAL_RULES['nguoi-dan']
+              const effR = isEmperorUser(u) ? 'hoang-de' : u.role
+              const rRule =
+                activeRoleRules[effR] || activeRoleRules['nguoi-dan'] || ROLE_FINANCIAL_RULES['nguoi-dan']
               return (
                 <div key={u.id || idx} className="ngankho-top4-card">
                   <AncientCornerFiligree className="ngankho-corner ngankho-corner--tl" />
@@ -2276,6 +2296,66 @@ export default function NganKhoSection({
                           <td style={{ lineHeight: 1.5 }}>{cleanText}</td>
                           <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                             <span className="ngankho-overdue-amount">{log.amount_change || '—'}</span>
+                          </td>
+                        </tr>
+                      )
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* SỔ BỘ GIAO DỊCH QUỐC KHỐ CHÍNH THỨC (TREASURY_LOGS) */}
+          <div className="ngankho-overdue-list-card" style={{ marginTop: '20px' }}>
+            <div className="ngankho-overdue-head">
+              <span className="ngankho-overdue-title" style={{ color: '#ffe6a3' }}>
+                ✦ Sổ Giao Dịch Quốc Khố Chính Thức Của Bạn ({officialTreasuryLogs.length})
+              </span>
+              <span className="ngankho-overdue-badge" style={{ borderColor: '#ffe6a3', color: '#ffe6a3' }}>
+                TREASURY LEDGER
+              </span>
+            </div>
+
+            <div className="ngankho-overdue-table-wrap">
+              <table className="ngankho-overdue-table">
+                <thead>
+                  <tr>
+                    <th>Thời Gian</th>
+                    <th>Loại Giao Dịch</th>
+                    <th>Ghi Chú</th>
+                    <th style={{ textAlign: 'right' }}>Biến Động</th>
+                    <th style={{ textAlign: 'right' }}>Số Dư Sau GD</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {officialTreasuryLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '16px' }}>
+                        Chưa có giao dịch Quốc Khố chính thức nào cho tài khoản này.
+                      </td>
+                    </tr>
+                  ) : (
+                    officialTreasuryLogs.map((tlog) => {
+                      const amt = Number(tlog.amount) || 0
+                      return (
+                        <tr key={tlog.id}>
+                          <td style={{ whiteSpace: 'nowrap', fontSize: '12px', color: '#e5b2b8' }}>
+                            {tlog.created_at ? new Date(tlog.created_at).toLocaleString('vi-VN') : '--'}
+                          </td>
+                          <td>
+                            <span className="ngankho-overdue-role">{tlog.action_type}</span>
+                          </td>
+                          <td style={{ lineHeight: 1.5 }}>{tlog.note || '—'}</td>
+                          <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                            <strong style={{ color: amt >= 0 ? '#9fe5b0' : '#ffb8c0' }}>
+                              {amt >= 0 ? `+${amt.toLocaleString()}` : amt.toLocaleString()} lượng
+                            </strong>
+                          </td>
+                          <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                            {tlog.balance_after !== null && tlog.balance_after !== undefined
+                              ? `${Number(tlog.balance_after).toLocaleString()} lượng`
+                              : '—'}
                           </td>
                         </tr>
                       )

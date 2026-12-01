@@ -11,6 +11,10 @@ const CIRCLE_SLOTS = [
 ]
 
 const ROLE_DEFAULT_ENDOWMENTS = {
+  'hoang-de': {
+    defaultOfficialTitle: 'Cửu Ngũ Chí Tôn · Thiên Tử',
+    defaultResidence: 'Dưỡng Tâm Điện · Cung Cấm',
+  },
   'hoang-that': {
     defaultOfficialTitle: 'Hoàng Thất Đích Hệ · Chính Nhất Phẩm',
     defaultResidence: 'Đông Cung · Cửu Trùng Hoàng Thành',
@@ -21,6 +25,10 @@ const ROLE_DEFAULT_ENDOWMENTS = {
   },
   'the-gia': {
     defaultOfficialTitle: 'Thế Gia Danh Môn Đích Tử',
+    defaultResidence: 'Thanh Vân Sơn Trang',
+  },
+  'the-gia-quan-lai': {
+    defaultOfficialTitle: 'Thế Gia Quan Lại · Danh Môn Xuất Thân',
     defaultResidence: 'Thanh Vân Sơn Trang',
   },
   'nguoi-dan': {
@@ -272,15 +280,17 @@ export default function UserProfileView({ loggedInUser, onLogout }) {
   const initialProfile = loggedInUser?.profile || {}
   const isGuest = Boolean(role.isGuest)
   const isRoyal =
-    role.id === 'hoang-that' || initialProfile.role === 'hoang-that'
+    role.id === 'hoang-that' ||
+    role.id === 'hoang-de' ||
+    initialProfile.role === 'hoang-that' ||
+    initialProfile.role === 'hoang-de'
   const registryLabel = isRoyal ? 'Hoàng Tịch' : 'Hộ Tịch'
   const isEmperor =
     role.id === 'hoang-de' ||
     initialProfile.role === 'hoang-de' ||
-    (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('hoangde')) ||
-    (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('hoang-de')) ||
-    (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('admin')) ||
-    (initialProfile.rank_title && /thiên tử|hoàng đế|cửu ngũ/i.test(initialProfile.rank_title))
+    (initialProfile.role === 'hoang-that' &&
+      Boolean(initialProfile.rank_title) &&
+      /thiên tử|hoàng đế|cửu ngũ/i.test(initialProfile.rank_title))
   const roleDefaults =
     ROLE_DEFAULT_ENDOWMENTS[initialProfile.role || role.id] ||
     ROLE_DEFAULT_ENDOWMENTS['nguoi-dan']
@@ -375,7 +385,8 @@ export default function UserProfileView({ loggedInUser, onLogout }) {
           const fresh = profRows[0]
           const freshDefaults =
             ROLE_DEFAULT_ENDOWMENTS[fresh.role || role.id] || roleDefaults
-          const freshRegLabel = fresh.role === 'hoang-that' ? 'Hoàng Tịch' : 'Hộ Tịch'
+          const freshRegLabel =
+            fresh.role === 'hoang-that' || fresh.role === 'hoang-de' ? 'Hoàng Tịch' : 'Hộ Tịch'
           const freshOfficial = fresh.rank_title || freshDefaults.defaultOfficialTitle
           const freshRes = fresh.residence || freshDefaults.defaultResidence
 
@@ -392,10 +403,9 @@ export default function UserProfileView({ loggedInUser, onLogout }) {
           const freshIsEmperor =
             isEmperor ||
             fresh.role === 'hoang-de' ||
-            (fresh.username && String(fresh.username).toLowerCase().includes('hoangde')) ||
-            (fresh.username && String(fresh.username).toLowerCase().includes('hoang-de')) ||
-            (fresh.username && String(fresh.username).toLowerCase().includes('admin')) ||
-            (fresh.rank_title && /thiên tử|hoàng đế|cửu ngũ/i.test(fresh.rank_title))
+            (fresh.role === 'hoang-that' &&
+              Boolean(fresh.rank_title) &&
+              /thiên tử|hoàng đế|cửu ngũ/i.test(fresh.rank_title))
 
           if (!freshIsEmperor) {
             const offIdx = titlesList.findIndex((t) => t.id === 'init-official-title')
@@ -418,6 +428,19 @@ export default function UserProfileView({ loggedInUser, onLogout }) {
                 variant: 'board-1',
               }
             }
+          }
+
+          if (fresh.clan_id || initialProfile.clan_id) {
+            const cName = initialProfile.clan_name || fresh.clan_id
+            titlesList.push({
+              id: 'init-clan-title',
+              title: `Gia Tộc · ${cName} (${fresh.is_clan_head ? 'Gia Chủ' : 'Thành Viên'})`,
+              source: 'Gia Phả Thế Gia',
+              note: fresh.is_clan_head
+                ? 'Nắm giữ ấn tín Gia Chủ, có quyền điều phối & chi tiêu Tư Khố của gia tộc.'
+                : 'Thành viên chính thức trong gia tộc, có quyền đóng góp vào Tư Khố.',
+              variant: 'board-1',
+            })
           }
         }
 

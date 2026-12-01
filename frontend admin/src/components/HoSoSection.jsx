@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { apiRequest, setAdminAuthToken } from '../services/api'
 import './HoSoSection.css'
 
 /* 2 Thẻ Nhập Cư dành riêng cho trang Admin (Quản Trị Viên & Kiểm Duyệt Viên),
@@ -144,6 +145,7 @@ export default function HoSoSection({ onLoginSuccess }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loginError, setLoginError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const handleSelectRole = (role) => {
     setSelectedRoleForModal(role)
@@ -152,9 +154,9 @@ export default function HoSoSection({ onLoginSuccess }) {
     setLoginError('')
   }
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault()
-    if (!selectedRoleForModal) return
+    if (!selectedRoleForModal || submitting) return
 
     const cleanUser = username.trim()
     const cleanPass = password.trim()
@@ -164,41 +166,42 @@ export default function HoSoSection({ onLoginSuccess }) {
       return
     }
 
-    // Cho phép đăng nhập theo đúng thẻ đã chọn hoặc tự nhận diện nếu nhập tài khoản của thẻ kia
-    const matchedRole =
-      ADMIN_ROLES.find((r) => r.fixedUser.toLowerCase() === cleanUser.toLowerCase()) ||
-      (selectedRoleForModal.id === 'quan-tri-vien' &&
-      ['quản trị viên', 'quantrivien'].includes(cleanUser.toLowerCase())
-        ? selectedRoleForModal
-        : null) ||
-      (selectedRoleForModal.id === 'kiem-duyet-vien' &&
-      ['kiemduyetvien', 'kiểm duyệt viên'].includes(cleanUser.toLowerCase())
-        ? selectedRoleForModal
-        : null)
-
-    if (!matchedRole || matchedRole.id !== selectedRoleForModal.id) {
-      setLoginError(
-        `Thẻ "${selectedRoleForModal.title}" yêu cầu tên đăng nhập là "${selectedRoleForModal.fixedUser}".`
-      )
-      return
-    }
-
-    if (cleanPass !== selectedRoleForModal.fixedPass) {
-      setLoginError('Mật khẩu ấn tín không chính xác (Mật khẩu mặc định: 123456).')
-      return
-    }
-
-    const sessionUser = {
-      username: selectedRoleForModal.fixedUser,
-      roleId: selectedRoleForModal.id,
-      roleTitle: selectedRoleForModal.title,
-      roleOrder: selectedRoleForModal.order,
-      loginAt: new Date().toISOString(),
-    }
-
-    setSelectedRoleForModal(null)
+    setSubmitting(true)
     setLoginError('')
-    onLoginSuccess?.(sessionUser)
+    try {
+      const res = await apiRequest('POST', '/auth/login', {
+        username: cleanUser,
+        password: cleanPass,
+        role_id: selectedRoleForModal.id,
+      })
+
+      if (!res?.profile) {
+        setLoginError('Không thể xác thực tài khoản quản trị.')
+        setSubmitting(false)
+        return
+      }
+
+      if (res.token) {
+        setAdminAuthToken(res.token)
+      }
+
+      const sessionUser = {
+        username: res.profile.username || selectedRoleForModal.fixedUser,
+        roleId: res.profile.role || selectedRoleForModal.id,
+        roleTitle: selectedRoleForModal.title,
+        roleOrder: selectedRoleForModal.order,
+        token: res.token || '',
+        loginAt: new Date().toISOString(),
+      }
+
+      setSelectedRoleForModal(null)
+      setLoginError('')
+      onLoginSuccess?.(sessionUser)
+    } catch (err) {
+      setLoginError(err.message || 'Đăng nhập quản trị thất bại.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   // =========================================================

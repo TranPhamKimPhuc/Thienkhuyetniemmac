@@ -167,25 +167,42 @@ export const MAIN_NAV_TABS = [
 ]
 
 export default function BottomNav({ activeTab = 'trang-chu', onChangeTab, loggedInUser }) {
+  const prof = loggedInUser?.profile
   const isEmperor =
     loggedInUser?.role?.id === 'hoang-de' ||
-    loggedInUser?.profile?.role === 'hoang-de' ||
-    (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('hoangde')) ||
-    (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('hoang-de')) ||
-    (loggedInUser?.username && String(loggedInUser.username).toLowerCase().includes('admin')) ||
-    (loggedInUser?.profile?.rank_title && /thiên tử|hoàng đế|cửu ngũ/i.test(loggedInUser.profile.rank_title))
+    prof?.role === 'hoang-de' ||
+    (prof?.role === 'hoang-that' &&
+      Boolean(prof?.rank_title) &&
+      /thiên tử|hoàng đế|cửu ngũ/i.test(prof.rank_title))
+  const hasClan = Boolean(prof?.clan_id)
 
   const [rawMainId, rawSubId] = (activeTab || 'trang-chu').split(':')
   const baseTab =
     MAIN_NAV_TABS.find((t) => t.id === rawMainId) || MAIN_NAV_TABS[0]
+
+  let computedSubItems = baseTab.subItems ? [...baseTab.subItems] : undefined
+  if (baseTab.id === 'ngan-kho' && computedSubItems) {
+    // Giữ nguyên "Xu Thuế Đầu Tháng" cho tất cả (bao gồm Hoàng Đế: 5.000/tháng);
+    // thêm "Quỹ Thuế Dân" riêng cho Hoàng Đế và "Tư Khố Thế Gia" cho thành viên thuộc gia tộc
+    const nextSubs = [...computedSubItems]
+    if (isEmperor) {
+      nextSubs.splice(2, 0, { id: 'tax-vault', label: 'Quỹ Thuế Dân' })
+    }
+    if (hasClan) {
+      const insertIdx = nextSubs.findIndex((s) => s.id === 'history')
+      const clanSub = {
+        id: 'clan-treasury',
+        label: `Tư Khố · ${prof.clan_name || 'Thế Gia'}`,
+      }
+      if (insertIdx >= 0) nextSubs.splice(insertIdx, 0, clanSub)
+      else nextSubs.push(clanSub)
+    }
+    computedSubItems = nextSubs
+  }
+
   const currentMainTab = {
     ...baseTab,
-    subItems: baseTab.subItems?.map((sub) => {
-      if (baseTab.id === 'ngan-kho' && isEmperor && sub.id === 'tax') {
-        return { id: 'tax-vault', label: 'Rút Thuế Dân' }
-      }
-      return sub
-    }),
+    subItems: computedSubItems,
   }
   const currentSubId = rawSubId || currentMainTab.defaultSub
 

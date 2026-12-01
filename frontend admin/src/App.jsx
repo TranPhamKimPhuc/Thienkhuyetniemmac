@@ -7,6 +7,7 @@ import AccountGrantSection from './components/AccountGrantSection'
 import AnnouncementPostSection from './components/AnnouncementPostSection'
 import TreasuryManageSection from './components/TreasuryManageSection'
 import { recordAdminActivity, formatActivityDateTime } from './services/activityLog'
+import { getAdminAuthToken, setAdminAuthToken } from './services/api'
 import './App.css'
 
 const ADMIN_SESSION_KEY = 'hsqlq_admin_session'
@@ -14,7 +15,9 @@ const ADMIN_SESSION_KEY = 'hsqlq_admin_session'
 function readSavedSession() {
   try {
     const raw = sessionStorage.getItem(ADMIN_SESSION_KEY)
-    return raw ? JSON.parse(raw) : null
+    const token = getAdminAuthToken()
+    if (!raw || !token) return null
+    return JSON.parse(raw)
   } catch {
     return null
   }
@@ -65,6 +68,7 @@ function App() {
     } catch {
       // ignore
     }
+    setAdminAuthToken('')
     setCurrentAdmin(null)
   }
 

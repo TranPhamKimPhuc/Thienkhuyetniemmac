@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
+import { apiRequest } from '../services/api'
 import { supabaseFetch } from '../services/supabase'
 import { recordAdminActivity, formatActivityDateTime } from '../services/activityLog'
 import './AccountGrantSection.css'
 
-/* 5 Thân phận dành cho User theo Quy Chế Kinh Tế mới */
+/* Thân phận dành cho User theo Quy Chế Kinh Tế */
 export const USER_ROLE_OPTIONS = [
   {
     id: 'hoang-de',
-    label: '00 · Vua / Hoàng Đế (Khởi tạo: 50.000 lượng · Đất: 100 mẫu)',
+    label: '00 · Vua / Hoàng Đế (Khởi tạo: 50.000 · Tháng: 20.000 · Thuế: 5.000 · Đất: 100 mẫu)',
     defaultRank: 'Cửu Ngũ Chí Tôn · Thiên Tử',
     defaultResidence: 'Dưỡng Tâm Điện · Cung Cấm',
     initialSilver: 50000,
-    monthlySalary: 0,
-    taxAmount: 0,
+    monthlySalary: 20000,
+    taxAmount: 5000,
     landAcres: 100,
     weeklyLandYield: 1000,
     isEmperor: true,
@@ -180,19 +181,12 @@ export const TRIGGER_REASON_PRESETS = [
 export function isEmperorProfile(p) {
   if (!p) return false
   const role = String(p.role || '').toLowerCase()
-  const username = String(p.username || '').toLowerCase()
-  const displayName = String(p.display_name || '').toLowerCase()
-  const rank = String(p.rank_title || '').toLowerCase()
-  return (
-    role === 'hoang-de' ||
-    username === 'hoangde' ||
-    username.includes('hoang-de') ||
-    displayName.includes('hoàng đế') ||
-    displayName === 'hoangde' ||
-    rank.includes('thiên tử') ||
-    rank.includes('hoàng đế') ||
-    rank.includes('cửu ngũ')
-  )
+  if (role === 'hoang-de') return true
+  if (role === 'hoang-that') {
+    const rank = String(p.rank_title || '').toLowerCase()
+    if (/thiên tử|hoàng đế|cửu ngũ/.test(rank)) return true
+  }
+  return false
 }
 
 function getRoleLabel(roleId, profile = null) {
@@ -246,6 +240,9 @@ export default function AccountGrantSection({
 }) {
   // Danh sách tài khoản thành viên bên User
   const [userProfiles, setUserProfiles] = useState([])
+  // Danh sách Thế gia & Lịch sử đổi gia chủ
+  const [clans, setClans] = useState([])
+  const [clanHeadHistory, setClanHeadHistory] = useState([])
   // Danh sách đề xuất & vị trí trên 2 Bảng Phong Thần
   const [nominations, setNominations] = useState([])
   const [loading, setLoading] = useState(true)
@@ -255,11 +252,23 @@ export default function AccountGrantSection({
   const [regPassword, setRegPassword] = useState('123456')
   const [regDisplayName, setRegDisplayName] = useState('')
   const [regRole, setRegRole] = useState('hoang-that')
+  const [regClanId, setRegClanId] = useState('')
+  const [regIsClanHead, setRegIsClanHead] = useState(false)
+  const [regReplaceHead, setRegReplaceHead] = useState(false)
 
   const [regRankTitle, setRegRankTitle] = useState('')
   const [regResidence, setRegResidence] = useState('')
   const [regStatusMsg, setRegStatusMsg] = useState(null)
   const [submittingReg, setSubmittingReg] = useState(false)
+
+  // Quản lý Thế Gia & Đổi Gia Chủ
+  const [manageClanId, setManageClanId] = useState('')
+  const [manageNewHeadId, setManageNewHeadId] = useState('')
+  const [manageHeadNote, setManageHeadNote] = useState('')
+  const [assignProfileId, setAssignProfileId] = useState('')
+  const [assignClanId, setAssignClanId] = useState('')
+  const [clanStatusMsg, setClanStatusMsg] = useState(null)
+  const [submittingClan, setSubmittingClan] = useState(false)
 
   // Form Nhánh 2: Duyệt danh hiệu từ 2 Bảng Phong Thần (Mạng Xã Hội)
   const [selectedCatFilter, setSelectedCatFilter] = useState('all')
@@ -314,22 +323,33 @@ export default function AccountGrantSection({
   const loadData = async () => {
     setLoading(true)
     try {
-      const [profilesRes, nomsRes] = await Promise.all([
-        supabaseFetch('profiles', {
-          method: 'GET',
-          query: 'role=not.in.(quan-tri-vien,kiem-duyet-vien)&select=*&order=created_at.desc',
-        }),
+      const [profRes, clansRes, headHistRes, nomsRes] = await Promise.all([
+        apiRequest('GET', '/auth/profiles'),
+        apiRequest('GET', '/clans').catch(() => ({ clans: [] })),
+        apiRequest('GET', '/clans/head-history').catch(() => ({ history: [] })),
         supabaseFetch('phong_than_nominations', {
           method: 'GET',
           query: 'select=*&order=slot_order.asc,created_at.desc',
-        }),
+        }).catch(() => []),
       ])
 
-      const uList = Array.isArray(profilesRes) ? profilesRes : []
+      const uList = Array.isArray(profRes?.profiles) ? profRes.profiles : []
       setUserProfiles(uList)
       if (uList.length > 0 && !nomUsername) {
         setNomUsername(uList[0].username)
       }
+      if (uList.length > 0 && !assignProfileId) {
+        setAssignProfileId(uList[0].id)
+        setAssignClanId(uList[0].clan_id || '')
+      }
+
+      const cList = Array.isArray(clansRes?.clans) ? clansRes.clans : []
+      setClans(cList)
+      if (cList.length > 0 && !manageClanId) {
+        setManageClanId(cList[0].id)
+      }
+
+      setClanHeadHistory(Array.isArray(headHistRes?.history) ? headHistRes.history : [])
       setNominations(Array.isArray(nomsRes) ? nomsRes : [])
     } catch (err) {
       console.warn('[AccountGrantSection] Lỗi tải dữ liệu:', err.message)
@@ -340,6 +360,7 @@ export default function AccountGrantSection({
 
   useEffect(() => {
     loadData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // =========================================================
@@ -362,59 +383,45 @@ export default function AccountGrantSection({
     const roleMeta = USER_ROLE_OPTIONS.find((r) => r.id === regRole) || USER_ROLE_OPTIONS[0]
     const finalRank = regRankTitle.trim() || roleMeta.defaultRank
     const finalResidence = regResidence.trim() || roleMeta.defaultResidence
-    const finalInitialSilver = roleMeta.initialSilver ?? 0
 
     setSubmittingReg(true)
     setRegStatusMsg(null)
 
-    // Đảm bảo tuân thủ check constraint trong Supabase (hoang-that, quan-trieu-dinh, the-gia, nguoi-dan, khach-quan):
-    // Khi cấp tài khoản Vua/Hoàng Đế, lưu role là 'hoang-that' để hợp lệ constraint DB và nhận chuẩn 50.000 lượng & phẩm hàm Cửu Ngũ Chí Tôn
-    const roleToSave = regRole === 'hoang-de' ? 'hoang-that' : regRole
-
     try {
-      const created = await supabaseFetch('profiles', {
-        method: 'POST',
-        body: {
-          username: cleanUser,
-          password_hash: cleanPass,
-          display_name: cleanName,
-          role: roleToSave,
-          rank_title: finalRank,
-          residence: finalResidence,
-          silver_balance: finalInitialSilver,
-          gold_balance: 0,
-        },
+      const res = await apiRequest('POST', '/auth/profiles', {
+        username: cleanUser,
+        password: cleanPass,
+        display_name: cleanName,
+        role: regRole,
+        rank_title: finalRank,
+        residence: finalResidence,
+        clan_id: regRole === 'khach-quan' ? null : regClanId || null,
+        is_clan_head: regRole === 'khach-quan' || !regClanId ? false : regIsClanHead,
+        replace_existing_head: regReplaceHead,
       })
 
-      const newProfile = Array.isArray(created) ? created[0] : created
-      if (newProfile) {
-        setUserProfiles((prev) => [newProfile, ...prev])
-        if (!nomUsername) {
-          setNomUsername(newProfile.username)
-        }
+      if (res?.profile && !nomUsername) {
+        setNomUsername(res.profile.username)
       }
 
-      await recordAdminActivity({
-        user: currentAdmin,
-        actionType: 'Duyệt / Cấp tài khoản',
-        actionDetail: `Cấp tài khoản mới "${cleanUser}" (Danh xưng: ${cleanName}) thuộc thân phận "${getRoleLabel(regRole)}" · Phẩm hàm: ${finalRank}`,
-      })
       onActivityLogged?.()
+      await loadData()
 
       setRegUsername('')
       setRegDisplayName('')
       setRegRankTitle('')
       setRegResidence('')
+      setRegClanId('')
+      setRegIsClanHead(false)
+      setRegReplaceHead(false)
       setRegStatusMsg({
         type: 'success',
-        text: `Đã cấp tài khoản "${cleanUser}" (${getRoleLabel(regRole)}) thành công lên hệ thống Supabase!`,
+        text: `Đã cấp tài khoản "${cleanUser}" (${getRoleLabel(regRole)})${res?.profile?.clan_name ? ` thuộc ${res.profile.clan_name}${res.profile.is_clan_head ? ' [Gia Chủ]' : ''}` : ''} thành công!`,
       })
     } catch (err) {
       setRegStatusMsg({
         type: 'error',
-        text: err.message?.includes('duplicate')
-          ? `Tên đăng nhập "${cleanUser}" đã tồn tại trên hệ thống.`
-          : `Không thể tạo tài khoản: ${err.message}`,
+        text: err.message || 'Không thể tạo tài khoản',
       })
     } finally {
       setSubmittingReg(false)
@@ -424,20 +431,61 @@ export default function AccountGrantSection({
   const handleDeleteUserAccount = async (profile) => {
     if (!profile?.id) return
     try {
-      await supabaseFetch('profiles', {
-        method: 'DELETE',
-        query: `id=eq.${encodeURIComponent(profile.id)}`,
-      })
-      setUserProfiles((prev) => prev.filter((item) => item.id !== profile.id))
-
-      await recordAdminActivity({
-        user: currentAdmin,
-        actionType: 'Duyệt / Cấp tài khoản',
-        actionDetail: `Thu hồi ấn tín & xóa tài khoản "${profile.username}" (${profile.display_name || profile.username}) thuộc thân phận "${getRoleLabel(profile.role)}"`,
-      })
+      await apiRequest('DELETE', `/auth/profiles/${encodeURIComponent(profile.id)}`)
       onActivityLogged?.()
+      await loadData()
     } catch (err) {
       console.warn('[DeleteAccount]', err.message)
+      setRegStatusMsg({ type: 'error', text: err.message || 'Không thể thu hồi tài khoản' })
+    }
+  }
+
+  // Đổi Gia Chủ của một Thế Gia (ghi lịch sử đổi gia chủ)
+  const handleChangeClanHead = async (e) => {
+    e.preventDefault()
+    if (!manageClanId || !manageNewHeadId || submittingClan) return
+    setSubmittingClan(true)
+    setClanStatusMsg(null)
+    try {
+      await apiRequest('PUT', `/clans/${encodeURIComponent(manageClanId)}/head`, {
+        new_head_profile_id: manageNewHeadId,
+        note: manageHeadNote.trim(),
+      })
+      setManageHeadNote('')
+      setClanStatusMsg({
+        type: 'success',
+        text: 'Đã đổi Gia Chủ thành công và ghi nhận vào sổ Lịch Sử Đổi Gia Chủ!',
+      })
+      onActivityLogged?.()
+      await loadData()
+    } catch (err) {
+      setClanStatusMsg({ type: 'error', text: err.message || 'Không thể đổi gia chủ' })
+    } finally {
+      setSubmittingClan(false)
+    }
+  }
+
+  // Gán / Chuyển thế gia cho tài khoản thành viên đã có
+  const handleAssignMemberClan = async (e) => {
+    e.preventDefault()
+    if (!assignProfileId || submittingClan) return
+    setSubmittingClan(true)
+    setClanStatusMsg(null)
+    try {
+      await apiRequest('PUT', '/clans/assign-member', {
+        profile_id: assignProfileId,
+        clan_id: assignClanId || null,
+      })
+      setClanStatusMsg({
+        type: 'success',
+        text: 'Đã cập nhật gia tộc cho thành viên thành công!',
+      })
+      onActivityLogged?.()
+      await loadData()
+    } catch (err) {
+      setClanStatusMsg({ type: 'error', text: err.message || 'Không thể gán gia tộc' })
+    } finally {
+      setSubmittingClan(false)
     }
   }
 
@@ -733,10 +781,10 @@ export default function AccountGrantSection({
 
               <div className="accgrant-card-heading">
                 <span className="accgrant-card-kicker">
-                  Nhánh 01 · Sổ Bộ {regRole === 'hoang-that' ? 'Hoàng Tịch' : 'Hộ Tịch'}
+                  Nhánh 01 · Sổ Bộ {regRole === 'hoang-that' || regRole === 'hoang-de' ? 'Hoàng Tịch' : 'Hộ Tịch'}
                 </span>
                 <h2 className="accgrant-card-title">
-                  Lập Ấn Tín {regRole === 'hoang-that' ? 'Hoàng Tịch' : 'Hộ Tịch'} Cho Thành Viên
+                  Lập Ấn Tín {regRole === 'hoang-that' || regRole === 'hoang-de' ? 'Hoàng Tịch' : 'Hộ Tịch'} Cho Thành Viên
                 </h2>
               </div>
 
@@ -794,6 +842,83 @@ export default function AccountGrantSection({
                   />
                 </label>
 
+                <label className="accgrant-field">
+                  <span className="accgrant-label">Gia Tộc / Thế Gia</span>
+                  <div className="accgrant-select-wrap">
+                    <select
+                      className="accgrant-select"
+                      value={regClanId}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        setRegClanId(val)
+                        if (!val) {
+                          setRegIsClanHead(false)
+                          setRegReplaceHead(false)
+                        }
+                      }}
+                    >
+                      <option value="">Không thuộc thế gia (Dân thường / Quan triều đình ngoài thế gia)</option>
+                      {clans.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                          {c.is_royal ? ' (Hoàng Tộc)' : ''}
+                          {c.head_display_name ? ` — Gia chủ: ${c.head_display_name}` : ' — Chưa có Gia chủ'}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="accgrant-select-chevron" aria-hidden="true">▾</span>
+                  </div>
+                </label>
+
+                {regClanId && (() => {
+                  const chosenClan = clans.find((c) => c.id === regClanId)
+                  const hasExistingHead = Boolean(chosenClan?.head_profile_id)
+                  return (
+                    <div
+                      className="accgrant-field"
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        padding: '10px 14px',
+                        borderRadius: '8px',
+                        border: '1px solid rgba(180, 138, 68, 0.38)',
+                        background: 'rgba(139, 90, 43, 0.08)',
+                      }}
+                    >
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 600 }}>
+                        <input
+                          type="checkbox"
+                          checked={regIsClanHead}
+                          onChange={(e) => {
+                            setRegIsClanHead(e.target.checked)
+                            if (!e.target.checked) setRegReplaceHead(false)
+                          }}
+                        />
+                        <span>Đánh dấu làm Gia Chủ của {chosenClan?.name || 'thế gia'}</span>
+                      </label>
+                      {regIsClanHead && hasExistingHead && (
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.84rem', color: '#8a3e1c' }}>
+                          <input
+                            type="checkbox"
+                            checked={regReplaceHead}
+                            onChange={(e) => setRegReplaceHead(e.target.checked)}
+                          />
+                          <span>
+                            Thay thế Gia Chủ hiện tại ({chosenClan.head_display_name}) và ghi nhận vào lịch sử đổi gia chủ
+                          </span>
+                        </label>
+                      )}
+                      {!regIsClanHead && (
+                        <span style={{ fontSize: '0.8rem', opacity: 0.85 }}>
+                          Thành viên thường chỉ được nộp bạc vào Tư Khố gia tộc, không có quyền rút.
+                        </span>
+                      )}
+                    </div>
+                  )
+                })()}
+
                 {regRole !== 'hoang-de' ? (
                   <>
                     <label className="accgrant-field">
@@ -832,7 +957,7 @@ export default function AccountGrantSection({
                       lineHeight: '1.5',
                     }}
                   >
-                    <strong>✦ ĐẶC QUYỀN THIÊN TỬ (HOÀNG THƯỢNG):</strong> Bỏ 2 bảng chức danh sắc phong và dinh thự ban cấp của thần tử; tự động miễn đóng tô thuế định kỳ; cấp sẵn 50.000 lượng ngân khố và 100 mẫu điền sản hoàng gia.
+                    <strong>✦ THIÊN TỬ (HOÀNG THƯỢNG):</strong> Cấp sẵn 50.000 lượng ngân khố và 100 mẫu điền sản hoàng gia; nhận nguyệt bổng <strong>20.000 lượng/tháng</strong> và đóng tô thuế <strong>5.000 lượng/kỳ</strong> qua cùng luồng Quốc Khố. Có thể gán vào <strong>Vương Gia</strong> (hoàng tộc) nếu nhập vai kiêm thành viên Vương Gia.
                   </div>
                 )}
 
@@ -936,6 +1061,25 @@ export default function AccountGrantSection({
                             <span className="accgrant-role-badge">
                               {isEmperorProfile(u) ? 'Hoàng Đế' : u.role === 'hoang-that' ? 'Hoàng Tịch' : 'Hộ Tịch'} · {getRoleLabel(u.role, u)}
                             </span>
+                            <div style={{ marginTop: '6px', fontSize: '0.78rem' }}>
+                              {u.clan_name ? (
+                                <span
+                                  style={{
+                                    display: 'inline-block',
+                                    padding: '2px 8px',
+                                    borderRadius: '999px',
+                                    background: u.is_clan_head ? 'rgba(155, 34, 38, 0.16)' : 'rgba(180, 138, 68, 0.16)',
+                                    border: u.is_clan_head ? '1px solid rgba(155, 34, 38, 0.45)' : '1px solid rgba(180, 138, 68, 0.4)',
+                                    color: u.is_clan_head ? '#8b1e24' : '#6e4920',
+                                    fontWeight: u.is_clan_head ? 700 : 600,
+                                  }}
+                                >
+                                  {u.clan_name} {u.is_clan_head ? '★ Gia Chủ' : '· Thành viên'}
+                                </span>
+                              ) : (
+                                <span style={{ color: '#7a6550', opacity: 0.85 }}>Không thuộc thế gia</span>
+                              )}
+                            </div>
                           </td>
                           <td>
                             <div className="accgrant-member-meta">
@@ -961,6 +1105,287 @@ export default function AccountGrantSection({
                               Thu hồi
                             </button>
                           </td>
+                        </tr>
+                      )
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="accgrant-rod accgrant-rod--bottom" aria-hidden="true">
+              <span className="accgrant-rod-cap" />
+              <span className="accgrant-rod-bar" />
+              <span className="accgrant-rod-cap" />
+            </div>
+          </div>
+
+          {/* Quản lý Thế Gia, Đổi Gia Chủ & Lịch sử đổi gia chủ */}
+          <div className="accgrant-scroll-card">
+            <div className="accgrant-rod accgrant-rod--top" aria-hidden="true">
+              <span className="accgrant-rod-cap" />
+              <span className="accgrant-rod-bar" />
+              <span className="accgrant-rod-cap" />
+            </div>
+
+            <div className="accgrant-card-body">
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--tl" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--tr" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--bl" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--br" />
+
+              <div className="accgrant-card-heading">
+                <span className="accgrant-card-kicker">Nhánh 01B · Thế Gia &amp; Tư Khố Tộc Trưởng</span>
+                <h2 className="accgrant-card-title">
+                  Quản Lý Thế Gia, Đổi Gia Chủ &amp; Lịch Sử Bổ Nhiệm ({clans.length} Gia Tộc)
+                </h2>
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '10px',
+                  marginBottom: '18px',
+                }}
+              >
+                {clans.map((c) => (
+                  <div
+                    key={c.id}
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid rgba(180, 138, 68, 0.4)',
+                      background: 'rgba(255, 250, 240, 0.65)',
+                      fontSize: '0.84rem',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 700 }}>
+                      <span>{c.name}</span>
+                      {c.is_royal && (
+                        <span style={{ fontSize: '0.72rem', padding: '1px 6px', borderRadius: '999px', background: 'rgba(180, 120, 30, 0.18)', color: '#7a4b0b' }}>
+                          Hoàng tộc
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      Gia chủ:{' '}
+                      <strong>{c.head_display_name || 'Chưa bổ nhiệm'}</strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5c4631' }}>
+                      <span>Nhân khẩu: {c.member_count || 0}</span>
+                      <span>Tư khố: {Number(c.treasury_balance || 0).toLocaleString('vi-VN')} lượng</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {clanStatusMsg && (
+                <div
+                  className={`accgrant-alert ${
+                    clanStatusMsg.type === 'success'
+                      ? 'accgrant-alert--success'
+                      : 'accgrant-alert--error'
+                  }`}
+                  style={{ marginBottom: '14px' }}
+                >
+                  {clanStatusMsg.text}
+                </div>
+              )}
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                  gap: '16px',
+                  marginBottom: '20px',
+                }}
+              >
+                <form
+                  onSubmit={handleChangeClanHead}
+                  style={{
+                    padding: '14px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(180, 138, 68, 0.35)',
+                    background: 'rgba(139, 90, 43, 0.06)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                  }}
+                >
+                  <strong style={{ fontSize: '0.95rem' }}>1. Đổi Gia Chủ Thế Gia (Tối đa 1 người/gia)</strong>
+                  <label className="accgrant-field">
+                    <span className="accgrant-label">Chọn Thế Gia *</span>
+                    <div className="accgrant-select-wrap">
+                      <select
+                        className="accgrant-select"
+                        value={manageClanId}
+                        onChange={(e) => {
+                          const cid = e.target.value
+                          setManageClanId(cid)
+                          const firstMember = userProfiles.find((u) => u.clan_id === cid)
+                          setManageNewHeadId(firstMember ? firstMember.id : '')
+                        }}
+                        required
+                      >
+                        {clans.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name} (Hiện tại: {c.head_display_name || 'Chưa có'})
+                          </option>
+                        ))}
+                      </select>
+                      <span className="accgrant-select-chevron" aria-hidden="true">▾</span>
+                    </div>
+                  </label>
+                  <label className="accgrant-field">
+                    <span className="accgrant-label">Chọn Tân Gia Chủ (Phải thuộc gia tộc này) *</span>
+                    <div className="accgrant-select-wrap">
+                      <select
+                        className="accgrant-select"
+                        value={manageNewHeadId}
+                        onChange={(e) => setManageNewHeadId(e.target.value)}
+                        required
+                      >
+                        <option value="">-- Chọn thành viên trong gia tộc --</option>
+                        {userProfiles
+                          .filter((u) => u.clan_id === manageClanId)
+                          .map((u) => (
+                            <option key={u.id} value={u.id}>
+                              {u.display_name || u.username} ({u.username}){u.is_clan_head ? ' [Đang là Gia chủ]' : ''}
+                            </option>
+                          ))}
+                      </select>
+                      <span className="accgrant-select-chevron" aria-hidden="true">▾</span>
+                    </div>
+                  </label>
+                  <label className="accgrant-field">
+                    <span className="accgrant-label">Lý Do / Chỉ Dụ Đổi Gia Chủ</span>
+                    <input
+                      type="text"
+                      className="accgrant-input"
+                      placeholder="Ví dụ: Kế vị gia chủ đời mới..."
+                      value={manageHeadNote}
+                      onChange={(e) => setManageHeadNote(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    className="accgrant-submit-btn"
+                    disabled={submittingClan || !manageClanId || !manageNewHeadId}
+                  >
+                    {submittingClan ? 'Đang cập nhật...' : 'Xác Nhận Đổi Gia Chủ & Ghi Sổ'}
+                  </button>
+                </form>
+
+                <form
+                  onSubmit={handleAssignMemberClan}
+                  style={{
+                    padding: '14px',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(180, 138, 68, 0.35)',
+                    background: 'rgba(139, 90, 43, 0.06)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                  }}
+                >
+                  <strong style={{ fontSize: '0.95rem' }}>2. Gán / Chuyển Thế Gia Cho Tài Khoản Có Sẵn</strong>
+                  <label className="accgrant-field">
+                    <span className="accgrant-label">Chọn Tài Khoản Thành Viên *</span>
+                    <div className="accgrant-select-wrap">
+                      <select
+                        className="accgrant-select"
+                        value={assignProfileId}
+                        onChange={(e) => setAssignProfileId(e.target.value)}
+                        required
+                      >
+                        <option value="">-- Chọn tài khoản --</option>
+                        {userProfiles.map((u) => (
+                          <option key={u.id} value={u.id}>
+                            {u.display_name || u.username} ({u.username}) — {u.clan_name || 'Chưa thuộc gia'}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="accgrant-select-chevron" aria-hidden="true">▾</span>
+                    </div>
+                  </label>
+                  <label className="accgrant-field">
+                    <span className="accgrant-label">Gia Tộc Mới</span>
+                    <div className="accgrant-select-wrap">
+                      <select
+                        className="accgrant-select"
+                        value={assignClanId}
+                        onChange={(e) => setAssignClanId(e.target.value)}
+                      >
+                        <option value="">Không thuộc thế gia (Gỡ khỏi gia tộc)</option>
+                        {clans.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}{c.is_royal ? ' (Hoàng Tộc)' : ''}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="accgrant-select-chevron" aria-hidden="true">▾</span>
+                    </div>
+                  </label>
+                  <button
+                    type="submit"
+                    className="accgrant-submit-btn"
+                    disabled={submittingClan || !assignProfileId}
+                  >
+                    {submittingClan ? 'Đang lưu...' : 'Cập Nhật Gia Tộc Thành Viên'}
+                  </button>
+                </form>
+              </div>
+
+              <div className="accgrant-table-topbar">
+                <div>
+                  <span className="accgrant-card-kicker">Nhật Ký Tộc Trưởng</span>
+                  <h3 className="accgrant-card-title">
+                    Lịch Sử Đổi Gia Chủ ({clanHeadHistory.length})
+                  </h3>
+                </div>
+              </div>
+              <table className="accgrant-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: '140px' }}>Thời Gian</th>
+                    <th style={{ width: '140px' }}>Thế Gia</th>
+                    <th>Gia Chủ Cũ → Tân Gia Chủ</th>
+                    <th style={{ width: '160px' }}>Người Thực Hiện</th>
+                    <th>Ghi Chú</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {clanHeadHistory.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="accgrant-empty">
+                        Chưa có bản ghi đổi gia chủ nào.
+                      </td>
+                    </tr>
+                  ) : (
+                    clanHeadHistory.map((h) => {
+                      const { dateStr, timeStr } = formatActivityDateTime(h.created_at)
+                      return (
+                        <tr key={h.id} className="accgrant-row">
+                          <td>
+                            <span className="accgrant-time">{timeStr}</span>
+                            <span className="accgrant-date">{dateStr}</span>
+                          </td>
+                          <td>
+                            <strong>{h.clan_name || h.clan_id}</strong>
+                          </td>
+                          <td>
+                            <span>
+                              {h.previous_head_display_name || h.previous_head_username || 'Chưa có'}
+                            </span>
+                            {' → '}
+                            <strong>
+                              {h.new_head_display_name || h.new_head_username || 'Miễn nhiệm'}
+                            </strong>
+                          </td>
+                          <td>{h.changed_by_username || 'Quản Trị Viên'}</td>
+                          <td>{h.note || '—'}</td>
                         </tr>
                       )
                     })

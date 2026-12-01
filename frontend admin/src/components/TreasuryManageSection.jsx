@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabaseFetch } from '../services/supabase'
+import { apiRequest } from '../services/api'
 import { recordAdminActivity, formatActivityDateTime } from '../services/activityLog'
 import { USER_ROLE_OPTIONS } from './AccountGrantSection'
-import {
-  fetchTaxVaultBalance,
-  saveTaxVaultBalance,
-  fetchWithdrawalPetitions,
-  approveWithdrawalPetition,
-  rejectWithdrawalPetition,
-} from '../services/taxVault'
 import './TreasuryManageSection.css'
 
 /* Hoa văn góc cổ phong đồng bộ với toàn trang Quản Trị */
@@ -149,24 +143,12 @@ export function AncientItemArtwork({ iconId = 'ngoc-boi', imageUrl = '' }) {
 export function isEmperorProfile(p) {
   if (!p) return false
   const role = String(p.role || '').toLowerCase()
-  const username = String(p.username || '').toLowerCase()
-  const displayName = String(p.display_name || '').toLowerCase()
-  const rank = String(p.rank_title || '').toLowerCase()
-  return (
-    role === 'hoang-de' ||
-    username === 'hoangde' ||
-    username.includes('hoangde') ||
-    username.includes('hoang-de') ||
-    username.includes('vua') ||
-    displayName.includes('hoàng đế') ||
-    displayName.includes('hoàng thượng') ||
-    displayName === 'hoangde' ||
-    displayName.includes('hoangde') ||
-    displayName.includes('vua') ||
-    rank.includes('thiên tử') ||
-    rank.includes('hoàng đế') ||
-    rank.includes('cửu ngũ')
-  )
+  if (role === 'hoang-de') return true
+  if (role === 'hoang-that') {
+    const rank = String(p.rank_title || '').toLowerCase()
+    if (/thiên tử|hoàng đế|cửu ngũ/.test(rank)) return true
+  }
+  return false
 }
 
 function getRoleMeta(roleId, profile = null) {
@@ -176,8 +158,9 @@ function getRoleMeta(roleId, profile = null) {
         id: 'hoang-de',
         label: '00 · Vua / Hoàng Đế',
         initialSilver: 50000,
-        monthlySalary: 0,
-        taxAmount: 0,
+        monthlySalary: 20000,
+        officialBonus: 0,
+        taxAmount: 5000,
       }
     )
   }
@@ -187,6 +170,7 @@ function getRoleMeta(roleId, profile = null) {
       label: '04 · Dân Buôn / Dân Thường',
       initialSilver: 5000,
       monthlySalary: 2500,
+      officialBonus: 0,
       taxAmount: 300,
     }
   )
@@ -236,6 +220,16 @@ export default function TreasuryManageSection({
 }) {
   const [profiles, setProfiles] = useState([])
   const [userTreasuryLogs, setUserTreasuryLogs] = useState([])
+  const [officialTreasuryLogs, setOfficialTreasuryLogs] = useState([])
+  const [clans, setClans] = useState([])
+  const [clanTreasuryLogs, setClanTreasuryLogs] = useState([])
+  const [selectedClanFilter, setSelectedClanFilter] = useState('all')
+  const [serverTaxTotals, setServerTaxTotals] = useState({
+    actuallyCollectedTaxTotal: 0,
+    paidMembersCount: 0,
+    alreadyDepositedTaxTotal: 0,
+    pendingTaxToDeposit: 0,
+  })
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [feedbackMsg, setFeedbackMsg] = useState(null)
@@ -283,14 +277,25 @@ export default function TreasuryManageSection({
   // MỤC 03: NƠI CUNG CẤP TIỀN THEO THÁNG (CHỈ CẤP 1 LẦN · ẨN ĐI & ĐẾM NGƯỢC KỲ SAU)
   // =========================================================
   const getCurrentMonthKey = () => {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        year: 'numeric',
+        month: '2-digit',
+      }).formatToParts(new Date())
+      const year = parts.find((p) => p.type === 'year')?.value
+      const month = parts.find((p) => p.type === 'month')?.value
+      if (year && month) return `${year}-${month}`
+    } catch {}
     const d = new Date()
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
   }
 
   const getSecondsToNextMonth = () => {
-    const d = new Date()
-    const nextMonth = new Date(d.getFullYear(), d.getMonth() + 1, 1, 0, 0, 0)
-    return Math.max(0, Math.floor((nextMonth.getTime() - Date.now()) / 1000))
+    const vnOffsetMs = 7 * 60 * 60 * 1000
+    const nowVn = new Date(Date.now() + vnOffsetMs)
+    const nextMonthUtcMs = Date.UTC(nowVn.getUTCFullYear(), nowVn.getUTCMonth() + 1, 1, 0, 0, 0) - vnOffsetMs
+    return Math.max(0, Math.floor((nextMonthUtcMs - Date.now()) / 1000))
   }
 
   const [currentMonthKey, setCurrentMonthKey] = useState(getCurrentMonthKey)
@@ -329,61 +334,53 @@ export default function TreasuryManageSection({
   const loadTreasuryData = async () => {
     setLoading(true)
     try {
-      const [profRows, logRows, vaultBal, petitions] = await Promise.all([
-        supabaseFetch('profiles', {
-          method: 'GET',
-          query: 'role=not.in.(quan-tri-vien,kiem-duyet-vien)&select=*&order=silver_balance.desc',
-        }),
-        supabaseFetch('user_activity_logs', {
-          method: 'GET',
-          query: 'category=in.(trao-doi-tien-bac,mua-sam,luu-tru-su-dung)&select=*&order=created_at.desc&limit=100',
-        }).catch(() => []),
-        fetchTaxVaultBalance().catch(() => 0),
-        fetchWithdrawalPetitions().catch(() => []),
+      const [overview, clansRes, clanLogsRes] = await Promise.all([
+        apiRequest('GET', '/treasury/admin-overview'),
+        apiRequest('GET', '/clans').catch(() => ({ clans: [] })),
+        apiRequest('GET', '/clans/treasury-logs').catch(() => ({ logs: [] })),
       ])
 
-      setTaxVaultBalance(Number(vaultBal) || 0)
-      setWithdrawalPetitions(Array.isArray(petitions) ? petitions : [])
+      const curMonth = overview?.monthKey || getCurrentMonthKey()
+      if (overview?.monthKey && overview.monthKey !== currentMonthKey) {
+        setCurrentMonthKey(overview.monthKey)
+      }
 
-      const validProfiles = Array.isArray(profRows)
-        ? profRows.filter((p) => p.role !== 'khach-quan')
+      setTaxVaultBalance(Number(overview?.taxVaultBalance) || 0)
+      setWithdrawalPetitions(Array.isArray(overview?.withdrawalPetitions) ? overview.withdrawalPetitions : [])
+
+      const validProfiles = Array.isArray(overview?.profiles)
+        ? overview.profiles.filter((p) => p.role !== 'khach-quan')
         : []
       setProfiles(validProfiles)
 
       if (validProfiles.length > 0) {
-        if (!selectedUsername) setSelectedUsername(validProfiles[0].username)
-        if (!giftTargetUser) setGiftTargetUser(validProfiles[0].username)
+        if (!selectedUsername || !validProfiles.some((p) => p.username === selectedUsername)) {
+          setSelectedUsername(validProfiles[0].username)
+        }
+        if (!giftTargetUser || !validProfiles.some((p) => p.username === giftTargetUser)) {
+          setGiftTargetUser(validProfiles[0].username)
+        }
       }
 
-      setUserTreasuryLogs(Array.isArray(logRows) ? logRows : [])
-
-      // Đồng bộ hồ sơ đã cấp bổng lộc trong tháng hiện tại từ user_activity_logs trên Supabase
-      const curMonth = getCurrentMonthKey()
-      const dbGranted = {}
-      if (Array.isArray(logRows)) {
-        logRows.forEach((log) => {
-          if (
-            log.created_at &&
-            log.created_at.startsWith(curMonth) &&
-            log.action_detail &&
-            (log.action_detail.includes('[Cấp Tiền Theo Tháng]') ||
-              log.action_detail.includes('[Phát Bổng Lộc Tháng Toàn Triều]'))
-          ) {
-            if (log.action_detail.includes('[Phát Bổng Lộc Tháng Toàn Triều]')) {
-              dbGranted['__ALL__'] = true
-            } else if (log.username) {
-              dbGranted[log.username] = true
-            }
-          }
-        })
-      }
-      setMonthlyGrantRecord((prev) => {
-        const merged = { ...prev, ...dbGranted }
-        try {
-          localStorage.setItem(`admin_monthly_grants_${curMonth}`, JSON.stringify(merged))
-        } catch {}
-        return merged
+      setUserTreasuryLogs(Array.isArray(overview?.userTreasuryLogs) ? overview.userTreasuryLogs : [])
+      setOfficialTreasuryLogs(Array.isArray(overview?.treasuryLogs) ? overview.treasuryLogs : [])
+      setClans(Array.isArray(clansRes?.clans) ? clansRes.clans : [])
+      setClanTreasuryLogs(Array.isArray(clanLogsRes?.logs) ? clanLogsRes.logs : [])
+      setServerTaxTotals({
+        actuallyCollectedTaxTotal: Number(overview?.actuallyCollectedTaxTotal) || 0,
+        paidMembersCount: Number(overview?.paidMembersCount) || 0,
+        alreadyDepositedTaxTotal: Number(overview?.alreadyDepositedTaxTotal) || 0,
+        pendingTaxToDeposit: Number(overview?.pendingTaxToDeposit) || 0,
       })
+
+      const dbGranted = {}
+      validProfiles.forEach((p) => {
+        if (p.monthlyGranted) dbGranted[p.username] = true
+      })
+      setMonthlyGrantRecord(dbGranted)
+      try {
+        localStorage.setItem(`admin_monthly_grants_${curMonth}`, JSON.stringify(dbGranted))
+      } catch {}
     } catch (err) {
       console.warn('[TreasuryManageSection] Lỗi tải dữ liệu ngân khố:', err.message)
     } finally {
@@ -398,7 +395,7 @@ export default function TreasuryManageSection({
   // Tìm tài khoản đang chọn ở Mục 01
   const currentSelectedProfile = profiles.find((p) => p.username === selectedUsername) || profiles[0]
 
-  // Xử lý Mục 01-A: Chuyển tiền đến tài khoản hoặc Lấy tiền từ tài khoản đã có
+  // Xử lý Mục 01-A: Chuyển tiền đến tài khoản hoặc Lấy tiền từ tài khoản đã có (Transaction backend)
   const handleAdjustMemberMoney = async (e) => {
     e.preventDefault()
     if (!currentSelectedProfile || submitting) return
@@ -409,10 +406,8 @@ export default function TreasuryManageSection({
       return
     }
 
-    const field = 'silver_balance'
     const unitLabel = 'Ngân Lượng (Lượng bạc)'
-    const currentBal = Number(currentSelectedProfile[field]) || 0
-
+    const currentBal = Number(currentSelectedProfile.silver_balance) || 0
     if (adjustAction === 'take' && amountNum > currentBal) {
       setFeedbackMsg({
         type: 'error',
@@ -421,7 +416,6 @@ export default function TreasuryManageSection({
       return
     }
 
-    const nextBal = adjustAction === 'give' ? currentBal + amountNum : currentBal - amountNum
     const cleanReason =
       adjustReason.trim() ||
       (adjustAction === 'give' ? 'Đài Quản Trị ban cấp ngân lượng' : 'Đài Quản Trị thu hồi ngân lượng về Quốc Khố')
@@ -430,52 +424,21 @@ export default function TreasuryManageSection({
     setFeedbackMsg(null)
 
     try {
-      await supabaseFetch('profiles', {
-        method: 'PATCH',
-        query: `id=eq.${encodeURIComponent(currentSelectedProfile.id)}`,
-        body: { [field]: nextBal },
+      const res = await apiRequest('POST', '/treasury/admin-adjust', {
+        profile_id: currentSelectedProfile.id,
+        action: adjustAction,
+        amount: amountNum,
+        reason: cleanReason,
       })
 
-      setProfiles((prev) =>
-        prev.map((p) => (p.id === currentSelectedProfile.id ? { ...p, [field]: nextBal } : p))
-      )
-
+      const nextBal = Number(res?.newSilverBalance) || 0
       const actionVerb = adjustAction === 'give' ? 'Chuyển cấp' : 'Thu hồi'
-      const signStr = adjustAction === 'give' ? `+${amountNum}` : `-${amountNum}`
-
-      // Ghi nhận vào bảng lịch sử hoạt động Ngân Khố của User
-      const newLog = await supabaseFetch('user_activity_logs', {
-        method: 'POST',
-        body: {
-          username: currentSelectedProfile.username,
-          display_name: currentSelectedProfile.display_name || currentSelectedProfile.username,
-          role_id: currentSelectedProfile.role,
-          role_title: getShortRoleName(currentSelectedProfile.role),
-          category: 'trao-doi-tien-bac',
-          category_label: 'Trao đổi tiền bạc',
-          action_detail: `[Đài Quản Trị ${actionVerb}] ${actionVerb} ${amountNum.toLocaleString()} ${unitLabel} ${
-            adjustAction === 'give' ? 'vào' : 'từ'
-          } tài khoản "${currentSelectedProfile.display_name || currentSelectedProfile.username}". Châu phê: ${cleanReason}`,
-          amount_change: `${signStr} lượng bạc`,
-        },
-      }).catch(() => null)
-
-      if (newLog) {
-        const added = Array.isArray(newLog) ? newLog[0] : newLog
-        if (added) setUserTreasuryLogs((prev) => [added, ...prev])
-      }
-
-      await recordAdminActivity({
-        user: currentAdmin,
-        actionType: 'Duyệt tiền ngân khố',
-        actionDetail: `${actionVerb} ${amountNum.toLocaleString()} ${unitLabel} ${
-          adjustAction === 'give' ? 'cho' : 'từ'
-        } tài khoản "${currentSelectedProfile.username}" (Số dư mới: ${nextBal.toLocaleString()}). Lý do: ${cleanReason}`,
-      })
-      onActivityLogged?.()
 
       setAdjustAmount('')
       setAdjustReason('')
+      onActivityLogged?.()
+      await loadTreasuryData()
+
       setFeedbackMsg({
         type: 'success',
         text: `Đã ${actionVerb.toLowerCase()} thành công ${amountNum.toLocaleString()} ${unitLabel} ${
@@ -535,7 +498,7 @@ export default function TreasuryManageSection({
           username: recipientProf.username,
           display_name: recipientProf.display_name || recipientProf.username,
           role_id: recipientProf.role,
-          role_title: getShortRoleName(recipientProf.role),
+          role_title: getShortRoleName(recipientProf.role, recipientProf),
           category: 'luu-tru-su-dung',
           category_label: 'Lưu trữ & Sử dụng',
           action_detail: `${humanSummary} ||TUIDO||${JSON.stringify(bagPayload)}`,
@@ -587,148 +550,82 @@ export default function TreasuryManageSection({
     profiles.find((p) => String(p.username || '').toLowerCase().includes('hoangde')) ||
     profiles.find((p) => String(p.username || '').toLowerCase().includes('hoang-de'))
 
-  // Hoàng đế hoàn toàn không phải đóng thuế (Vua miễn thuế toàn triều).
-  // Các tài khoản quản trị và khách quan cũng không tính vào danh sách nộp thuế.
+  // Hoàng Đế cũng đi qua luồng thu thuế (định mức 5.000 lượng/kỳ) như các thần dân khác.
+  // Chỉ loại trừ tài khoản quản trị và khách quan.
   const taxPayingMembers = profiles.filter(
     (p) =>
-      !isEmperorProfile(p) &&
-      p.role !== 'hoang-de' &&
       p.role !== 'khach-quan' &&
       p.role !== 'quan-tri-vien' &&
       p.role !== 'kiem-duyet-vien'
   )
-  // Trạng thái nộp thuế thực tế của từng thành viên
-  const getMemberTaxStatus = (username, baseTax) => {
-    const curMonth = getCurrentMonthKey()
-    // 1. Tìm log nộp thuế của user trong tháng này
-    const paidLog = userTreasuryLogs.find(
-      (l) =>
-        l.username === username &&
-        l.created_at &&
-        l.created_at.startsWith(curMonth) &&
-        l.action_detail &&
-        /đóng.*xu thuế|đóng.*tô thuế|hoàn tất đóng.*thuế/i.test(l.action_detail)
-    )
 
-    if (paidLog) {
-      const isX2 = /hệ số x2|phạt/i.test(paidLog.action_detail)
-      const amtMatch = paidLog.action_detail.match(/(\d+[\d.,]*)\s*lượng/i)
-      let parsedAmt = baseTax
-      if (amtMatch) {
-        const cleanDigits = amtMatch[1].replace(/[.,]/g, '')
-        const num = parseInt(cleanDigits, 10)
-        if (!Number.isNaN(num) && num > 0) parsedAmt = num
+  // Trạng thái nộp thuế thực tế của từng thành viên (đồng bộ từ backend tax_records)
+  const getMemberTaxStatus = (member, baseTax) => {
+    if (member && member.taxStatus) {
+      const st = member.taxStatus
+      const mult = Number(st.multiplier) || 1
+      const effAmount = (Number(baseTax) || 0) * mult
+      if (st.isPaid) {
+        return {
+          isPaid: true,
+          paidAmount: Number(st.paidAmount) || effAmount,
+          multiplier: mult,
+          pillClass: 'treasury-tax-pill--paid',
+          label: mult > 1 ? `✓ Đã Đóng Phạt (x${mult})` : '✓ Đã Đóng Đủ',
+          subText: `${(Number(st.paidAmount) || effAmount).toLocaleString()} lượng${
+            st.paidAt
+              ? ` · ${new Date(st.paidAt).toLocaleDateString('vi-VN', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}`
+              : ''
+          }`,
+        }
       }
-      const amtStr = amtMatch ? `${amtMatch[1]} lượng` : `${parsedAmt.toLocaleString()} lượng`
       return {
-        isPaid: true,
-        paidAmount: parsedAmt,
-        pillClass: 'treasury-tax-pill--paid',
-        label: isX2 ? '✓ Đã Đóng Phạt (x2)' : '✓ Đã Đóng Đủ',
-        subText: `${amtStr ? amtStr + ' · ' : ''}${new Date(paidLog.created_at).toLocaleDateString('vi-VN', {
-          day: '2-digit',
-          month: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        })}`,
+        isPaid: false,
+        paidAmount: 0,
+        multiplier: mult,
+        pillClass: mult > 1 ? 'treasury-tax-pill--overdue' : 'treasury-tax-pill--unpaid',
+        label: mult > 1 ? `⚠️ Chưa Đóng (Phạt x${mult})` : '✕ Chưa Đóng',
+        subText:
+          mult > 1
+            ? `Định mức nộp phạt: ${effAmount.toLocaleString()} lượng`
+            : 'Kỳ sau tự x2 nếu trễ',
       }
     }
-
-    // 2. Nếu chưa đóng: kiểm tra xem có cảnh báo phạt trễ x2 không
-    const penaltyLog = userTreasuryLogs.find(
-      (l) =>
-        l.username === username &&
-        l.action_detail &&
-        /chế tài trễ|phạt x2|hệ số x2/i.test(l.action_detail)
-    )
-    const isPenalized = Boolean(penaltyLog)
 
     return {
       isPaid: false,
       paidAmount: 0,
-      pillClass: isPenalized ? 'treasury-tax-pill--overdue' : 'treasury-tax-pill--unpaid',
-      label: isPenalized ? '⚠️ Chưa Đóng (Phạt x2)' : '✕ Chưa Đóng',
-      subText: isPenalized
-        ? `Định mức nộp phạt: ${(baseTax * 2).toLocaleString()} lượng`
-        : 'Kỳ sau tự x2 nếu trễ',
+      multiplier: 1,
+      pillClass: 'treasury-tax-pill--unpaid',
+      label: '✕ Chưa Đóng',
+      subText: 'Kỳ sau tự x2 nếu trễ',
     }
   }
 
-  // Tổng xu thuế thực tế đã thu được từ các thần dân đã hoàn tất nộp thuế kỳ này
-  const actuallyCollectedTaxTotal = taxPayingMembers.reduce((sum, m) => {
-    const meta = getRoleMeta(m.role, m)
-    const stat = getMemberTaxStatus(m.username, meta.taxAmount)
-    return sum + (stat.isPaid ? (Number(stat.paidAmount) || Number(meta.taxAmount) || 0) : 0)
-  }, 0)
-
-  const paidMembersCount = taxPayingMembers.filter((m) => {
-    const meta = getRoleMeta(m.role, m)
-    return getMemberTaxStatus(m.username, meta.taxAmount).isPaid
-  }).length
-
-  // Tổng số xu thuế đã được bấm gửi vào Quỹ Thuế Dân trong kỳ này
-  const curMonthKey = getCurrentMonthKey()
-  const alreadyDepositedTaxTotal = userTreasuryLogs
-    .filter(
-      (l) =>
-        l.created_at &&
-        l.created_at.startsWith(curMonthKey) &&
-        l.action_detail &&
-        l.action_detail.includes('[Gửi Thuế Vào Quỹ Thuế Dân]')
-    )
-    .reduce((sum, l) => {
-      const match = l.action_detail.match(/(\d+[\d.,]*)\s*lượng/i)
-      if (match) {
-        const clean = match[1].replace(/[.,]/g, '')
-        const val = parseInt(clean, 10)
-        return sum + (!Number.isNaN(val) ? val : 0)
-      }
-      return sum
-    }, 0)
-
-  const pendingTaxToDeposit = Math.max(0, actuallyCollectedTaxTotal - alreadyDepositedTaxTotal)
+  const actuallyCollectedTaxTotal = Number(serverTaxTotals.actuallyCollectedTaxTotal) || 0
+  const paidMembersCount = Number(serverTaxTotals.paidMembersCount) || 0
+  const alreadyDepositedTaxTotal = Number(serverTaxTotals.alreadyDepositedTaxTotal) || 0
+  const pendingTaxToDeposit = Number(serverTaxTotals.pendingTaxToDeposit) || 0
 
   // Nút gửi toàn bộ xu thuế thực thu kỳ này vào Quỹ Thuế Dân Triều Đình
   const handleDepositAllCollectedTaxToVault = async () => {
-    const amountToDeposit = pendingTaxToDeposit > 0 ? pendingTaxToDeposit : actuallyCollectedTaxTotal
-    if (amountToDeposit <= 0 || submitting) return
+    if (pendingTaxToDeposit <= 0 || submitting) return
     setSubmitting(true)
     setFeedbackMsg(null)
 
     try {
-      const curVault = await fetchTaxVaultBalance()
-      const nextVault = curVault + amountToDeposit
-      await saveTaxVaultBalance(nextVault)
-      setTaxVaultBalance(nextVault)
-
-      // Ghi log vào user_activity_logs
-      await supabaseFetch('user_activity_logs', {
-        method: 'POST',
-        body: {
-          username: currentAdmin?.username || 'Đài Quản Trị',
-          display_name: currentAdmin?.name || 'Quản Trị Viên',
-          role_id: 'quan-tri-vien',
-          role_title: 'Hộ Bộ Quốc Khố',
-          category: 'trao-doi-tien-bac',
-          category_label: 'Trao đổi tiền bạc',
-          action_detail: `[Gửi Thuế Vào Quỹ Thuế Dân] Đã chuyển toàn bộ +${amountToDeposit.toLocaleString()} lượng xu thuế thu được kỳ này vào Quỹ Thuế Dân. Số dư Quỹ Thuế Dân mới: ${nextVault.toLocaleString()} lượng.`,
-          amount_change: `+${amountToDeposit.toLocaleString()} Lượng (Thuế Dân)`,
-        },
-      }).catch(() => null)
-
-      // Ghi log vào admin_activity_logs
-      await recordAdminActivity({
-        user: currentAdmin,
-        actionType: 'Duyệt tiền ngân khố',
-        actionDetail: `Chuyển toàn bộ +${amountToDeposit.toLocaleString()} lượng xu thuế kỳ này vào Quỹ Thuế Dân. Số dư mới: ${nextVault.toLocaleString()} lượng.`,
-      })
-
+      await apiRequest('POST', '/treasury/deposit-collected-tax')
       onActivityLogged?.()
       await loadTreasuryData()
 
       setFeedbackMsg({
         type: 'success',
-        text: `Đã gửi toàn bộ ${amountToDeposit.toLocaleString()} lượng xu thuế vào Quỹ Thuế Dân thành công! (Số dư Quỹ Thuế Dân hiện có: ${nextVault.toLocaleString()} lượng)`,
+        text: `Đã gửi toàn bộ ${pendingTaxToDeposit.toLocaleString()} lượng xu thuế vào Quỹ Thuế Dân thành công!`,
       })
     } catch (err) {
       setFeedbackMsg({ type: 'error', text: `Lỗi khi chuyển thuế vào Quỹ Thuế Dân: ${err.message}` })
@@ -743,41 +640,19 @@ export default function TreasuryManageSection({
 
   // Admin duyệt đơn rút tiền của Hoàng Đế
   const handleApproveWithdrawalPetition = async (petition) => {
-    let targetEmperor = emperorProfile
-    if (!targetEmperor && petition) {
-      try {
-        const parsed = JSON.parse(petition.content)
-        if (parsed.emperor_username) {
-          targetEmperor = profiles.find((p) => p.username === parsed.emperor_username)
-        }
-      } catch {}
-      if (!targetEmperor) {
-        targetEmperor = profiles.find(
-          (p) => p.username === petition.author_name || p.display_name === petition.author_name
-        )
-      }
-    }
-
-    if (!targetEmperor) {
-      setFeedbackMsg({
-        type: 'error',
-        text: 'Chưa có tài khoản Hoàng Đế (Vua) trên hệ thống để chuyển tiền vào!',
-      })
-      return
-    }
+    if (!petition?.id) return
     setProcessingPetitionId(petition.id)
     setFeedbackMsg(null)
     try {
-      const res = await approveWithdrawalPetition({
-        petition,
-        emperorProfile: targetEmperor,
-        adminUser: currentAdmin,
-      })
+      const res = await apiRequest(
+        'POST',
+        `/treasury/vault/petitions/${encodeURIComponent(petition.id)}/approve`
+      )
       onActivityLogged?.()
       await loadTreasuryData()
       setFeedbackMsg({
         type: 'success',
-        text: `Đã phê chuẩn đơn của Hoàng Đế: Chuyển thẳng +${res.grantedAmount.toLocaleString()} lượng vào tài khoản ${targetEmperor.display_name || targetEmperor.username}! (Số dư mới của Hoàng Đế: ${res.nextSilver.toLocaleString()} lượng)`,
+        text: `Đã phê chuẩn đơn của Hoàng Đế: Chuyển thẳng +${Number(res?.grantedAmount || 0).toLocaleString()} lượng vào tài khoản Hoàng Đế! (Số dư mới: ${Number(res?.nextSilver || 0).toLocaleString()} lượng)`,
       })
     } catch (err) {
       setFeedbackMsg({ type: 'error', text: `Lỗi phê chuẩn đơn: ${err.message}` })
@@ -788,18 +663,19 @@ export default function TreasuryManageSection({
 
   // Admin bác bỏ đơn rút tiền của Hoàng Đế (hoàn trả quỹ)
   const handleRejectWithdrawalPetition = async (petition) => {
+    if (!petition?.id) return
     setProcessingPetitionId(petition.id)
     setFeedbackMsg(null)
     try {
-      const res = await rejectWithdrawalPetition({
-        petition,
-        adminUser: currentAdmin,
-      })
+      const res = await apiRequest(
+        'POST',
+        `/treasury/vault/petitions/${encodeURIComponent(petition.id)}/reject`
+      )
       onActivityLogged?.()
       await loadTreasuryData()
       setFeedbackMsg({
         type: 'success',
-        text: `Đã bác bỏ đơn xin rút: Hoàn trả lại +${res.refundedAmount.toLocaleString()} lượng vào Quỹ Thuế Dân! (Số dư Quỹ Thuế Dân mới: ${res.nextVault.toLocaleString()} lượng)`,
+        text: `Đã bác bỏ đơn xin rút: Hoàn trả lại +${Number(res?.refundedAmount || 0).toLocaleString()} lượng vào Quỹ Thuế Dân! (Số dư Quỹ Thuế Dân mới: ${Number(res?.nextVault || 0).toLocaleString()} lượng)`,
       })
     } catch (err) {
       setFeedbackMsg({ type: 'error', text: `Lỗi bác bỏ đơn: ${err.message}` })
@@ -809,72 +685,38 @@ export default function TreasuryManageSection({
   }
 
   // =========================================================
-  // MỤC 04: NƠI CUNG CẤP TIỀN THEO THÁNG (PHÁT BỔNG LỘC THÁNG)
+  // MỤC 04: NƠI CUNG CẤP TIỀN THEO THÁNG (PHÁT BỔNG LỘC THÁNG — BAO GỒM HOÀNG ĐẾ 20.000)
   // =========================================================
   const getMemberMonthlyGrant = (profile) => {
-    if (isEmperorProfile(profile)) return 0
+    if (profile?.monthlyGrantAmount !== undefined) {
+      return Number(profile.monthlyGrantAmount) || 0
+    }
     const meta = getRoleMeta(profile.role, profile)
     const base = Number(meta.monthlySalary) || 0
     const officialBonus = Number(meta.officialBonus) || 0
     return base + officialBonus
   }
 
-  const isMemberGrantedThisMonth = (username) => {
-    return Boolean(monthlyGrantRecord[username]) || Boolean(monthlyGrantRecord['__ALL__'])
+  const isMemberGrantedThisMonth = (profile) => {
+    if (!profile) return false
+    return Boolean(profile.monthlyGranted) || Boolean(monthlyGrantRecord[profile.username])
   }
 
   const handleGrantMonthlyToSingle = async (profile) => {
     const grantAmount = getMemberMonthlyGrant(profile)
-    if (grantAmount <= 0 || submitting || isMemberGrantedThisMonth(profile.username)) return
+    if (grantAmount <= 0 || submitting || isMemberGrantedThisMonth(profile)) return
 
     setSubmitting(true)
     setFeedbackMsg(null)
 
-    const nextSilver = (Number(profile.silver_balance) || 0) + grantAmount
     try {
-      await supabaseFetch('profiles', {
-        method: 'PATCH',
-        query: `id=eq.${encodeURIComponent(profile.id)}`,
-        body: { silver_balance: nextSilver },
+      await apiRequest('POST', '/treasury/grant-monthly-salary', {
+        mode: 'single',
+        profile_id: profile.id,
       })
 
-      setProfiles((prev) =>
-        prev.map((p) => (p.id === profile.id ? { ...p, silver_balance: nextSilver } : p))
-      )
-
-      const updated = { ...monthlyGrantRecord, [profile.username]: Date.now() }
-      setMonthlyGrantRecord(updated)
-      try {
-        localStorage.setItem(`admin_monthly_grants_${currentMonthKey}`, JSON.stringify(updated))
-      } catch {}
-
-      const newLog = await supabaseFetch('user_activity_logs', {
-        method: 'POST',
-        body: {
-          username: profile.username,
-          display_name: profile.display_name || profile.username,
-          role_id: profile.role,
-          role_title: getShortRoleName(profile.role),
-          category: 'trao-doi-tien-bac',
-          category_label: 'Trao đổi tiền bạc',
-          action_detail: `[Cấp Tiền Theo Tháng] Đài Quản Trị phát bổng lộc tháng +${grantAmount.toLocaleString()} lượng cho "${
-            profile.display_name || profile.username
-          }" (${getShortRoleName(profile.role)})`,
-          amount_change: `+${grantAmount.toLocaleString()} Lượng`,
-        },
-      }).catch(() => null)
-
-      if (newLog) {
-        const added = Array.isArray(newLog) ? newLog[0] : newLog
-        if (added) setUserTreasuryLogs((prev) => [added, ...prev])
-      }
-
-      await recordAdminActivity({
-        user: currentAdmin,
-        actionType: 'Duyệt tiền ngân khố',
-        actionDetail: `Cung cấp tiền theo tháng +${grantAmount.toLocaleString()} lượng cho "${profile.username}" (${getShortRoleName(profile.role)}). Số dư mới: ${nextSilver.toLocaleString()} lượng.`,
-      })
       onActivityLogged?.()
+      await loadTreasuryData()
 
       setFeedbackMsg({
         type: 'success',
@@ -891,63 +733,24 @@ export default function TreasuryManageSection({
 
   const handleGrantMonthlyToAll = async () => {
     const eligible = profiles.filter(
-      (p) => getMemberMonthlyGrant(p) > 0 && !isMemberGrantedThisMonth(p.username)
+      (p) => getMemberMonthlyGrant(p) > 0 && !isMemberGrantedThisMonth(p)
     )
     if (eligible.length === 0 || submitting) return
 
     setSubmitting(true)
     setFeedbackMsg(null)
 
-    let totalGranted = 0
     try {
-      for (const member of eligible) {
-        const amount = getMemberMonthlyGrant(member)
-        const nextSilver = (Number(member.silver_balance) || 0) + amount
-        totalGranted += amount
+      const res = await apiRequest('POST', '/treasury/grant-monthly-salary', { mode: 'all' })
+      const count = Array.isArray(res?.grantedItems) ? res.grantedItems.length : eligible.length
+      const totalGranted = Number(res?.totalGranted) || 0
 
-        await supabaseFetch('profiles', {
-          method: 'PATCH',
-          query: `id=eq.${encodeURIComponent(member.id)}`,
-          body: { silver_balance: nextSilver },
-        })
-      }
-
-      const updated = { ...monthlyGrantRecord, '__ALL__': Date.now() }
-      profiles.forEach((p) => {
-        if (getMemberMonthlyGrant(p) > 0) {
-          updated[p.username] = Date.now()
-        }
-      })
-      setMonthlyGrantRecord(updated)
-      try {
-        localStorage.setItem(`admin_monthly_grants_${currentMonthKey}`, JSON.stringify(updated))
-      } catch {}
-
-      await supabaseFetch('user_activity_logs', {
-        method: 'POST',
-        body: {
-          username: 'Hộ Bộ Phát Lộc',
-          display_name: 'Toàn Thể Triều Thần & Bách Tính',
-          role_id: 'hoang-that',
-          role_title: 'Hộ Bộ Quốc Khố',
-          category: 'trao-doi-tien-bac',
-          category_label: 'Trao đổi tiền bạc',
-          action_detail: `[Phát Bổng Lộc Tháng Toàn Triều] Đài Quản Trị đã cấp tiền theo tháng đồng loạt cho ${eligible.length} tài khoản thành viên (Tổng ngân lượng phát ra: +${totalGranted.toLocaleString()} lượng)`,
-          amount_change: `+${totalGranted.toLocaleString()} Lượng`,
-        },
-      }).catch(() => null)
-
-      await recordAdminActivity({
-        user: currentAdmin,
-        actionType: 'Duyệt tiền ngân khố',
-        actionDetail: `Phát bổng lộc theo tháng đồng loạt cho ${eligible.length} tài khoản thành viên (Tổng cộng: +${totalGranted.toLocaleString()} lượng)`,
-      })
       onActivityLogged?.()
       await loadTreasuryData()
 
       setFeedbackMsg({
         type: 'success',
-        text: `Đã phát tiền theo tháng đồng loạt cho ${eligible.length} tài khoản thành viên (Tổng cộng: +${totalGranted.toLocaleString()} lượng)! Nút cấp phát đã được ẩn đi và đang đếm ngược tới kỳ kế tiếp.`,
+        text: `Đã phát tiền theo tháng đồng loạt cho ${count} tài khoản thành viên (Tổng cộng: +${totalGranted.toLocaleString()} lượng)! Nút cấp phát đã được ẩn đi và đang đếm ngược tới kỳ kế tiếp.`,
       })
     } catch (err) {
       setFeedbackMsg({ type: 'error', text: `Lỗi cấp tiền tháng đồng loạt: ${err.message}` })
@@ -1036,7 +839,7 @@ export default function TreasuryManageSection({
   const eligibleMembers = profiles.filter((p) => getMemberMonthlyGrant(p) > 0)
   const allEligibleGranted =
     eligibleMembers.length > 0 &&
-    eligibleMembers.every((p) => isMemberGrantedThisMonth(p.username))
+    eligibleMembers.every((p) => isMemberGrantedThisMonth(p))
 
   return (
     <div className="treasury-admin-section">
@@ -1197,7 +1000,7 @@ export default function TreasuryManageSection({
                 {currentSelectedProfile && (
                   <div className="treasury-preview-strip" style={{ gridColumn: '1 / -1' }}>
                     <span>
-                      Tài khoản: <strong>{currentSelectedProfile.display_name || currentSelectedProfile.username}</strong> ({getShortRoleName(currentSelectedProfile.role)})
+                      Tài khoản: <strong>{currentSelectedProfile.display_name || currentSelectedProfile.username}</strong> ({getShortRoleName(currentSelectedProfile.role, currentSelectedProfile)})
                     </span>
                     <span>
                       Số dư hiện tại:{' '}
@@ -1340,7 +1143,9 @@ export default function TreasuryManageSection({
                   <tbody>
                     {taxPayingMembers.map((m) => {
                       const meta = getRoleMeta(m.role, m)
-                      const taxStat = getMemberTaxStatus(m.username, meta.taxAmount)
+                      const baseTax = Number(m.baseTaxAmount ?? meta.taxAmount) || 0
+                      const taxStat = getMemberTaxStatus(m, baseTax)
+                      const dueAmount = baseTax * (taxStat.multiplier || 1)
                       return (
                         <tr key={m.id}>
                           <td><strong>@{m.username}</strong></td>
@@ -1349,8 +1154,13 @@ export default function TreasuryManageSection({
                           <td>{(Number(m.silver_balance) || 0).toLocaleString()} lượng</td>
                           <td>
                             <span className="treasury-highlight-gold">
-                              {(Number(meta.taxAmount) || 0).toLocaleString()} lượng
+                              {dueAmount.toLocaleString()} lượng
                             </span>
+                            {taxStat.multiplier > 1 && (
+                              <div style={{ fontSize: '11.5px', color: '#ff9ea8' }}>
+                                (Gốc {baseTax.toLocaleString()} × {taxStat.multiplier})
+                              </div>
+                            )}
                           </td>
                           <td>
                             <div className="treasury-tax-badge">
@@ -1613,6 +1423,9 @@ export default function TreasuryManageSection({
 
               <div className="treasury-steps-banner">
                 <div className="treasury-step-chip">
+                  <strong>Hoàng Đế:</strong> +20.000 lượng/tháng
+                </div>
+                <div className="treasury-step-chip">
                   <strong>Hoàng Thất:</strong> +10.000 lượng/tháng
                 </div>
                 <div className="treasury-step-chip">
@@ -1700,7 +1513,7 @@ export default function TreasuryManageSection({
                   <tbody>
                     {profiles.map((p) => {
                       const grantAmt = getMemberMonthlyGrant(p)
-                      const isGranted = isMemberGrantedThisMonth(p.username)
+                      const isGranted = isMemberGrantedThisMonth(p)
                       return (
                         <tr key={p.id}>
                           <td><strong>@{p.username}</strong></td>
@@ -1710,11 +1523,7 @@ export default function TreasuryManageSection({
                           </td>
                           <td>{(Number(p.silver_balance) || 0).toLocaleString()} lượng</td>
                           <td>
-                            {isEmperorProfile(p) ? (
-                              <span style={{ color: '#e5b2b8', fontSize: '12.5px' }}>Hưởng theo thuế dân (Mục 02)</span>
-                            ) : (
-                              <strong className="treasury-highlight-gold">+{grantAmt.toLocaleString()} lượng</strong>
-                            )}
+                            <strong className="treasury-highlight-gold">+{grantAmt.toLocaleString()} lượng</strong>
                           </td>
                           <td style={{ textAlign: 'right' }}>
                             {grantAmt > 0 && (
@@ -1789,7 +1598,7 @@ export default function TreasuryManageSection({
                     <div key={u.id || idx} className="treasury-top4-card">
                       <span className="treasury-top4-rank">{rankTitles[idx]}</span>
                       <h3 className="treasury-top4-name">{u.display_name || u.username}</h3>
-                      <span className="treasury-top4-role">@{u.username} · {getShortRoleName(u.role)}</span>
+                      <span className="treasury-top4-role">@{u.username} · {getShortRoleName(u.role, u)}</span>
                       <div className="treasury-top4-wealth">
                         <strong>{(Number(u.silver_balance) || 0).toLocaleString()} lượng bạc</strong>
                       </div>
@@ -1894,6 +1703,247 @@ export default function TreasuryManageSection({
                         )
                       })
                     )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="accgrant-rod accgrant-rod--bottom" aria-hidden="true">
+              <span className="accgrant-rod-cap" />
+              <span className="accgrant-rod-bar" />
+              <span className="accgrant-rod-cap" />
+            </div>
+          </div>
+
+          {/* KHỐI 4C: SỔ GIAO DỊCH QUỐC KHỐ CHÍNH THỨC (treasury_logs) */}
+          <div className="accgrant-scroll-card">
+            <div className="accgrant-rod accgrant-rod--top" aria-hidden="true">
+              <span className="accgrant-rod-cap" />
+              <span className="accgrant-rod-bar" />
+              <span className="accgrant-rod-cap" />
+            </div>
+
+            <div className="accgrant-card-body">
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--tl" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--tr" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--bl" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--br" />
+
+              <div className="accgrant-card-heading">
+                <span className="accgrant-card-kicker">Kiểm Toán Quốc Khố · Transaction Ledger</span>
+                <h2 className="accgrant-card-title">
+                  Sổ Giao Dịch Quốc Khố Chính Thức ({officialTreasuryLogs.length})
+                </h2>
+              </div>
+
+              <div className="treasury-table-wrap">
+                <table className="treasury-table">
+                  <thead>
+                    <tr>
+                      <th>Thời Gian</th>
+                      <th>Nhân Vật / Thân Phận</th>
+                      <th>Loại Giao Dịch</th>
+                      <th>Biến Động</th>
+                      <th>Số Dư Sau</th>
+                      <th>Ghi Chú</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {officialTreasuryLogs.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} style={{ textAlign: 'center', padding: '20px' }}>
+                          Chưa có bản ghi giao dịch Quốc Khố nào.
+                        </td>
+                      </tr>
+                    ) : (
+                      officialTreasuryLogs.map((tLog) => {
+                        const { fullStr } = formatActivityDateTime(tLog.created_at)
+                        const amtNum = Number(tLog.amount) || 0
+                        return (
+                          <tr key={tLog.id}>
+                            <td style={{ whiteSpace: 'nowrap', fontSize: '12.5px', color: '#e5b2b8' }}>{fullStr}</td>
+                            <td>
+                              <strong>@{tLog.actor_username}</strong>
+                              <div style={{ fontSize: '11.5px', color: '#cfa09a' }}>{tLog.actor_role}</div>
+                            </td>
+                            <td>{tLog.action_type}</td>
+                            <td style={{ whiteSpace: 'nowrap' }}>
+                              <strong style={{ color: amtNum >= 0 ? '#9fe5b0' : '#ff9ea8' }}>
+                                {amtNum >= 0 ? `+${amtNum.toLocaleString()}` : amtNum.toLocaleString()} lượng
+                              </strong>
+                            </td>
+                            <td style={{ whiteSpace: 'nowrap' }}>
+                              {(Number(tLog.balance_after) || 0).toLocaleString()} lượng
+                            </td>
+                            <td style={{ lineHeight: 1.5 }}>{tLog.note || '—'}</td>
+                          </tr>
+                        )
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="accgrant-rod accgrant-rod--bottom" aria-hidden="true">
+              <span className="accgrant-rod-cap" />
+              <span className="accgrant-rod-bar" />
+              <span className="accgrant-rod-cap" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================
+          MỤC 06: GIÁM SÁT TƯ KHỐ THẾ GIA (CHẾ ĐỘ CHỈ ĐỌC CHO ADMIN)
+          ========================================================= */}
+      {activeBranch === 'tu-kho-the-gia' && (
+        <div className="accgrant-content-stack">
+          <div className="accgrant-scroll-card">
+            <div className="accgrant-rod accgrant-rod--top" aria-hidden="true">
+              <span className="accgrant-rod-cap" />
+              <span className="accgrant-rod-bar" />
+              <span className="accgrant-rod-cap" />
+            </div>
+
+            <div className="accgrant-card-body">
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--tl" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--tr" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--bl" />
+              <AncientCornerOrnament className="accgrant-corner accgrant-corner--br" />
+
+              <div className="accgrant-card-heading">
+                <span className="accgrant-card-kicker">
+                  Mục 06 · Chỉ Đọc — Admin Kiểm Tra Tài Chính Gia Tộc
+                </span>
+                <h2 className="accgrant-card-title">
+                  Giám Sát Tư Khố Các Thế Gia ({clans.length} Gia Tộc · Chế Độ Chỉ Đọc)
+                </h2>
+              </div>
+
+              <div
+                style={{
+                  marginBottom: '16px',
+                  padding: '10px 14px',
+                  borderRadius: '8px',
+                  border: '1px solid #d4b47c',
+                  background: 'rgba(54, 82, 62, 0.35)',
+                  color: '#ffe6a3',
+                  fontSize: '0.86rem',
+                }}
+              >
+                <strong>✦ CHẾ ĐỘ CHỈ ĐỌC (READ-ONLY):</strong> Đài Quản Trị xem toàn bộ số dư và lịch sử giao dịch Tư khố của mọi gia tộc để kiểm tra đối soát; không có quyền nộp hay rút tiền khỏi Tư khố thay gia tộc.
+              </div>
+
+              <div className="treasury-tax-cards-grid" style={{ marginBottom: '20px' }}>
+                {clans.map((c) => (
+                  <div key={c.id} className="treasury-tax-stat-card">
+                    <span className="treasury-stat-kicker">
+                      {c.name} {c.is_royal ? '· Hoàng Tộc' : '· Thế Gia'}
+                    </span>
+                    <strong className="treasury-stat-number">
+                      {Number(c.treasury_balance || 0).toLocaleString()} lượng
+                    </strong>
+                    <span className="treasury-stat-note">
+                      Gia chủ: <strong>{c.head_display_name || 'Chưa bổ nhiệm'}</strong> · Thành viên: {c.member_count || 0}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap' }}>
+                <label className="accgrant-label" htmlFor="admin-clan-log-filter" style={{ margin: 0 }}>
+                  Lọc theo Thế Gia:
+                </label>
+                <div className="accgrant-select-wrap accgrant-select-wrap--compact">
+                  <select
+                    id="admin-clan-log-filter"
+                    className="accgrant-select"
+                    value={selectedClanFilter}
+                    onChange={(e) => setSelectedClanFilter(e.target.value)}
+                  >
+                    <option value="all">Tất cả {clans.length} thế gia</option>
+                    {clans.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({Number(c.treasury_balance || 0).toLocaleString()} lượng)
+                      </option>
+                    ))}
+                  </select>
+                  <span className="accgrant-select-chevron" aria-hidden="true">▾</span>
+                </div>
+              </div>
+
+              <div className="treasury-table-wrap">
+                <table className="treasury-table">
+                  <thead>
+                    <tr>
+                      <th>Thời Gian</th>
+                      <th>Thế Gia</th>
+                      <th>Người Thao Tác</th>
+                      <th>Hành Động &amp; Mục Đích Chi</th>
+                      <th>Đối Tượng Nhận</th>
+                      <th>Biến Động</th>
+                      <th>Số Dư Tư Khố Sau</th>
+                      <th>Ghi Chú</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(() => {
+                      const visibleClanLogs =
+                        selectedClanFilter === 'all'
+                          ? clanTreasuryLogs
+                          : clanTreasuryLogs.filter((l) => l.clan_id === selectedClanFilter)
+                      if (visibleClanLogs.length === 0) {
+                        return (
+                          <tr>
+                            <td colSpan={8} style={{ textAlign: 'center', padding: '20px' }}>
+                              Chưa có giao dịch Tư khố nào khớp bộ lọc.
+                            </td>
+                          </tr>
+                        )
+                      }
+                      return visibleClanLogs.map((log) => {
+                        const { fullStr } = formatActivityDateTime(log.created_at)
+                        const isDeposit = log.action_type === 'deposit'
+                        const amt = Number(log.amount) || 0
+                        const purposeText = isDeposit
+                          ? 'Nộp bạc vào Tư khố'
+                          : log.spend_purpose === 'tra_gia_no'
+                          ? 'Rút chi: Trả gia nô trong gia đình'
+                          : log.spend_purpose === 'cap_con_cai'
+                          ? 'Rút chi: Cấp cho con cái thế gia'
+                          : 'Rút chi Tư khố'
+                        return (
+                          <tr key={log.id}>
+                            <td style={{ whiteSpace: 'nowrap', fontSize: '12.5px', color: '#e5b2b8' }}>{fullStr}</td>
+                            <td><strong>{log.clan_name || log.clan_id}</strong></td>
+                            <td>
+                              <strong>{log.actor_display_name || log.actor_username}</strong>
+                              <div style={{ fontSize: '11.5px', color: '#cfa09a' }}>@{log.actor_username}</div>
+                            </td>
+                            <td>{purposeText}</td>
+                            <td>
+                              {log.target_username ? (
+                                <span>
+                                  {log.target_display_name || log.target_username} (@{log.target_username})
+                                </span>
+                              ) : (
+                                '—'
+                              )}
+                            </td>
+                            <td style={{ whiteSpace: 'nowrap' }}>
+                              <strong style={{ color: isDeposit ? '#9fe5b0' : '#ff9ea8' }}>
+                                {isDeposit ? `+${amt.toLocaleString()}` : `-${amt.toLocaleString()}`} lượng
+                              </strong>
+                            </td>
+                            <td style={{ whiteSpace: 'nowrap' }}>
+                              {(Number(log.balance_after) || 0).toLocaleString()} lượng
+                            </td>
+                            <td style={{ lineHeight: 1.5 }}>{log.note || '—'}</td>
+                          </tr>
+                        )
+                      })
+                    })()}
                   </tbody>
                 </table>
               </div>

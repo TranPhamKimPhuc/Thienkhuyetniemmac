@@ -222,15 +222,15 @@ export async function approveWithdrawalPetition({
       actor_role: 'quan-tri-vien',
       actor_title: 'Chưởng quản Quốc Khố',
       action_type: 'Duyệt tiền ngân khố',
-      action_detail: `Phê chuẩn đơn xin trích Thuế Dân (${amount.toLocaleString()} lượng) của Hoàng Đế (${emperorProfile.display_name || emperorProfile.username}). Tiền đã chuyển thẳng vào tài khoản Hoàng Đế (Số dư mới: ${nextSilver.toLocaleString()} lượng).`,
+      action_detail: `Phê chuẩn đơn xin trích Thuế Dân (${amount.toLocaleString()} lượng) của Hoàng Đế (${targetEmp.display_name || targetEmp.username}). Tiền đã chuyển thẳng vào tài khoản Hoàng Đế (Số dư mới: ${nextSilver.toLocaleString()} lượng).`,
     },
   }).catch(() => null)
 
   await supabaseFetch('user_activity_logs', {
     method: 'POST',
     body: {
-      username: emperorProfile.username,
-      display_name: emperorProfile.display_name || emperorProfile.username,
+      username: targetEmp.username,
+      display_name: targetEmp.display_name || targetEmp.username,
       role_id: 'hoang-de',
       role_title: 'Vua (Hoàng Đế)',
       category: 'trao-doi-tien-bac',
