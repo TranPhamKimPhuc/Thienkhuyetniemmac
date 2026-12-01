@@ -234,36 +234,40 @@
   /* TOP BAR */
   #top-bar {
     position: absolute;
-    top: 12px;
-    left: 14px;
-    right: 14px;
+    top: 16px;
+    left: 22px;
+    right: 22px;
     z-index: 10;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 6px 8px;
     pointer-events: none;
   }
   .top-left, .top-center, .top-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
     pointer-events: auto;
   }
   .nation-title-box {
     background: var(--panel-bg);
     border: 1.5px solid var(--panel-border);
-    padding: 6px 14px;
+    padding: 5px 11px;
     border-radius: 8px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     box-shadow: 0 6px 20px rgba(0,0,0,0.55);
     backdrop-filter: blur(10px);
     white-space: nowrap;
   }
   .nation-seal {
-    width: 32px;
-    height: 32px;
+    width: 26px;
+    height: 26px;
     background: #b82828;
     border: 1.5px solid #e06666;
     border-radius: 4px;
@@ -272,26 +276,29 @@
     justify-content: center;
     color: #fff;
     font-family: 'Noto Serif SC', serif;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 900;
     box-shadow: 0 2px 6px rgba(184, 40, 40, 0.5);
     flex-shrink: 0;
   }
   .nation-name {
     font-family: 'Noto Serif SC', serif;
-    font-size: clamp(14px, 1.3vw, 17px);
+    font-size: clamp(12.5px, 1.15vw, 15px);
     font-weight: 900;
     color: #fff1d6;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.03em;
     white-space: nowrap;
   }
   .nation-sub {
-    font-size: 10px;
+    font-size: 9.5px;
     color: var(--gold);
     display: block;
     margin-top: 1px;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     white-space: nowrap;
+  }
+  @media (max-width: 1360px) {
+    .nation-sub { display: none; }
   }
 
   /* Button groups */
@@ -301,7 +308,8 @@
     border-radius: 8px;
     padding: 3px;
     display: flex;
-    gap: 3px;
+    flex-wrap: wrap;
+    gap: 2px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     backdrop-filter: blur(10px);
   }
@@ -309,9 +317,9 @@
     background: transparent;
     border: none;
     color: var(--text-muted);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
-    padding: 5px 11px;
+    padding: 5px 9px;
     border-radius: 5px;
     cursor: pointer;
     transition: all 0.2s;
@@ -330,14 +338,14 @@
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
     color: var(--text-gold);
-    padding: 6px 12px;
+    padding: 5px 10px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     backdrop-filter: blur(10px);
     transition: all 0.2s;
@@ -3132,9 +3140,27 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+function syncTopHudOffsets() {
+  const topBar = document.getElementById('top-bar');
+  if (!topBar) return;
+  const nextTop = (topBar.offsetTop + topBar.offsetHeight + 8) + 'px';
+  const layerBtn = document.getElementById('layer-floating-btn');
+  const leftPanel = document.getElementById('left-panel');
+  const seasonNote = document.getElementById('season-note');
+  if (layerBtn) layerBtn.style.top = nextTop;
+  if (leftPanel) leftPanel.style.top = nextTop;
+  if (seasonNote) seasonNote.style.top = nextTop;
+}
+
 window.addEventListener('load', function() {
   initThreeScene();
   animate();
+  syncTopHudOffsets();
+  window.addEventListener('resize', syncTopHudOffsets);
+  const topBar = document.getElementById('top-bar');
+  if (topBar && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncTopHudOffsets).observe(topBar);
+  }
 });
 </script>
 </body>
