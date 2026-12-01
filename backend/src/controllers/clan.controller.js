@@ -49,11 +49,13 @@ async function fetchClanTreasuryPayload(clanId, actor) {
   const [clanRes, membersRes, logsRes, economyConfig] = await Promise.all([
     pgQuery(
       `SELECT c.*,
+              h.id AS head_profile_id,
               h.username AS head_username,
               h.display_name AS head_display_name
        FROM public.clans c
-       LEFT JOIN public.profiles h ON h.id = c.head_profile_id
-       WHERE c.id = $1 AND c.is_active = true`,
+       LEFT JOIN public.profiles h ON h.clan_id = c.id AND h.is_clan_head = true
+       WHERE c.id = $1 AND c.is_active = true
+       LIMIT 1`,
       [clanId]
     ),
     pgQuery(
@@ -591,8 +593,7 @@ async function changeClanHead(req, res) {
           req.user.username,
           req.user.role,
           req.user.rank_title || 'Quản Trị Viên',
-          `Đổi Gia Chủ ${clan.name}: ${
-            previousHead ? `@${previousHead.username} → ` : ''
+          `Đổi Gia Chủ ${clan.name}: ${previousHead ? `@${previousHead.username} → ` : ''
           }@${newHead.username} (${newHead.display_name || newHead.username})${note ? `. Ghi chú: ${note}` : ''}`,
         ]
       );
@@ -688,8 +689,7 @@ async function assignMemberClan(req, res) {
           req.user.username,
           req.user.role,
           req.user.rank_title || 'Quản Trị Viên',
-          `Cập nhật thế gia cho @${member.username}: ${member.old_clan_name || 'Không thuộc thế gia'} → ${
-            targetClan ? targetClan.name : 'Không thuộc thế gia'
+          `Cập nhật thế gia cho @${member.username}: ${member.old_clan_name || 'Không thuộc thế gia'} → ${targetClan ? targetClan.name : 'Không thuộc thế gia'
           }${note ? ` (${note})` : ''}`,
         ]
       );
@@ -716,9 +716,9 @@ async function listClanHeadHistory(req, res) {
   try {
     const resDb = clanId
       ? await pgQuery(
-          'SELECT * FROM public.clan_head_history WHERE clan_id = $1 ORDER BY created_at DESC LIMIT 200',
-          [clanId]
-        )
+        'SELECT * FROM public.clan_head_history WHERE clan_id = $1 ORDER BY created_at DESC LIMIT 200',
+        [clanId]
+      )
       : await pgQuery('SELECT * FROM public.clan_head_history ORDER BY created_at DESC LIMIT 200');
     return res.json({ history: resDb.rows || [] });
   } catch (err) {
@@ -734,21 +734,21 @@ async function listAllClanTreasuryLogs(req, res) {
   try {
     const resDb = clanId
       ? await pgQuery(
-          `SELECT l.*, c.name AS clan_name
+        `SELECT l.*, c.name AS clan_name
            FROM public.clan_treasury_logs l
            JOIN public.clans c ON c.id = l.clan_id
            WHERE l.clan_id = $1
            ORDER BY l.created_at DESC
            LIMIT 300`,
-          [clanId]
-        )
+        [clanId]
+      )
       : await pgQuery(
-          `SELECT l.*, c.name AS clan_name
+        `SELECT l.*, c.name AS clan_name
            FROM public.clan_treasury_logs l
            JOIN public.clans c ON c.id = l.clan_id
            ORDER BY l.created_at DESC
            LIMIT 300`
-        );
+      );
 
     return res.json({
       readOnly: true,

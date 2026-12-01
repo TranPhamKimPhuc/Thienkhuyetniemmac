@@ -881,13 +881,14 @@ export default function AccountGrantSection({
                         flexDirection: 'column',
                         justifyContent: 'center',
                         gap: '8px',
-                        padding: '10px 14px',
+                        padding: '12px 14px',
                         borderRadius: '8px',
-                        border: '1px solid rgba(180, 138, 68, 0.38)',
-                        background: 'rgba(139, 90, 43, 0.08)',
+                        border: '1px solid rgba(252, 226, 196, 0.35)',
+                        background: 'rgba(32, 12, 17, 0.72)',
+                        color: '#fffafa',
                       }}
                     >
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 600 }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 600, color: '#ffe6a3' }}>
                         <input
                           type="checkbox"
                           checked={regIsClanHead}
@@ -899,7 +900,7 @@ export default function AccountGrantSection({
                         <span>Đánh dấu làm Gia Chủ của {chosenClan?.name || 'thế gia'}</span>
                       </label>
                       {regIsClanHead && hasExistingHead && (
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.84rem', color: '#8a3e1c' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.84rem', color: '#ffcf99' }}>
                           <input
                             type="checkbox"
                             checked={regReplaceHead}
@@ -911,7 +912,7 @@ export default function AccountGrantSection({
                         </label>
                       )}
                       {!regIsClanHead && (
-                        <span style={{ fontSize: '0.8rem', opacity: 0.85 }}>
+                        <span style={{ fontSize: '0.8rem', color: '#e5b2b8' }}>
                           Thành viên thường chỉ được nộp bạc vào Tư Khố gia tộc, không có quyền rút.
                         </span>
                       )}
@@ -1066,18 +1067,18 @@ export default function AccountGrantSection({
                                 <span
                                   style={{
                                     display: 'inline-block',
-                                    padding: '2px 8px',
+                                    padding: '2px 9px',
                                     borderRadius: '999px',
-                                    background: u.is_clan_head ? 'rgba(155, 34, 38, 0.16)' : 'rgba(180, 138, 68, 0.16)',
-                                    border: u.is_clan_head ? '1px solid rgba(155, 34, 38, 0.45)' : '1px solid rgba(180, 138, 68, 0.4)',
-                                    color: u.is_clan_head ? '#8b1e24' : '#6e4920',
+                                    background: u.is_clan_head ? 'rgba(122, 34, 42, 0.72)' : 'rgba(42, 74, 54, 0.65)',
+                                    border: u.is_clan_head ? '1px solid rgba(255, 217, 145, 0.75)' : '1px solid rgba(164, 212, 180, 0.55)',
+                                    color: u.is_clan_head ? '#ffe6a3' : '#c9ffd9',
                                     fontWeight: u.is_clan_head ? 700 : 600,
                                   }}
                                 >
                                   {u.clan_name} {u.is_clan_head ? '★ Gia Chủ' : '· Thành viên'}
                                 </span>
                               ) : (
-                                <span style={{ color: '#7a6550', opacity: 0.85 }}>Không thuộc thế gia</span>
+                                <span style={{ color: '#cfa09a' }}>Không thuộc thế gia</span>
                               )}
                             </div>
                           </td>
@@ -1153,29 +1154,32 @@ export default function AccountGrantSection({
                   <div
                     key={c.id}
                     style={{
-                      padding: '10px 12px',
+                      padding: '12px 14px',
                       borderRadius: '8px',
-                      border: '1px solid rgba(180, 138, 68, 0.4)',
-                      background: 'rgba(255, 250, 240, 0.65)',
+                      border: '1px solid rgba(252, 226, 196, 0.35)',
+                      background: 'rgba(28, 11, 15, 0.78)',
+                      color: '#fffafa',
                       fontSize: '0.84rem',
-                      lineHeight: 1.5,
+                      lineHeight: 1.55,
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 700 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontWeight: 700, color: '#ffe6a3', marginBottom: '4px' }}>
                       <span>{c.name}</span>
                       {c.is_royal && (
-                        <span style={{ fontSize: '0.72rem', padding: '1px 6px', borderRadius: '999px', background: 'rgba(180, 120, 30, 0.18)', color: '#7a4b0b' }}>
+                        <span style={{ fontSize: '0.72rem', padding: '1px 7px', borderRadius: '999px', background: 'rgba(120, 68, 40, 0.72)', border: '1px solid rgba(255, 217, 145, 0.6)', color: '#ffe6a3' }}>
                           Hoàng tộc
                         </span>
                       )}
                     </div>
-                    <div>
+                    <div style={{ color: '#fbe3e6' }}>
                       Gia chủ:{' '}
-                      <strong>{c.head_display_name || 'Chưa bổ nhiệm'}</strong>
+                      <strong style={{ color: c.head_display_name ? '#c9ffd9' : '#cfa09a' }}>
+                        {c.head_display_name || 'Chưa bổ nhiệm'}
+                      </strong>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5c4631' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cfa09a', marginTop: '4px', fontSize: '0.8rem' }}>
                       <span>Nhân khẩu: {c.member_count || 0}</span>
-                      <span>Tư khố: {Number(c.treasury_balance || 0).toLocaleString('vi-VN')} lượng</span>
+                      <span style={{ color: '#ffe6a3', fontWeight: 600 }}>Tư khố: {Number(c.treasury_balance || 0).toLocaleString('vi-VN')} lượng</span>
                     </div>
                   </div>
                 ))}
@@ -1197,7 +1201,7 @@ export default function AccountGrantSection({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
                   gap: '16px',
                   marginBottom: '20px',
                 }}
@@ -1205,16 +1209,16 @@ export default function AccountGrantSection({
                 <form
                   onSubmit={handleChangeClanHead}
                   style={{
-                    padding: '14px',
+                    padding: '16px',
                     borderRadius: '8px',
-                    border: '1px solid rgba(180, 138, 68, 0.35)',
-                    background: 'rgba(139, 90, 43, 0.06)',
+                    border: '1px solid rgba(252, 226, 196, 0.32)',
+                    background: 'rgba(28, 11, 15, 0.68)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '10px',
                   }}
                 >
-                  <strong style={{ fontSize: '0.95rem' }}>1. Đổi Gia Chủ Thế Gia (Tối đa 1 người/gia)</strong>
+                  <strong style={{ fontSize: '0.95rem', color: '#ffe6a3' }}>1. Đổi Gia Chủ Thế Gia (Tối đa 1 người/gia)</strong>
                   <label className="accgrant-field">
                     <span className="accgrant-label">Chọn Thế Gia *</span>
                     <div className="accgrant-select-wrap">
@@ -1281,16 +1285,16 @@ export default function AccountGrantSection({
                 <form
                   onSubmit={handleAssignMemberClan}
                   style={{
-                    padding: '14px',
+                    padding: '16px',
                     borderRadius: '8px',
-                    border: '1px solid rgba(180, 138, 68, 0.35)',
-                    background: 'rgba(139, 90, 43, 0.06)',
+                    border: '1px solid rgba(252, 226, 196, 0.32)',
+                    background: 'rgba(28, 11, 15, 0.68)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: '10px',
                   }}
                 >
-                  <strong style={{ fontSize: '0.95rem' }}>2. Gán / Chuyển Thế Gia Cho Tài Khoản Có Sẵn</strong>
+                  <strong style={{ fontSize: '0.95rem', color: '#ffe6a3' }}>2. Gán / Chuyển Thế Gia Cho Tài Khoản Có Sẵn</strong>
                   <label className="accgrant-field">
                     <span className="accgrant-label">Chọn Tài Khoản Thành Viên *</span>
                     <div className="accgrant-select-wrap">
@@ -1346,52 +1350,54 @@ export default function AccountGrantSection({
                   </h3>
                 </div>
               </div>
-              <table className="accgrant-table">
-                <thead>
-                  <tr>
-                    <th style={{ width: '140px' }}>Thời Gian</th>
-                    <th style={{ width: '140px' }}>Thế Gia</th>
-                    <th>Gia Chủ Cũ → Tân Gia Chủ</th>
-                    <th style={{ width: '160px' }}>Người Thực Hiện</th>
-                    <th>Ghi Chú</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {clanHeadHistory.length === 0 ? (
+              <div style={{ overflowX: 'auto', width: '100%' }}>
+                <table className="accgrant-table">
+                  <thead>
                     <tr>
-                      <td colSpan={5} className="accgrant-empty">
-                        Chưa có bản ghi đổi gia chủ nào.
-                      </td>
+                      <th style={{ width: '140px' }}>Thời Gian</th>
+                      <th style={{ width: '140px' }}>Thế Gia</th>
+                      <th>Gia Chủ Cũ → Tân Gia Chủ</th>
+                      <th style={{ width: '160px' }}>Người Thực Hiện</th>
+                      <th>Ghi Chú</th>
                     </tr>
-                  ) : (
-                    clanHeadHistory.map((h) => {
-                      const { dateStr, timeStr } = formatActivityDateTime(h.created_at)
-                      return (
-                        <tr key={h.id} className="accgrant-row">
-                          <td>
-                            <span className="accgrant-time">{timeStr}</span>
-                            <span className="accgrant-date">{dateStr}</span>
-                          </td>
-                          <td>
-                            <strong>{h.clan_name || h.clan_id}</strong>
-                          </td>
-                          <td>
-                            <span>
-                              {h.previous_head_display_name || h.previous_head_username || 'Chưa có'}
-                            </span>
-                            {' → '}
-                            <strong>
-                              {h.new_head_display_name || h.new_head_username || 'Miễn nhiệm'}
-                            </strong>
-                          </td>
-                          <td>{h.changed_by_username || 'Quản Trị Viên'}</td>
-                          <td>{h.note || '—'}</td>
-                        </tr>
-                      )
-                    })
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {clanHeadHistory.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="accgrant-empty">
+                          Chưa có bản ghi đổi gia chủ nào.
+                        </td>
+                      </tr>
+                    ) : (
+                      clanHeadHistory.map((h) => {
+                        const { dateStr, timeStr } = formatActivityDateTime(h.created_at)
+                        return (
+                          <tr key={h.id} className="accgrant-row">
+                            <td>
+                              <span className="accgrant-time">{timeStr}</span>
+                              <span className="accgrant-date">{dateStr}</span>
+                            </td>
+                            <td>
+                              <strong>{h.clan_name || h.clan_id}</strong>
+                            </td>
+                            <td>
+                              <span>
+                                {h.previous_head_display_name || h.previous_head_username || 'Chưa có'}
+                              </span>
+                              {' → '}
+                              <strong>
+                                {h.new_head_display_name || h.new_head_username || 'Miễn nhiệm'}
+                              </strong>
+                            </td>
+                            <td>{h.changed_by_username || 'Quản Trị Viên'}</td>
+                            <td>{h.note || '—'}</td>
+                          </tr>
+                        )
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             <div className="accgrant-rod accgrant-rod--bottom" aria-hidden="true">

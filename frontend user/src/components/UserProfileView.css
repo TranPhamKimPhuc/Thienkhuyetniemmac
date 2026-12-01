@@ -978,6 +978,7 @@
   font-weight: 800;
   letter-spacing: 0.03em;
   line-height: 1.45;
+  overflow-wrap: anywhere;
   word-break: break-word;
 }
 
@@ -998,6 +999,8 @@
   font-size: 12.2px;
   line-height: 1.5;
   font-style: italic;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* =========================================================
@@ -1178,6 +1181,14 @@
 @media (max-width: 600px) {
   .uprof-dossier-board {
     padding: 4px 0 16px;
+  }
+
+  .uprof-panel-sub {
+    margin-left: 0;
+  }
+
+  .uprof-titles-list {
+    max-height: 340px;
   }
 
   .uprof-header-row {

@@ -1512,7 +1512,7 @@ export default function NganKhoSection({
           <div className="ngankho-vault-slot ngankho-vault-slot--tax" style={{ borderColor: '#ffe6a3' }}>
             <div className="ngankho-slot-top">
               <span className="ngankho-slot-badge" style={{ color: '#ffe6a3' }}>肆 · QUỸ THUẾ DÂN TRIỀU ĐÌNH</span>
-              <span className="ngankho-tax-status-pill ngankho-tax-status-pill--due" style={{ background: '#784428', color: '#ffe6a3' }}>
+              <span className="ngankho-tax-status-pill ngankho-tax-status-pill--due" style={{ background: '#784428', color: '#ffe6a3', borderColor: '#ffd9aa' }}>
                 ✦ ĐẶC QUYỀN VUA
               </span>
             </div>
@@ -1521,34 +1521,57 @@ export default function NganKhoSection({
                 {taxVaultBalance.toLocaleString()} Lượng
               </strong>
               <span className="ngankho-slot-desc">
-                Thuế dân tích lũy toàn cõi · Vào mục &quot;Quỹ Thuế Dân&quot; để làm đơn rút
+                Thuế dân tích lũy toàn cõi · Mở mục &quot;Quỹ Thuế Dân&quot; để làm đơn rút
               </span>
+            </div>
+            <div className="ngankho-slot-countdown-bar">
+              <span className="ngankho-countdown-icon">✦</span>
+              <span className="ngankho-countdown-label">Kho chung:</span>
+              <strong className="ngankho-countdown-val">Chờ tấu trình Hoàng Đế</strong>
             </div>
           </div>
         )}
 
         {/* MỤC TƯ KHỐ THẾ GIA (HIỂN THỊ KHI THÀNH VIÊN THUỘC GIA TỘC) */}
-        {clanTreasury?.hasClan && clanTreasury.clan && (
-          <div className="ngankho-vault-slot ngankho-vault-slot--clan">
-            <div className="ngankho-slot-top">
-              <span className="ngankho-slot-badge">
-                族 · TƯ KHỐ {clanTreasury.clan.name.toUpperCase()}
-              </span>
-              <span className={`ngankho-tax-status-pill ${clanTreasury.canWithdraw ? 'ngankho-tax-status-pill--due' : 'ngankho-tax-status-pill--empty'}`}>
-                {clanTreasury.canWithdraw ? '✦ GIA CHỦ' : 'THÀNH VIÊN'}
-              </span>
+        {clanTreasury?.hasClan && clanTreasury.clan && (() => {
+          const headMember = (clanTreasury.members || []).find((m) => m.is_clan_head)
+          const headLabel =
+            clanTreasury.clan.head_display_name ||
+            clanTreasury.clan.head_username ||
+            headMember?.display_name ||
+            headMember?.username ||
+            'Chưa chỉ định'
+          return (
+            <div className="ngankho-vault-slot ngankho-vault-slot--clan">
+              <div className="ngankho-slot-top">
+                <span className="ngankho-slot-badge">
+                  族 · TƯ KHỐ {clanTreasury.clan.name.toUpperCase()}
+                </span>
+                <span
+                  className={`ngankho-tax-status-pill ${
+                    clanTreasury.canWithdraw ? 'ngankho-tax-status-pill--paid' : 'ngankho-tax-status-pill--empty'
+                  }`}
+                >
+                  {clanTreasury.canWithdraw ? '✦ GIA CHỦ' : 'THÀNH VIÊN'}
+                </span>
+              </div>
+              <div className="ngankho-slot-main">
+                <strong className="ngankho-slot-val ngankho-slot-val--clan">
+                  {(Number(clanTreasury.clan.treasury_balance) || 0).toLocaleString()} Lượng
+                </strong>
+                <span className="ngankho-slot-desc">
+                  {clanTreasury.clan.is_royal ? 'Hoàng Tộc · ' : ''}
+                  Gia chủ: {headLabel}
+                </span>
+              </div>
+              <div className="ngankho-slot-countdown-bar">
+                <span className="ngankho-countdown-icon">族</span>
+                <span className="ngankho-countdown-label">Thao tác:</span>
+                <strong className="ngankho-countdown-val">Chọn mục Tư Khố</strong>
+              </div>
             </div>
-            <div className="ngankho-slot-main">
-              <strong className="ngankho-slot-val ngankho-slot-val--clan">
-                {(Number(clanTreasury.clan.treasury_balance) || 0).toLocaleString()} Lượng
-              </strong>
-              <span className="ngankho-slot-desc">
-                {clanTreasury.clan.is_royal ? 'Hoàng Tộc · ' : ''}
-                Gia chủ: {clanTreasury.clan.head_display_name || clanTreasury.clan.head_username || 'Chưa chỉ định'} · Mở mục &quot;Tư Khố&quot; bên trái để thao tác
-              </span>
-            </div>
-          </div>
-        )}
+          )
+        })()}
       </div>
 
       {landFeedback && (
@@ -1963,9 +1986,13 @@ export default function NganKhoSection({
                   <p className="ngankho-tax-dest-note" style={{ margin: 0 }}>
                     Gia chủ đương nhiệm:{' '}
                     <strong style={{ color: '#ffe6a3' }}>
-                      {clanTreasury.clan.head_display_name
-                        ? `${clanTreasury.clan.head_display_name} (@${clanTreasury.clan.head_username})`
-                        : 'Chưa chỉ định'}
+                      {(() => {
+                        const hm = (clanTreasury.members || []).find((m) => m.is_clan_head)
+                        const hName = clanTreasury.clan.head_display_name || hm?.display_name
+                        const hUser = clanTreasury.clan.head_username || hm?.username
+                        if (hName && hUser && hName !== hUser) return `${hName} (@${hUser})`
+                        return hName || hUser || 'Chưa chỉ định'
+                      })()}
                     </strong>{' '}
                     · Thành viên trong gia: <strong>{clanTreasury.members?.length || 0}</strong> · Quyền của bạn:{' '}
                     <strong style={{ color: clanTreasury.canWithdraw ? '#9fe5b0' : '#fce2c4' }}>

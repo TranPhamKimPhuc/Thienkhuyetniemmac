@@ -431,7 +431,18 @@ export default function UserProfileView({ loggedInUser, onLogout }) {
           }
 
           if (fresh.clan_id || initialProfile.clan_id) {
-            const cName = initialProfile.clan_name || fresh.clan_id
+            const CLAN_NAME_MAP = {
+              'minh-gia': 'Minh Gia',
+              'co-gia': 'Cố Gia',
+              'on-gia': 'Ôn Gia',
+              'lu-gia': 'Lữ Gia',
+              'pho-gia': 'Phó Gia',
+              'tran-gia': 'Trần Gia',
+              'luc-gia': 'Lục Gia',
+              'vuong-gia': 'Vương Gia',
+            }
+            const cId = fresh.clan_id || initialProfile.clan_id
+            const cName = CLAN_NAME_MAP[cId] || initialProfile.clan_name || cId
             titlesList.push({
               id: 'init-clan-title',
               title: `Gia Tộc · ${cName} (${fresh.is_clan_head ? 'Gia Chủ' : 'Thành Viên'})`,

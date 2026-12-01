@@ -1299,6 +1299,11 @@ begin
       raise exception 'HTTP_404:Không tìm thấy dữ liệu Tư khố của thế gia này.';
     end if;
 
+    select * into v_prev_head
+    from public.profiles
+    where clan_id = v_clan.id and is_clan_head = true
+    limit 1;
+
     return jsonb_build_object(
       'hasClan', true,
       'readOnly', false,
@@ -1309,7 +1314,10 @@ begin
         'name', v_clan.name,
         'is_royal', v_clan.is_royal,
         'treasury_balance', coalesce(v_clan.treasury_balance, 0),
-        'is_active', v_clan.is_active
+        'is_active', v_clan.is_active,
+        'head_profile_id', v_prev_head.id,
+        'head_username', coalesce(v_prev_head.username, ''),
+        'head_display_name', coalesce(v_prev_head.display_name, v_prev_head.username, '')
       ),
       'members', coalesce((
         select jsonb_agg(row_to_json(t)::jsonb)
