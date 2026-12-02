@@ -261,19 +261,6 @@ async function depositToClanTreasury(req, res) {
       );
 
       const effRole = getEffectiveRoleId(actor);
-      const roleRule = economyConfig.roleFinancialRules[effRole] || {};
-      await client.query(
-        `INSERT INTO public.user_activity_logs (username, display_name, role_id, role_title, category, category_label, action_detail, amount_change)
-         VALUES ($1, $2, $3, $4, 'trao-doi-tien-bac', 'Trao đổi tiền bạc', $5, $6)`,
-        [
-          actor.username,
-          actor.display_name || actor.username,
-          effRole,
-          roleRule.title || actor.role,
-          `[Tư Khố ${clan.name}] ${actor.display_name || actor.username} nộp +${amount.toLocaleString()} lượng vào Tư khố gia tộc (Số dư Tư khố: ${nextClanBalance.toLocaleString()} lượng)${note ? `. Ghi chú: ${note}` : ''}`,
-          `-${amount.toLocaleString()} Lượng`,
-        ]
-      );
 
       await client.query(
         `INSERT INTO public.treasury_logs (profile_id, actor_username, actor_role, action_type, amount, balance_after, month_key, note)
@@ -285,7 +272,7 @@ async function depositToClanTreasury(req, res) {
           -amount,
           nextActorSilver,
           monthKey,
-          `Nộp Tư khố ${clan.name}${note ? `: ${note}` : ''}`,
+          `Xuất ngân lượng${note ? `: ${note}` : ''}`,
         ]
       );
 
@@ -450,19 +437,6 @@ async function withdrawFromClanTreasury(req, res) {
       );
 
       const targetEffRole = getEffectiveRoleId(target);
-      const targetRule = economyConfig.roleFinancialRules[targetEffRole] || {};
-      await client.query(
-        `INSERT INTO public.user_activity_logs (username, display_name, role_id, role_title, category, category_label, action_detail, amount_change)
-         VALUES ($1, $2, $3, $4, 'trao-doi-tien-bac', 'Trao đổi tiền bạc', $5, $6)`,
-        [
-          target.username,
-          target.display_name || target.username,
-          targetEffRole,
-          targetRule.title || target.role,
-          `[Tư Khố ${clan.name} · ${validPurpose.label}] Gia chủ "${actor.display_name || actor.username}" chi +${amount.toLocaleString()} lượng cho "${target.display_name || target.username}" (@${target.username}). Số dư Tư khố còn: ${nextClanBalance.toLocaleString()} lượng${note ? `. Ghi chú: ${note}` : ''}`,
-          `+${amount.toLocaleString()} Lượng`,
-        ]
-      );
 
       await client.query(
         `INSERT INTO public.treasury_logs (profile_id, actor_username, actor_role, action_type, amount, balance_after, month_key, note)
@@ -474,7 +448,7 @@ async function withdrawFromClanTreasury(req, res) {
           amount,
           nextTargetSilver,
           monthKey,
-          `Nhận chi Tư khố ${clan.name} (${validPurpose.label}) từ @${actor.username}${note ? `: ${note}` : ''}`,
+          `Nhận từ @${actor.username}${note ? `: ${note}` : ''}`,
         ]
       );
 

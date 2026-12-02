@@ -1021,6 +1021,7 @@ begin
         from (
           select * from public.user_activity_logs
           where category in ('trao-doi-tien-bac', 'mua-sam', 'luu-tru-su-dung')
+            and coalesce(action_detail, '') not ilike '%tư khố%'
           order by created_at desc limit 120
         ) t
       ), '[]'::jsonb),
@@ -1383,21 +1384,10 @@ begin
     ) returning row_to_json(clan_treasury_logs.*)::jsonb into v_log_row;
 
     v_eff_role := public._hsqlq_eff_role(v_prof.role, v_prof.rank_title);
-    v_role_title := coalesce(v_cfg->'roleFinancialRules'->v_eff_role->>'title', v_prof.role);
-
-    insert into public.user_activity_logs (username, display_name, role_id, role_title, category, category_label, action_detail, amount_change)
-    values (
-      v_prof.username, coalesce(v_prof.display_name, v_prof.username), v_eff_role, v_role_title,
-      'trao-doi-tien-bac', 'Trao đổi tiền bạc',
-      format('[Tư Khố %s] %s nộp +%s lượng vào Tư khố gia tộc (Số dư Tư khố: %s lượng)%s',
-        v_clan.name, coalesce(v_prof.display_name, v_prof.username), v_amount, v_new_clan_bal,
-        case when v_note <> '' then '. Ghi chú: ' || v_note else '' end),
-      '-' || v_amount || ' Lượng'
-    );
 
     insert into public.treasury_logs (profile_id, actor_username, actor_role, action_type, amount, balance_after, month_key, note)
     values (v_prof.id, v_prof.username, v_eff_role, 'clan_deposit', -v_amount, v_new_bal, v_month_key,
-      format('Nộp Tư khố %s%s', v_clan.name, case when v_note <> '' then ': ' || v_note else '' end));
+      format('Xuất ngân lượng%s', case when v_note <> '' then ': ' || v_note else '' end));
 
     return jsonb_build_object('success', true, 'newSilverBalance', v_new_bal, 'newClanBalance', v_new_clan_bal, 'log', v_log_row);
   end if;
@@ -1477,22 +1467,10 @@ begin
     ) returning row_to_json(clan_treasury_logs.*)::jsonb into v_log_row;
 
     v_eff_role := public._hsqlq_eff_role(v_target.role, v_target.rank_title);
-    v_role_title := coalesce(v_cfg->'roleFinancialRules'->v_eff_role->>'title', v_target.role);
-
-    insert into public.user_activity_logs (username, display_name, role_id, role_title, category, category_label, action_detail, amount_change)
-    values (
-      v_target.username, coalesce(v_target.display_name, v_target.username), v_eff_role, v_role_title,
-      'trao-doi-tien-bac', 'Trao đổi tiền bạc',
-      format('[Tư Khố %s · %s] Gia chủ "%s" chi +%s lượng cho "%s" (@%s). Số dư Tư khố còn: %s lượng%s',
-        v_clan.name, v_purpose_label, coalesce(v_prof.display_name, v_prof.username),
-        v_amount, coalesce(v_target.display_name, v_target.username), v_target.username, v_new_clan_bal,
-        case when v_note <> '' then '. Ghi chú: ' || v_note else '' end),
-      '+' || v_amount || ' Lượng'
-    );
 
     insert into public.treasury_logs (profile_id, actor_username, actor_role, action_type, amount, balance_after, month_key, note)
     values (v_target.id, v_target.username, v_eff_role, 'clan_withdraw_receive', v_amount, v_new_target_bal, v_month_key,
-      format('Nhận chi Tư khố %s (%s) từ @%s%s', v_clan.name, v_purpose_label, v_prof.username,
+      format('Nhận từ @%s%s', v_prof.username,
         case when v_note <> '' then ': ' || v_note else '' end));
 
     return jsonb_build_object('success', true, 'newClanBalance', v_new_clan_bal, 'targetNewSilverBalance', v_new_target_bal, 'log', v_log_row);
@@ -1568,6 +1546,7 @@ begin
         from (
           select * from public.user_activity_logs
           where category in ('trao-doi-tien-bac', 'mua-sam', 'luu-tru-su-dung')
+            and coalesce(action_detail, '') not ilike '%tư khố%'
           order by created_at desc limit 120
         ) t
       ), '[]'::jsonb),

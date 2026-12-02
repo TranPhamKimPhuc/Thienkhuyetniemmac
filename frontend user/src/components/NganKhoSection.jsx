@@ -211,6 +211,54 @@ function parseLogBagPayload(rawDetail = '') {
   }
 }
 
+const TREASURY_ACTION_LABELS = {
+  transfer_out: 'Chuyển tiền đi',
+  transfer_in: 'Nhận tiền',
+  clan_withdraw_receive: 'Nhận tiền',
+  clan_deposit: 'Xuất ngân lượng',
+  pay_tax: 'Nộp tô thuế',
+  monthly_salary: 'Nhận bổng lộc',
+  land_yield: 'Thu hoa lợi điền sản',
+  market_buy: 'Mua sắm Chợ Điền',
+  night_market_out: 'Mua hàng Chợ Đêm',
+  night_market_in: 'Bán hàng Chợ Đêm',
+  admin_grant: 'Triều đình ban thưởng',
+  admin_deduct: 'Triều đình thu hồi',
+  tax_vault_deposit: 'Gửi Quỹ Thuế Dân',
+  vault_petition_hold: 'Tạm giữ Quỹ Thuế Dân',
+  vault_petition_approved: 'Giải ngân Quỹ Thuế Dân',
+  vault_petition_refund: 'Hoàn trả Quỹ Thuế Dân',
+}
+
+function formatTreasuryActionLabel(actionType = '') {
+  const key = String(actionType || '').trim()
+  return TREASURY_ACTION_LABELS[key] || key || 'Giao dịch'
+}
+
+function sanitizePublicTreasuryNote(tlog = {}) {
+  const note = String(tlog?.note || '').trim()
+  if (!note) return '—'
+
+  if (tlog.action_type === 'clan_withdraw_receive' || /nhận chi tư khố/i.test(note)) {
+    const matched = note.match(/từ\s+(@[^\s:]+)(?::\s*(.*))?$/i)
+    if (matched) {
+      return matched[2] ? `Nhận từ ${matched[1]}: ${matched[2]}` : `Nhận từ ${matched[1]}`
+    }
+    return 'Nhận ngân lượng'
+  }
+
+  if (tlog.action_type === 'clan_deposit' || /nộp tư khố/i.test(note)) {
+    const colonIdx = note.indexOf(':')
+    if (colonIdx !== -1) {
+      const extra = note.slice(colonIdx + 1).trim()
+      return extra ? `Xuất ngân lượng: ${extra}` : 'Xuất ngân lượng'
+    }
+    return 'Xuất ngân lượng'
+  }
+
+  return note
+}
+
 /* =========================================================
    QUY CHẾ KINH TẾ - I. THÂN PHẬN VÀ THU NHẬP
    ========================================================= */
@@ -2318,14 +2366,16 @@ export default function NganKhoSection({
                         Đang khai mở sổ bộ lịch sử ngân khố...
                       </td>
                     </tr>
-                  ) : treasuryHistoryLogs.length === 0 ? (
+                  ) : treasuryHistoryLogs.filter((log) => !/tư\s*khố/i.test(String(log.action_detail || ''))).length === 0 ? (
                     <tr>
                       <td colSpan={5} style={{ textAlign: 'center', padding: '18px' }}>
                         Chưa có giao dịch ngân khố nào được ghi nhận.
                       </td>
                     </tr>
                   ) : (
-                    treasuryHistoryLogs.map((log) => {
+                    treasuryHistoryLogs
+                      .filter((log) => !/tư\s*khố/i.test(String(log.action_detail || '')))
+                      .map((log) => {
                       const { cleanText } = parseLogBagPayload(log.action_detail)
                       const dateStr = log.created_at
                         ? new Date(log.created_at).toLocaleString('vi-VN')
@@ -2389,9 +2439,9 @@ export default function NganKhoSection({
                             {tlog.created_at ? new Date(tlog.created_at).toLocaleString('vi-VN') : '--'}
                           </td>
                           <td>
-                            <span className="ngankho-overdue-role">{tlog.action_type}</span>
+                            <span className="ngankho-overdue-role">{formatTreasuryActionLabel(tlog.action_type)}</span>
                           </td>
-                          <td style={{ lineHeight: 1.5 }}>{tlog.note || '—'}</td>
+                          <td style={{ lineHeight: 1.5 }}>{sanitizePublicTreasuryNote(tlog)}</td>
                           <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                             <strong style={{ color: amt >= 0 ? '#9fe5b0' : '#ffb8c0' }}>
                               {amt >= 0 ? `+${amt.toLocaleString()}` : amt.toLocaleString()} lượng

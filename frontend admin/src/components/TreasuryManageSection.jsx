@@ -5,6 +5,54 @@ import { recordAdminActivity, formatActivityDateTime } from '../services/activit
 import { USER_ROLE_OPTIONS } from './AccountGrantSection'
 import './TreasuryManageSection.css'
 
+const TREASURY_ACTION_LABELS = {
+  transfer_out: 'Chuyển tiền đi',
+  transfer_in: 'Nhận tiền',
+  clan_withdraw_receive: 'Nhận tiền',
+  clan_deposit: 'Xuất ngân lượng',
+  pay_tax: 'Nộp tô thuế',
+  monthly_salary: 'Nhận bổng lộc',
+  land_yield: 'Thu hoa lợi điền sản',
+  market_buy: 'Mua sắm Chợ Điền',
+  night_market_out: 'Mua hàng Chợ Đêm',
+  night_market_in: 'Bán hàng Chợ Đêm',
+  admin_grant: 'Triều đình ban thưởng',
+  admin_deduct: 'Triều đình thu hồi',
+  tax_vault_deposit: 'Gửi Quỹ Thuế Dân',
+  vault_petition_hold: 'Tạm giữ Quỹ Thuế Dân',
+  vault_petition_approved: 'Giải ngân Quỹ Thuế Dân',
+  vault_petition_refund: 'Hoàn trả Quỹ Thuế Dân',
+}
+
+function formatTreasuryActionLabel(actionType = '') {
+  const key = String(actionType || '').trim()
+  return TREASURY_ACTION_LABELS[key] || key || 'Giao dịch'
+}
+
+function sanitizePublicTreasuryNote(tlog = {}) {
+  const note = String(tlog?.note || '').trim()
+  if (!note) return '—'
+
+  if (tlog.action_type === 'clan_withdraw_receive' || /nhận chi tư khố/i.test(note)) {
+    const matched = note.match(/từ\s+(@[^\s:]+)(?::\s*(.*))?$/i)
+    if (matched) {
+      return matched[2] ? `Nhận từ ${matched[1]}: ${matched[2]}` : `Nhận từ ${matched[1]}`
+    }
+    return 'Nhận ngân lượng'
+  }
+
+  if (tlog.action_type === 'clan_deposit' || /nộp tư khố/i.test(note)) {
+    const colonIdx = note.indexOf(':')
+    if (colonIdx !== -1) {
+      const extra = note.slice(colonIdx + 1).trim()
+      return extra ? `Xuất ngân lượng: ${extra}` : 'Xuất ngân lượng'
+    }
+    return 'Xuất ngân lượng'
+  }
+
+  return note
+}
+
 /* Hoa văn góc cổ phong đồng bộ với toàn trang Quản Trị */
 function AncientCornerOrnament({ className }) {
   return (
@@ -1766,7 +1814,7 @@ export default function TreasuryManageSection({
                               <strong>@{tLog.actor_username}</strong>
                               <div style={{ fontSize: '11.5px', color: '#cfa09a' }}>{tLog.actor_role}</div>
                             </td>
-                            <td>{tLog.action_type}</td>
+                            <td>{formatTreasuryActionLabel(tLog.action_type)}</td>
                             <td style={{ whiteSpace: 'nowrap' }}>
                               <strong style={{ color: amtNum >= 0 ? '#9fe5b0' : '#ff9ea8' }}>
                                 {amtNum >= 0 ? `+${amtNum.toLocaleString()}` : amtNum.toLocaleString()} lượng
@@ -1775,7 +1823,7 @@ export default function TreasuryManageSection({
                             <td style={{ whiteSpace: 'nowrap' }}>
                               {(Number(tLog.balance_after) || 0).toLocaleString()} lượng
                             </td>
-                            <td style={{ lineHeight: 1.5 }}>{tLog.note || '—'}</td>
+                            <td style={{ lineHeight: 1.5 }}>{sanitizePublicTreasuryNote(tLog)}</td>
                           </tr>
                         )
                       })

@@ -176,6 +176,18 @@ test('Live Supabase PostgREST hsqlq_rpc gateway (Vercel static fallback) end-to-
     assert.equal(admClanLogs.ok, true);
     assert.equal(admClanLogs.data.readOnly, true);
     assert.ok(admClanLogs.data.logs.some((l) => l.note && l.note.includes(testTag)));
+
+    // Verify private clan treasury details are NOT leaked in personal treasuryLogs or public activityLogs
+    const slaveOverview = await callRpc('treasury.user_overview', slaveLogin.data.token, {});
+    assert.equal(slaveOverview.ok, true);
+    const leakedTreasuryNote = (slaveOverview.data.treasuryLogs || []).some((l) =>
+      /tư khố/i.test(String(l.note || ''))
+    );
+    const leakedActivity = (slaveOverview.data.activityLogs || []).some((l) =>
+      /tư khố/i.test(String(l.action_detail || ''))
+    );
+    assert.equal(leakedTreasuryNote, false, 'treasury_logs must not leak private clan treasury');
+    assert.equal(leakedActivity, false, 'public user_activity_logs must not leak private clan treasury');
   } finally {
     try {
       if (createdIds.length > 0) {
