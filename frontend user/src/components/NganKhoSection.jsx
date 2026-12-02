@@ -45,9 +45,19 @@ function formatHanVietCountdown(totalSecs) {
 }
 
 function getSecondsLeftInCurrentMonth() {
-  const now = new Date()
-  const nextMonthFirstDay = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0)
-  return Math.max(0, Math.floor((nextMonthFirstDay.getTime() - now.getTime()) / 1000))
+  const vnOffsetMs = 7 * 3600 * 1000
+  const vnNow = new Date(Date.now() + vnOffsetMs)
+  const nextMonthFirstDayMs =
+    Date.UTC(vnNow.getUTCFullYear(), vnNow.getUTCMonth() + 1, 1, 0, 0, 0, 0) - vnOffsetMs
+  return Math.max(0, Math.floor((nextMonthFirstDayMs - Date.now()) / 1000))
+}
+
+function getSecondsLeftInTaxOpenWindow(openDays = 14) {
+  const vnOffsetMs = 7 * 3600 * 1000
+  const vnNow = new Date(Date.now() + vnOffsetMs)
+  const windowEndMs =
+    Date.UTC(vnNow.getUTCFullYear(), vnNow.getUTCMonth(), openDays + 1, 0, 0, 0, 0) - vnOffsetMs
+  return Math.max(0, Math.floor((windowEndMs - Date.now()) / 1000))
 }
 
 /* Hoa văn góc khung cổ phong đồng bộ với Hồ Sơ & Phong Thần */
@@ -440,9 +450,14 @@ export default function NganKhoSection({
 
   // Kỳ đầu tháng hiện tại (YYYY-MM theo múi giờ chuẩn Asia/Ho_Chi_Minh)
   const tz = activePenaltyRules.timezone || DEFAULT_TIMEZONE
+  const taxOpenDays = Number(activePenaltyRules.taxOpenDays) || 14
   const currentMonthKey = getMonthKeyInTimezone(tz)
-  const isFirstDayOfMonth = getDayInTimezone(tz) === 1
+  const currentDayInTz = getDayInTimezone(tz)
+  const isInTaxOpenWindow = currentDayInTz >= 1 && currentDayInTz <= taxOpenDays
   const [monthSecondsLeft, setMonthSecondsLeft] = useState(() => getSecondsLeftInCurrentMonth())
+  const [taxOpenSecondsLeft, setTaxOpenSecondsLeft] = useState(() =>
+    getSecondsLeftInTaxOpenWindow(taxOpenDays)
+  )
 
   // Trạng thái Xu Thuế đầu tháng đồng bộ từ DB (tax_records)
   const [taxRecord, setTaxRecord] = useState({
@@ -461,9 +476,9 @@ export default function NganKhoSection({
   const isTaxAlreadyPaidThisMonth =
     taxRecord.status === 'paid' && (taxRecord.monthKey || taxRecord.paidMonthKey) === currentMonthKey
 
-  const isTaxTimeExpired = monthSecondsLeft <= 0 || isFirstDayOfMonth
+  // Sổ tô thuế mở trong 2 tuần đầu mỗi tháng (ngày 01 - 14) hoặc khi còn nợ thuế kỳ trước
   const isTaxBoardVisible =
-    !isTaxAlreadyPaidThisMonth && (isTaxTimeExpired || taxRecord.isOverdue)
+    !isTaxAlreadyPaidThisMonth && (isInTaxOpenWindow || taxRecord.isOverdue)
   const [taxFeedback, setTaxFeedback] = useState(null)
   const [monthlySalaryGrant, setMonthlySalaryGrant] = useState({ granted: false, amount: 0 })
 
@@ -763,12 +778,13 @@ export default function NganKhoSection({
         return prev - 1
       })
 
-      setMonthSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1))
+      setMonthSecondsLeft(getSecondsLeftInCurrentMonth())
+      setTaxOpenSecondsLeft(getSecondsLeftInTaxOpenWindow(taxOpenDays))
     }, 1000)
 
     return () => clearInterval(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRegistered, loggedInUser?.username, finRule.weeklyLandYield])
+  }, [isRegistered, loggedInUser?.username, finRule.weeklyLandYield, taxOpenDays])
 
   // Nộp Xu Thuế đầu mỗi tháng (Áp dụng thống nhất cho TẤT CẢ thân phận bao gồm Hoàng Đế)
   const handlePayTax = async () => {
@@ -1293,7 +1309,7 @@ export default function NganKhoSection({
                     <strong>03 · MINH BẠCH VÀ CHỊU SỰ GIÁM SÁT:</strong> Mọi lệnh chuyển tiền, quy đổi kim ngân hoặc nộp thuế đầu tháng đều được lưu vết vào Bảng Kê Khai Lịch Sử Ngân Khố.
                   </li>
                   <li>
-                    <strong>04 · THIẾT LUẬT XU THUẾ ĐẦU THÁNG (PHẠT X2, X3):</strong> Xu thuế nộp vào đầu mỗi tháng. Nếu nộp trễ hoặc thiếu, tháng sau thuế tự động <em>nhân đôi (x2)</em>, trễ lần ba sẽ <em>nhân ba (x3)</em> và báo thẳng lên Admin.
+                    <strong>04 · THIẾT LUẬT XU THUẾ ĐẦU THÁNG (MỞ 2 TUẦN · PHẠT X2, X3):</strong> Sổ tô thuế khai mở trong 2 tuần đầu mỗi tháng (ngày 01 – {String(taxOpenDays).padStart(2, '0')}). Nếu nộp trễ hoặc thiếu, tháng sau thuế tự động <em>nhân đôi (x2)</em>, trễ lần ba sẽ <em>nhân ba (x3)</em> và báo thẳng lên Admin.
                   </li>
                 </ul>
               </div>
@@ -1467,13 +1483,15 @@ export default function NganKhoSection({
                   {currentDueTax.toLocaleString()} Lượng
                 </strong>
                 <span className="ngankho-slot-desc">
-                  Định ngạch sơ nguyệt · Hệ số x{taxMultiplier}
+                  Mở trong 2 tuần (ngày 01–{String(taxOpenDays).padStart(2, '0')}) · Hệ số x{taxMultiplier}
                 </span>
               </div>
               <div className="ngankho-slot-countdown-bar ngankho-slot-countdown-bar--due">
                 <span className="ngankho-countdown-icon">◷</span>
-                <span className="ngankho-countdown-label">Hạn nộp tô thuế còn:</span>
-                <strong className="ngankho-countdown-val">{formatHanVietCountdown(monthSecondsLeft)}</strong>
+                <span className="ngankho-countdown-label">Hạn nộp (2 tuần) còn:</span>
+                <strong className="ngankho-countdown-val">
+                  {formatHanVietCountdown(isInTaxOpenWindow ? taxOpenSecondsLeft : monthSecondsLeft)}
+                </strong>
               </div>
             </>
           ) : isTaxAlreadyPaidThisMonth ? (
@@ -1495,7 +1513,7 @@ export default function NganKhoSection({
               <div className="ngankho-slot-main">
                 <strong className="ngankho-slot-val ngankho-slot-val--empty">—</strong>
                 <span className="ngankho-slot-desc">
-                  Mỗi đầu nguyệt khai mở một lần · Hiện tại trống
+                  Mở 2 tuần đầu mỗi tháng (ngày 01–{String(taxOpenDays).padStart(2, '0')}) · Hiện đã đóng sổ
                 </span>
               </div>
               <div className="ngankho-slot-countdown-bar">
@@ -1702,7 +1720,7 @@ export default function NganKhoSection({
                   </>
                 ) : (
                   <>
-                    Bảng tô thuế chỉ tự động khai mở <strong>sau khi hết thời gian đếm ngược</strong> (vào mỗi đầu tháng). Khi chưa tới hạn hoặc đã nộp xong, toàn bộ thông tin trên sổ thuế luôn được khóa và để trống thanh tịnh.
+                    Bảng tô thuế tự động khai mở trong <strong>2 tuần đầu mỗi tháng (ngày 01 – {String(taxOpenDays).padStart(2, '0')})</strong>. Khi ngoài hạn mở sổ hoặc đã nộp xong, toàn bộ thông tin trên sổ thuế được khóa và để trống thanh tịnh.
                   </>
                 )}
               </p>
@@ -1715,7 +1733,7 @@ export default function NganKhoSection({
                     ✦ MỤC 02 · QUỐC PHÁP TÔ THUẾ SƠ NGUYỆT ({currentMonthKey})
                   </span>
                   <h3 className="ngankho-rules-heading" style={{ margin: 0 }}>
-                    Kỳ Thu Tô Thuế Đầu Nguyệt · Hộ Bộ Khai Sổ
+                    Kỳ Thu Tô Thuế · Mở Sổ 2 Tuần Đầu Tháng (01–{String(taxOpenDays).padStart(2, '0')})
                   </h3>
                 </div>
               </div>
@@ -1725,7 +1743,7 @@ export default function NganKhoSection({
                   <div className="ngankho-tax-status-row">
                     <div>
                       <span className="ngankho-field-label">
-                        Thân phận: <strong>{finRule.title}</strong> · Nộp vào đầu mỗi tháng
+                        Thân phận: <strong>{finRule.title}</strong> · Mở sổ từ ngày 01 đến hết ngày {String(taxOpenDays).padStart(2, '0')} hàng tháng
                       </span>
                       <h4 className="ngankho-tax-due-title">
                         Xu thuế phải nộp kỳ này:{' '}

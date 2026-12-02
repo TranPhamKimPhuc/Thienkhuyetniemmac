@@ -122,6 +122,7 @@ const DEFAULT_TAX_PENALTY_RULES = {
   normalMultiplier: 1,
   overdueOnceMultiplier: 2,
   overdueThreeTimesMultiplier: 3,
+  taxOpenDays: 14, // Mở sổ tô thuế trong 2 tuần đầu mỗi tháng (ngày 01 - 14)
   timezone: 'Asia/Ho_Chi_Minh',
 };
 
@@ -211,6 +212,12 @@ function computeTaxMultiplier(overdueCount, penaltyRules = DEFAULT_TAX_PENALTY_R
   return Number(penaltyRules.normalMultiplier) || 1;
 }
 
+function isWithinTaxOpenWindow(dayOfMonth, penaltyRules = DEFAULT_TAX_PENALTY_RULES) {
+  const day = Number(dayOfMonth) || 1;
+  const openDays = Number(penaltyRules?.taxOpenDays) || 14;
+  return day >= 1 && day <= openDays;
+}
+
 function parsePositiveInt(val) {
   if (typeof val === 'number') {
     return Number.isSafeInteger(val) && val > 0 ? val : null;
@@ -279,6 +286,7 @@ module.exports = {
   getPreviousMonthKey,
   getDayOfMonthInTimezone,
   computeTaxMultiplier,
+  isWithinTaxOpenWindow,
   parsePositiveInt,
   loadEconomyConfig,
   getRoleRuleFromConfig,

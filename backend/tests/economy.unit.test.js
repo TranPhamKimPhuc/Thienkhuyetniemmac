@@ -11,6 +11,7 @@ const {
   getPreviousMonthKey,
   getDayOfMonthInTimezone,
   computeTaxMultiplier,
+  isWithinTaxOpenWindow,
   parsePositiveInt,
   loadEconomyConfig,
   getRoleRuleFromConfig,
@@ -63,7 +64,14 @@ test('Asia/Ho_Chi_Minh timezone boundary and previous month calculation', () => 
   assert.equal(getPreviousMonthKey('invalid'), '');
 });
 
-test('Tax penalty multipliers and positive integer validation', () => {
+test('Tax penalty multipliers, 2-week open window (days 1-14), and positive integer validation', () => {
+  assert.equal(DEFAULT_TAX_PENALTY_RULES.taxOpenDays, 14);
+  assert.equal(isWithinTaxOpenWindow(1, DEFAULT_TAX_PENALTY_RULES), true);
+  assert.equal(isWithinTaxOpenWindow(2, DEFAULT_TAX_PENALTY_RULES), true);
+  assert.equal(isWithinTaxOpenWindow(14, DEFAULT_TAX_PENALTY_RULES), true);
+  assert.equal(isWithinTaxOpenWindow(15, DEFAULT_TAX_PENALTY_RULES), false);
+  assert.equal(isWithinTaxOpenWindow(31, DEFAULT_TAX_PENALTY_RULES), false);
+
   assert.equal(computeTaxMultiplier(0, DEFAULT_TAX_PENALTY_RULES), 1);
   assert.equal(computeTaxMultiplier(1, DEFAULT_TAX_PENALTY_RULES), 2);
   assert.equal(computeTaxMultiplier(2, DEFAULT_TAX_PENALTY_RULES), 2);

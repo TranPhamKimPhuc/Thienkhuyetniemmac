@@ -237,7 +237,7 @@ set search_path = public, pg_catalog
 as $$
 declare
   v_roles jsonb := '{}'::jsonb;
-  v_penalty jsonb := '{"normalMultiplier":1,"overdueOnceMultiplier":2,"overdueThreeTimesMultiplier":3,"timezone":"Asia/Ho_Chi_Minh"}'::jsonb;
+  v_penalty jsonb := '{"normalMultiplier":1,"overdueOnceMultiplier":2,"overdueThreeTimesMultiplier":3,"taxOpenDays":14,"timezone":"Asia/Ho_Chi_Minh"}'::jsonb;
   v_market jsonb := '{"choDienFeeRate":0.3,"nightMarketFeeRate":0}'::jsonb;
   v_purposes jsonb := '[{"id":"tra_gia_no","label":"Trả gia nô trong gia đình"},{"id":"cap_con_cai","label":"Cấp cho con cái thế gia"}]'::jsonb;
   v_rec record;
@@ -1587,6 +1587,14 @@ begin
     v_tax_state := public._hsqlq_tax_state(v_prof, v_cfg, v_month_key);
     if v_tax_state->>'status' = 'paid' then
       raise exception 'HTTP_409:Bạn đã hoàn tất đóng xu thuế kỳ % rồi.', v_month_key;
+    end if;
+
+    if not coalesce((v_tax_state->>'isOverdue')::boolean, false)
+       and v_day > coalesce((v_cfg->'taxPenaltyRules'->>'taxOpenDays')::int, 14) then
+      raise exception 'HTTP_400:Sổ tô thuế kỳ % chỉ mở trong % ngày đầu tháng (ngày 01 – %). Vui lòng quay lại vào kỳ mở sổ kế tiếp.',
+        v_month_key,
+        coalesce((v_cfg->'taxPenaltyRules'->>'taxOpenDays')::int, 14),
+        coalesce((v_cfg->'taxPenaltyRules'->>'taxOpenDays')::int, 14);
     end if;
 
     v_due_tax := coalesce((v_tax_state->>'currentDueTax')::bigint, 0);

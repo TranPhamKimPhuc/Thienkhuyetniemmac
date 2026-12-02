@@ -126,8 +126,8 @@ values
   ),
   (
     'tax_penalty_rules',
-    '{"normalMultiplier": 1, "overdueOnceMultiplier": 2, "overdueThreeTimesMultiplier": 3, "timezone": "Asia/Ho_Chi_Minh"}'::jsonb,
-    'Hệ số phạt nộp trễ thuế và múi giờ chuẩn của kỳ ngân khố'
+    '{"normalMultiplier": 1, "overdueOnceMultiplier": 2, "overdueThreeTimesMultiplier": 3, "taxOpenDays": 14, "timezone": "Asia/Ho_Chi_Minh"}'::jsonb,
+    'Hệ số phạt nộp trễ thuế, số ngày mở sổ đầu tháng (14 ngày = 2 tuần) và múi giờ chuẩn của kỳ ngân khố'
   ),
   (
     'market_rules',

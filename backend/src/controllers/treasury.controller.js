@@ -10,6 +10,7 @@ const {
   getPreviousMonthKey,
   getDayOfMonthInTimezone,
   computeTaxMultiplier,
+  isWithinTaxOpenWindow,
   parsePositiveInt,
   loadEconomyConfig,
   getRoleRuleFromConfig,
@@ -167,11 +168,14 @@ async function getUserOverview(req, res) {
         })
       : [];
 
+    const taxOpenDays = Number(economyConfig.taxPenaltyRules?.taxOpenDays) || 14;
     return res.json({
       profile: req.user,
       monthKey,
       dayOfMonth,
       timezone: tz,
+      taxOpenDays,
+      isTaxWindowOpen: isWithinTaxOpenWindow(dayOfMonth, economyConfig.taxPenaltyRules),
       isEmperor,
       taxRecord: taxState,
       monthlySalaryGrant: salaryRes.rows[0]
@@ -202,6 +206,8 @@ async function payTax(req, res) {
       const economyConfig = await loadEconomyConfig(client);
       const tz = economyConfig.taxPenaltyRules.timezone || 'Asia/Ho_Chi_Minh';
       const monthKey = getCurrentMonthKey(tz);
+      const dayOfMonth = getDayOfMonthInTimezone(tz);
+      const openDays = Number(economyConfig.taxPenaltyRules?.taxOpenDays) || 14;
 
       const profRes = await client.query(
         'SELECT * FROM public.profiles WHERE id = $1 FOR UPDATE',
@@ -218,6 +224,14 @@ async function payTax(req, res) {
       if (taxState.status === 'paid') {
         const err = new Error(`Ngươi đã hoàn tất nộp tô thuế kỳ ${monthKey} rồi.`);
         err.statusCode = 409;
+        throw err;
+      }
+
+      if (!taxState.isOverdue && !isWithinTaxOpenWindow(dayOfMonth, economyConfig.taxPenaltyRules)) {
+        const err = new Error(
+          `Sổ tô thuế kỳ ${monthKey} chỉ mở trong ${openDays} ngày đầu tháng (ngày 01 – ${String(openDays).padStart(2, '0')}). Vui lòng quay lại vào kỳ mở sổ kế tiếp.`
+        );
+        err.statusCode = 400;
         throw err;
       }
 

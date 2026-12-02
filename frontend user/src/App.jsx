@@ -531,7 +531,7 @@ function App() {
                         <span className="guscroll-col-num">PHẦN III.02 · QUỐC PHÁP THUẾ VỤ &amp; TƯ KHỐ THẾ GIA</span>
                         <h2 className="guscroll-col-title">Định Chế Tô Thuế &amp; Tư Khố Gia Tộc</h2>
                         <p className="guscroll-col-text">
-                          <strong>Tô thuế đầu tháng:</strong> Toàn thể thần dân (bao gồm cả Hoàng Đế 5.000 lượng/kỳ) nộp vào đầu mỗi tháng tại Sảnh Ngân Khố. Nộp trễ bị nhân x2, tái phạm lần 3 nhân x3.<br />
+                          <strong>Tô thuế đầu tháng:</strong> Toàn thể thần dân (bao gồm cả Hoàng Đế 5.000 lượng/kỳ) nộp trong <strong>2 tuần đầu mỗi tháng (ngày 01 – 14)</strong> tại Sảnh Ngân Khố. Nộp trễ bị nhân x2, tái phạm lần 3 nhân x3.<br />
                           <strong>Tư Khố Thế Gia:</strong> Thành viên của 8 thế gia (Minh, Cố, Ôn, Lữ, Phó, Trần, Lục và Vương Gia) có thể nộp tiền vào Tư Khố riêng của gia mình; chỉ Gia Chủ được quyền rút chi trả gia nô hoặc cấp con cái trong cùng thế gia.
                         </p>
                       </div>
