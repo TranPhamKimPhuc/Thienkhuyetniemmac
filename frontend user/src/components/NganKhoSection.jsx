@@ -695,7 +695,7 @@ export default function NganKhoSection({
         setOfficialTreasuryLogs(overview.treasuryLogs)
       }
 
-      const logsRes = overview?.userActivityLogs
+      const logsRes = overview?.userActivityLogs ?? overview?.activityLogs
       if (Array.isArray(logsRes)) {
         setTreasuryHistoryLogs(logsRes)
 
@@ -755,6 +755,13 @@ export default function NganKhoSection({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loggedInUser?.username, isRegistered])
+
+  useEffect(() => {
+    if (isRegistered && activeTab === 'history') {
+      loadTreasuryAndClanData()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab])
 
   // Lưu một vật phẩm mới vào Túi Đồ trên Supabase user_activity_logs
   const saveBagItemToSupabaseLog = async (bagPayload, humanSummary) => {

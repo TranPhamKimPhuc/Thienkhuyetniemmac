@@ -1493,6 +1493,8 @@ begin
       'monthKey', v_month_key,
       'dayOfMonth', v_day,
       'timezone', v_tz,
+      'taxOpenDays', coalesce((v_cfg->'taxPenaltyRules'->>'taxOpenDays')::int, 14),
+      'isTaxWindowOpen', (v_day >= 1 and v_day <= coalesce((v_cfg->'taxPenaltyRules'->>'taxOpenDays')::int, 14)),
       'isEmperor', v_is_emperor,
       'taxRecord', v_tax_state,
       'monthlySalaryGrant', coalesce((
@@ -1541,7 +1543,7 @@ begin
           order by silver_balance desc
         ) t
       ), '[]'::jsonb),
-      'activityLogs', coalesce((
+      'userActivityLogs', coalesce((
         select jsonb_agg(row_to_json(t)::jsonb)
         from (
           select * from public.user_activity_logs
