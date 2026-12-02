@@ -1022,6 +1022,7 @@ begin
           select * from public.user_activity_logs
           where category in ('trao-doi-tien-bac', 'mua-sam', 'luu-tru-su-dung')
             and coalesce(action_detail, '') not ilike '%tư khố%'
+            and coalesce(action_detail, '') not ilike '%Hộ Tịch Tứ Mục%'
           order by created_at desc limit 120
         ) t
       ), '[]'::jsonb),
@@ -1549,6 +1550,7 @@ begin
           select * from public.user_activity_logs
           where category in ('trao-doi-tien-bac', 'mua-sam', 'luu-tru-su-dung')
             and coalesce(action_detail, '') not ilike '%tư khố%'
+            and coalesce(action_detail, '') not ilike '%Hộ Tịch Tứ Mục%'
           order by created_at desc limit 120
         ) t
       ), '[]'::jsonb),

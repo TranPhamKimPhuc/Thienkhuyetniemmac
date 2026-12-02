@@ -259,6 +259,13 @@ function sanitizePublicTreasuryNote(tlog = {}) {
   return note
 }
 
+function isPublicTransferLog(log = {}) {
+  const detail = String(log.action_detail || '').trim()
+  if (!detail || /tư\s*khố/i.test(detail)) return false
+  if (log.category !== 'trao-doi-tien-bac') return false
+  return /^Chuyển\s+[\d.,]+\s+lượng/i.test(detail)
+}
+
 /* =========================================================
    QUY CHẾ KINH TẾ - I. THÂN PHẬN VÀ THU NHẬP
    ========================================================= */
@@ -2344,11 +2351,14 @@ export default function NganKhoSection({
             <span className="ngankho-divider-diamond" />
           </div>
 
-          {/* BẢNG KÊ KHAI LỊCH SỬ HOẠT ĐỘNG NGÂN KHỐ */}
+          {/* BẢNG KÊ KHAI LỊCH SỬ CHUYỂN & GỬI TIỀN */}
+          {(() => {
+            const visibleTransferLogs = treasuryHistoryLogs.filter(isPublicTransferLog)
+            return (
           <div className="ngankho-overdue-list-card" style={{ marginTop: 0 }}>
             <div className="ngankho-overdue-head">
               <span className="ngankho-overdue-title" style={{ color: '#fce2c4' }}>
-                ✦ Bảng Kê Khai Lịch Sử Hoạt Động Ngân Khố (Chuyển Tiền · Mua Bán · Thuế Vụ)
+                ✦ Bảng Kê Khai Lịch Sử Chuyển &amp; Gửi Tiền ({visibleTransferLogs.length})
               </span>
               <span className="ngankho-overdue-badge" style={{ borderColor: '#fce2c4', color: '#fce2c4' }}>
                 CHÂU BẢN HỘ BỘ
@@ -2362,7 +2372,7 @@ export default function NganKhoSection({
                     <th>Thời Gian</th>
                     <th>Thành Viên</th>
                     <th>Thân Phận</th>
-                    <th>Chi Tiết Chuyển Tiền / Mua Bán / Giao Thương</th>
+                    <th>Chi Tiết Chuyển / Gửi Tiền</th>
                     <th style={{ textAlign: 'right' }}>Biến Động</th>
                   </tr>
                 </thead>
@@ -2370,29 +2380,28 @@ export default function NganKhoSection({
                   {loadingHistory ? (
                     <tr>
                       <td colSpan={5} style={{ textAlign: 'center', padding: '18px' }}>
-                        Đang khai mở sổ bộ lịch sử ngân khố...
+                        Đang khai mở sổ bộ lịch sử chuyển tiền...
                       </td>
                     </tr>
-                  ) : treasuryHistoryLogs.filter((log) => !/tư\s*khố/i.test(String(log.action_detail || ''))).length === 0 ? (
+                  ) : visibleTransferLogs.length === 0 ? (
                     <tr>
                       <td colSpan={5} style={{ textAlign: 'center', padding: '18px' }}>
-                        Chưa có giao dịch ngân khố nào được ghi nhận.
+                        Chưa có giao dịch chuyển / gửi tiền nào được ghi nhận.
                       </td>
                     </tr>
                   ) : (
-                    treasuryHistoryLogs
-                      .filter((log) => !/tư\s*khố/i.test(String(log.action_detail || '')))
-                      .map((log) => {
+                    visibleTransferLogs.map((log) => {
                       const { cleanText } = parseLogBagPayload(log.action_detail)
                       const dateStr = log.created_at
                         ? new Date(log.created_at).toLocaleString('vi-VN')
                         : 'Vừa xong'
+                      const cleanUname = String(log.username || '').replace(/^@+/, '')
                       return (
                         <tr key={log.id}>
                           <td style={{ whiteSpace: 'nowrap', fontSize: '12px', color: '#e5b2b8' }}>{dateStr}</td>
                           <td>
-                            <strong>{log.display_name || log.username}</strong>
-                            <div style={{ fontSize: '11.5px', color: '#cfa09a' }}>@{log.username}</div>
+                            <strong>{log.display_name || cleanUname}</strong>
+                            <div style={{ fontSize: '11.5px', color: '#cfa09a' }}>@{cleanUname}</div>
                           </td>
                           <td><span className="ngankho-overdue-role">{log.role_title || log.role_id}</span></td>
                           <td style={{ lineHeight: 1.5 }}>{cleanText}</td>
@@ -2407,6 +2416,8 @@ export default function NganKhoSection({
               </table>
             </div>
           </div>
+            )
+          })()}
 
           {/* SỔ BỘ GIAO DỊCH QUỐC KHỐ CHÍNH THỨC (TREASURY_LOGS) */}
           <div className="ngankho-overdue-list-card" style={{ marginTop: '20px' }}>

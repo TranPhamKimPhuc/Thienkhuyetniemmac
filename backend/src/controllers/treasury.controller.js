@@ -122,6 +122,7 @@ async function getUserOverview(req, res) {
         `SELECT * FROM public.user_activity_logs
          WHERE category IN ('trao-doi-tien-bac', 'mua-sam', 'luu-tru-su-dung')
            AND coalesce(action_detail, '') NOT ILIKE '%tư khố%'
+           AND coalesce(action_detail, '') NOT ILIKE '%Hộ Tịch Tứ Mục%'
          ORDER BY created_at DESC LIMIT 120`
       ),
       pgQuery(
@@ -1488,6 +1489,7 @@ async function getAdminOverview(req, res) {
         `SELECT * FROM public.user_activity_logs
          WHERE category IN ('trao-doi-tien-bac', 'mua-sam', 'luu-tru-su-dung')
            AND coalesce(action_detail, '') NOT ILIKE '%tư khố%'
+           AND coalesce(action_detail, '') NOT ILIKE '%Hộ Tịch Tứ Mục%'
          ORDER BY created_at DESC LIMIT 120`
       ),
       pgQuery('SELECT * FROM public.treasury_logs ORDER BY created_at DESC LIMIT 120'),
